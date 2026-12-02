@@ -232,8 +232,8 @@ $unit = htmlspecialchars(strtoupper($product['unit'] ?? 'PCS'));
                     <input type="text" name="name" id="f-name" value="<?= htmlspecialchars($product['name']) ?>" required style="width: 100%; padding: 9px 12px; border: 1px solid #cbd5e1; border-radius: 6px; font-size: 14px; box-sizing: border-box;">
                 </div>
                 <div>
-                    <label style="display: block; font-size: 13px; font-weight: 600; color: #334155; margin-bottom: 4px;">SKU / Item Code *</label>
-                    <input type="text" name="sku" id="f-sku" value="<?= htmlspecialchars($product['sku']) ?>" required style="width: 100%; padding: 9px 12px; border: 1px solid #cbd5e1; border-radius: 6px; font-size: 14px; box-sizing: border-box;">
+                    <label style="display: block; font-size: 13px; font-weight: 600; color: #334155; margin-bottom: 4px;">SKU / Item Code <span style="color: #64748b; font-weight: 400;">(Optional)</span></label>
+                    <input type="text" name="sku" id="f-sku" value="<?= htmlspecialchars($product['sku']) ?>" placeholder="Auto-generated if blank" style="width: 100%; padding: 9px 12px; border: 1px solid #cbd5e1; border-radius: 6px; font-size: 14px; box-sizing: border-box;">
                 </div>
                 <div>
                     <label style="display: block; font-size: 13px; font-weight: 600; color: #334155; margin-bottom: 4px;">Category</label>

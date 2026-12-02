@@ -119,9 +119,9 @@
                     </div>
 
                     <div class="form-group">
-                        <label for="prod-sku">SKU / Product Code <span style="color: var(--danger);">*</span></label>
-                        <input type="text" id="prod-sku" name="sku" class="form-control" placeholder="e.g. HW-BRV-020" data-uppercase required>
-                        <small style="color: var(--text-muted); font-size: 0.75rem;">Must be unique across your organization.</small>
+                        <label for="prod-sku">SKU / Product Code <span style="color: var(--text-muted); font-weight: 400; font-size: 0.78rem;">(Optional)</span></label>
+                        <input type="text" id="prod-sku" name="sku" class="form-control" placeholder="Auto-generated if left blank" data-uppercase>
+                        <small style="color: var(--text-muted); font-size: 0.75rem;">Optional. Auto-generated if left blank.</small>
                     </div>
 
                     <div class="form-group">
@@ -143,9 +143,12 @@
                                 <?php endforeach; ?>
                             <?php else: ?>
                                 <option value="Pcs">Pieces (Pcs)</option>
+                                <option value="Nos">Numbers (Nos)</option>
                                 <option value="KG">Kilograms (KG)</option>
                                 <option value="Box">Boxes (Box)</option>
                                 <option value="Mtrs">Meters (Mtrs)</option>
+                                <option value="Set">Sets (Set)</option>
+                                <option value="Pair">Pairs (Pair)</option>
                             <?php endif; ?>
                         </select>
                     </div>
@@ -157,12 +160,12 @@
 
                     <div class="form-group">
                         <label for="prod-sales-price">Selling / Sales Price (₹) <span style="color: var(--danger);">*</span></label>
-                        <input type="number" id="prod-sales-price" name="sales_price" class="form-control" placeholder="0.00" step="0.01" min="0" required>
+                        <input type="number" id="prod-sales-price" name="sales_price" class="form-control" placeholder="0" step="1" min="0" inputmode="numeric" required>
                     </div>
 
                     <div class="form-group">
                         <label for="prod-purchase-price">Purchase Price (₹)</label>
-                        <input type="number" id="prod-purchase-price" name="purchase_price" class="form-control" placeholder="0.00" step="0.01" min="0">
+                        <input type="number" id="prod-purchase-price" name="purchase_price" class="form-control" placeholder="0" step="1" min="0" inputmode="numeric">
                     </div>
 
                     <div class="form-group">
@@ -262,8 +265,8 @@
                 document.getElementById('prod-category').value = p.category_id || '';
                 document.getElementById('prod-unit').value = p.unit || 'Pcs';
                 document.getElementById('prod-hsn').value = p.hsn_sac || '';
-                document.getElementById('prod-sales-price').value = p.sales_price || p.selling_price || '0.00';
-                document.getElementById('prod-purchase-price').value = p.purchase_price || '0.00';
+                document.getElementById('prod-sales-price').value = Math.round(Number(p.sales_price || p.selling_price || 0));
+                document.getElementById('prod-purchase-price').value = Math.round(Number(p.purchase_price || 0));
                 document.getElementById('prod-tax-rate').value = parseInt(p.tax_rate) || 18;
                 document.getElementById('prod-min-stock').value = p.min_stock_alert || 10;
                 document.getElementById('prod-barcode').value = p.barcode || '';
@@ -298,9 +301,9 @@
             clientErrors.name = 'Please enter an item name (minimum 2 characters).';
             clientHints.name = 'Item name cannot be empty.';
         }
-        if (!payload.sku || payload.sku.trim().length < 2) {
-            clientErrors.sku = 'Please enter a SKU / Product Code (minimum 2 characters).';
-            clientHints.sku = 'SKU must be unique across your catalog.';
+        if (payload.sku && payload.sku.trim().length > 0 && payload.sku.trim().length < 2) {
+            clientErrors.sku = 'SKU / Product Code must be at least 2 characters if provided.';
+            clientHints.sku = 'Leave blank to auto-generate.';
         }
         if (payload.sales_price === undefined || String(payload.sales_price).trim() === '' || isNaN(Number(payload.sales_price)) || Number(payload.sales_price) < 0) {
             clientErrors.sales_price = 'Please enter a valid selling price.';

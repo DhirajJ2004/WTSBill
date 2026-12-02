@@ -85,11 +85,11 @@ if (!function_exists('ledger_url')) {
 <!-- Ledger Multi-Filter Bar -->
 <div class="card" style="margin-bottom: 1.5rem;">
     <div class="card-body" style="padding: 1rem 1.25rem;">
-        <form method="GET" action="/accounting/ledger" id="ledger-filter-form" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 0.85rem; align-items: flex-end;">
+        <form method="GET" action="/accounting/ledger" id="ledger-filter-form" style="display: flex; flex-wrap: wrap; gap: 0.75rem; align-items: flex-end;">
             <!-- Account -->
-            <div>
-                <label for="filter-account" class="form-label" style="font-size: 0.8rem; margin-bottom: 0.3rem;">Account</label>
-                <select name="account_id" id="filter-account" class="form-control" style="font-size: 0.85rem; padding: 0.45rem 0.65rem;" onchange="this.form.submit()">
+            <div style="flex: 1.5 1 175px; min-width: 150px;">
+                <label for="filter-account" class="form-label" style="font-size: 0.78rem; margin-bottom: 0.3rem;">Account</label>
+                <select name="account_id" id="filter-account" class="form-control" style="font-size: 0.84rem; padding: 0.45rem 0.6rem; width: 100%;" onchange="this.form.submit()">
                     <?php foreach ($accounts as $acc): ?>
                         <option value="<?= (int)$acc['id'] ?>" <?= ((int)$filters['account_id'] === (int)$acc['id']) ? 'selected' : '' ?>>
                             <?= e($acc['account_code']) ?> &mdash; <?= e($acc['account_name']) ?>
@@ -99,9 +99,9 @@ if (!function_exists('ledger_url')) {
             </div>
 
             <!-- Branch -->
-            <div>
-                <label for="filter-branch" class="form-label" style="font-size: 0.8rem; margin-bottom: 0.3rem;">Branch</label>
-                <select name="branch_id" id="filter-branch" class="form-control" style="font-size: 0.85rem; padding: 0.45rem 0.65rem;" onchange="this.form.submit()">
+            <div style="flex: 1.2 1 155px; min-width: 140px;">
+                <label for="filter-branch" class="form-label" style="font-size: 0.78rem; margin-bottom: 0.3rem;">Branch</label>
+                <select name="branch_id" id="filter-branch" class="form-control" style="font-size: 0.84rem; padding: 0.45rem 0.6rem; width: 100%;" onchange="this.form.submit()">
                     <option value="0" <?= ((int)$filters['branch_id'] === 0) ? 'selected' : '' ?>>All Branches (Consolidated)</option>
                     <?php foreach ($branches as $br): ?>
                         <option value="<?= (int)$br['id'] ?>" <?= ((int)$filters['branch_id'] === (int)$br['id']) ? 'selected' : '' ?>>
@@ -112,21 +112,21 @@ if (!function_exists('ledger_url')) {
             </div>
 
             <!-- From Date -->
-            <div>
-                <label for="filter-from-date" class="form-label" style="font-size: 0.8rem; margin-bottom: 0.3rem;">From Date</label>
-                <input type="date" name="from_date" id="filter-from-date" class="form-control" value="<?= e($filters['from_date']) ?>" style="font-size: 0.85rem; padding: 0.45rem 0.65rem;">
+            <div style="flex: 0.9 1 130px; min-width: 125px;">
+                <label for="filter-from-date" class="form-label" style="font-size: 0.78rem; margin-bottom: 0.3rem;">From Date</label>
+                <input type="date" name="from_date" id="filter-from-date" class="form-control" value="<?= e($filters['from_date']) ?>" style="font-size: 0.84rem; padding: 0.45rem 0.6rem; width: 100%;">
             </div>
 
             <!-- To Date -->
-            <div>
-                <label for="filter-to-date" class="form-label" style="font-size: 0.8rem; margin-bottom: 0.3rem;">To Date</label>
-                <input type="date" name="to_date" id="filter-to-date" class="form-control" value="<?= e($filters['to_date']) ?>" style="font-size: 0.85rem; padding: 0.45rem 0.65rem;">
+            <div style="flex: 0.9 1 130px; min-width: 125px;">
+                <label for="filter-to-date" class="form-label" style="font-size: 0.78rem; margin-bottom: 0.3rem;">To Date</label>
+                <input type="date" name="to_date" id="filter-to-date" class="form-control" value="<?= e($filters['to_date']) ?>" style="font-size: 0.84rem; padding: 0.45rem 0.6rem; width: 100%;">
             </div>
 
             <!-- Transaction Type -->
-            <div>
-                <label for="filter-tx-type" class="form-label" style="font-size: 0.8rem; margin-bottom: 0.3rem;">Type</label>
-                <select name="transaction_type" id="filter-tx-type" class="form-control" style="font-size: 0.85rem; padding: 0.45rem 0.65rem;">
+            <div style="flex: 1 1 140px; min-width: 130px;">
+                <label for="filter-tx-type" class="form-label" style="font-size: 0.78rem; margin-bottom: 0.3rem;">Type</label>
+                <select name="transaction_type" id="filter-tx-type" class="form-control" style="font-size: 0.84rem; padding: 0.45rem 0.6rem; width: 100%;">
                     <option value="ALL" <?= $filters['transaction_type'] === 'ALL' ? 'selected' : '' ?>>All Transaction Types</option>
                     <option value="INVOICE" <?= $filters['transaction_type'] === 'INVOICE' ? 'selected' : '' ?>>Sales Invoice</option>
                     <option value="PURCHASE_PAYMENT" <?= $filters['transaction_type'] === 'PURCHASE_PAYMENT' ? 'selected' : '' ?>>Purchase Payment</option>
@@ -136,15 +136,15 @@ if (!function_exists('ledger_url')) {
             </div>
 
             <!-- Search Party / Description -->
-            <div>
-                <label for="filter-search" class="form-label" style="font-size: 0.8rem; margin-bottom: 0.3rem;">Party / Search</label>
-                <input type="text" name="search" id="filter-search" class="form-control" placeholder="Party, voucher, note..." value="<?= e($filters['search']) ?>" style="font-size: 0.85rem; padding: 0.45rem 0.65rem;">
+            <div style="flex: 1.1 1 150px; min-width: 135px;">
+                <label for="filter-search" class="form-label" style="font-size: 0.78rem; margin-bottom: 0.3rem;">Party / Search</label>
+                <input type="text" name="search" id="filter-search" class="form-control" placeholder="Party, voucher, note..." value="<?= e($filters['search']) ?>" style="font-size: 0.84rem; padding: 0.45rem 0.6rem; width: 100%;">
             </div>
 
             <!-- Buttons -->
-            <div style="display: flex; gap: 0.4rem;">
-                <button type="submit" class="btn btn-primary" style="flex: 1; padding: 0.45rem 0.75rem; font-size: 0.85rem;">Filter</button>
-                <a href="/accounting/ledger?account_id=<?= (int)$filters['account_id'] ?>" class="btn btn-secondary" style="padding: 0.45rem 0.75rem; font-size: 0.85rem; text-decoration: none;" title="Reset filters">Reset</a>
+            <div style="display: flex; gap: 0.4rem; flex: 0 0 auto; white-space: nowrap;">
+                <button type="submit" class="btn btn-primary" style="padding: 0.45rem 0.9rem; font-size: 0.84rem;">Filter</button>
+                <a href="/accounting/ledger?account_id=<?= (int)$filters['account_id'] ?>" class="btn btn-secondary" style="padding: 0.45rem 0.8rem; font-size: 0.84rem; text-decoration: none;" title="Reset filters">Reset</a>
             </div>
         </form>
     </div>
@@ -163,37 +163,45 @@ if (!function_exists('ledger_url')) {
             Branch: <strong><?= e($ledger['branch']['name'] ?? 'All Branches') ?></strong>
         </div>
     </div>
-    <div class="table-container" style="overflow-x: auto;">
+    <style>
+        #ledger-table-wrap table th,
+        #ledger-table-wrap table td {
+            padding: 0.65rem 0.55rem;
+            font-size: 0.81rem;
+            vertical-align: middle;
+        }
+    </style>
+    <div class="table-container" id="ledger-table-wrap" style="overflow-x: auto;">
         <table class="table" style="width: 100%; border-collapse: collapse;">
             <thead>
                 <tr>
-                    <th style="min-width: 95px;">Date</th>
-                    <th style="min-width: 60px;">ID</th>
-                    <th style="min-width: 130px;">Voucher #</th>
-                    <th style="min-width: 100px;">Type</th>
-                    <th style="min-width: 110px;">Ref #</th>
-                    <th style="min-width: 150px;">Customer / Supplier</th>
-                    <th style="min-width: 200px;">Description</th>
-                    <th style="text-align: right; min-width: 110px;">Debit (INR)</th>
-                    <th style="text-align: right; min-width: 110px;">Credit (INR)</th>
-                    <th style="text-align: right; min-width: 130px;">Running Balance</th>
-                    <th style="min-width: 100px;">Branch</th>
-                    <th style="min-width: 90px;">Created By</th>
+                    <th style="white-space: nowrap;">Date</th>
+                    <th>ID</th>
+                    <th style="white-space: nowrap;">Voucher #</th>
+                    <th>Type</th>
+                    <th>Ref #</th>
+                    <th>Party</th>
+                    <th>Description</th>
+                    <th style="text-align: right; white-space: nowrap;">Debit (INR)</th>
+                    <th style="text-align: right; white-space: nowrap;">Credit (INR)</th>
+                    <th style="text-align: right; white-space: nowrap;">Running Balance</th>
+                    <th>Branch</th>
+                    <th>By</th>
                 </tr>
             </thead>
             <tbody>
                 <!-- Opening Balance Row -->
-                <tr style="background: rgba(14, 165, 233, 0.05); font-weight: 600;">
-                    <td><?= e(format_date($filters['from_date'])) ?></td>
-                    <td>-</td>
-                    <td><span class="badge badge-info" style="font-size: 0.75rem;">OPENING</span></td>
-                    <td>OPENING_BAL</td>
-                    <td>-</td>
+                <tr style="background: rgba(14, 165, 233, 0.05);">
+                    <td style="white-space: nowrap;"><?= e(format_date($filters['from_date'])) ?></td>
+                    <td>—</td>
+                    <td style="white-space: nowrap;"><strong>OPENING</strong></td>
+                    <td style="white-space: nowrap;"><span class="badge badge-info" style="font-size: 0.72rem;">OPENING_BAL</span></td>
+                    <td>—</td>
                     <td>—</td>
                     <td><em>Opening Balance Brought Forward</em></td>
-                    <td style="text-align: right;">-</td>
-                    <td style="text-align: right;">-</td>
-                    <td style="text-align: right; font-weight: 700; color: var(--color-info, #0284c7);" class="tabular-nums">
+                    <td style="text-align: right; white-space: nowrap;">—</td>
+                    <td style="text-align: right; white-space: nowrap;">—</td>
+                    <td style="text-align: right; font-weight: 700; color: var(--color-info, #0284c7); white-space: nowrap;" class="tabular-nums">
                         <?= e($ledger['opening_balance_formatted']) ?>
                     </td>
                     <td><?= e($ledger['branch']['name'] ?? 'All Branches') ?></td>
@@ -209,17 +217,17 @@ if (!function_exists('ledger_url')) {
                 <?php else: ?>
                     <?php foreach ($entries as $row): ?>
                         <tr>
-                            <td><?= e(format_date($row['date'])) ?></td>
-                            <td><code>#<?= (int)$row['journal_id'] ?></code></td>
-                            <td>
+                            <td style="white-space: nowrap;"><?= e(format_date($row['date'])) ?></td>
+                            <td style="white-space: nowrap;"><code>#<?= (int)$row['journal_id'] ?></code></td>
+                            <td style="white-space: nowrap;">
                                 <strong><?= e($row['voucher_number']) ?></strong>
                             </td>
-                            <td>
+                            <td style="white-space: nowrap;">
                                 <span class="badge badge-secondary" style="font-size: 0.75rem;">
                                     <?= e($row['transaction_type']) ?>
                                 </span>
                             </td>
-                            <td>
+                            <td style="white-space: nowrap;">
                                 <?php if (!empty($row['reference_number'])): ?>
                                     <?php if (!empty($row['source_url'])): ?>
                                         <a href="<?= e($row['source_url']) ?>" target="_blank" style="color: var(--color-primary); text-decoration: underline;">
@@ -238,20 +246,20 @@ if (!function_exists('ledger_url')) {
                             <td style="max-width: 250px; white-space: normal;">
                                 <?= e($row['description']) ?>
                             </td>
-                            <td style="text-align: right; font-weight: 600; color: <?= $row['debit'] > 0 ? 'var(--color-primary)' : 'inherit' ?>;" class="tabular-nums">
+                            <td style="text-align: right; font-weight: 600; white-space: nowrap; color: <?= $row['debit'] > 0 ? 'var(--color-primary)' : 'inherit' ?>;" class="tabular-nums">
                                 <?= e($row['debit_formatted']) ?>
                             </td>
-                            <td style="text-align: right; font-weight: 600; color: <?= $row['credit'] > 0 ? 'var(--color-warning)' : 'inherit' ?>;" class="tabular-nums">
+                            <td style="text-align: right; font-weight: 600; white-space: nowrap; color: <?= $row['credit'] > 0 ? 'var(--color-warning)' : 'inherit' ?>;" class="tabular-nums">
                                 <?= e($row['credit_formatted']) ?>
                             </td>
-                            <td style="text-align: right; font-weight: 700; color: var(--color-heading);" class="tabular-nums">
+                            <td style="text-align: right; font-weight: 700; color: var(--color-heading); white-space: nowrap;" class="tabular-nums">
                                 <?= e($row['running_balance_formatted']) ?>
                             </td>
                             <td>
-                                <small><?= e($row['branch_name']) ?></small>
+                                <?= e($row['branch_name']) ?>
                             </td>
                             <td>
-                                <small><?= e($row['created_by']) ?></small>
+                                <?= e($row['created_by']) ?>
                             </td>
                         </tr>
                     <?php endforeach; ?>
@@ -260,9 +268,9 @@ if (!function_exists('ledger_url')) {
             <tfoot>
                 <tr style="font-weight: 700; background: var(--bg-surface, #f8fafc); border-top: 2px solid var(--border-color, #e2e8f0);">
                     <td colspan="7">Closing Statement Balance (<?= e(format_date($filters['to_date'])) ?>)</td>
-                    <td style="text-align: right; color: var(--color-primary);" class="tabular-nums"><?= e($ledger['total_debits_formatted']) ?></td>
-                    <td style="text-align: right; color: var(--color-warning);" class="tabular-nums"><?= e($ledger['total_credits_formatted']) ?></td>
-                    <td style="text-align: right; color: var(--color-success); font-size: 1.05rem;" class="tabular-nums"><?= e($ledger['closing_balance_formatted']) ?></td>
+                    <td style="text-align: right; color: var(--color-primary); white-space: nowrap;" class="tabular-nums"><?= e($ledger['total_debits_formatted']) ?></td>
+                    <td style="text-align: right; color: var(--color-warning); white-space: nowrap;" class="tabular-nums"><?= e($ledger['total_credits_formatted']) ?></td>
+                    <td style="text-align: right; color: var(--color-success); font-size: 1rem; white-space: nowrap;" class="tabular-nums"><?= e($ledger['closing_balance_formatted']) ?></td>
                     <td colspan="2"></td>
                 </tr>
             </tfoot>

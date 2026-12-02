@@ -220,7 +220,7 @@ return [
         'children' => [
             [
                 'id' => 'report_ca_hub',
-                'label' => 'CA Reports Hub',
+                'label' => 'Master Report',
                 'url' => '/reports/hub',
                 'icon' => '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline><line x1="16" y1="13" x2="8" y2="13"></line><line x1="16" y1="17" x2="8" y2="17"></line></svg>',
                 'roles' => ['admin', 'accountant'],
@@ -231,14 +231,6 @@ return [
                 'label' => 'Profit & Loss',
                 'url' => '/reports/profit-loss',
                 'icon' => '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="20" x2="18" y2="10"></line><line x1="12" y1="20" x2="12" y2="4"></line><line x1="6" y1="20" x2="6" y2="14"></line></svg>',
-                'roles' => ['admin', 'accountant'],
-                'permission' => 'reports.view',
-            ],
-            [
-                'id' => 'report_invoice_payment_status',
-                'label' => 'Invoice Payment Status',
-                'url' => '/reports/invoice-payment-status',
-                'icon' => '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline><line x1="9" y1="15" x2="15" y2="15"></line><path d="m9 11 2 2 4-4"></path></svg>',
                 'roles' => ['admin', 'accountant'],
                 'permission' => 'reports.view',
             ],

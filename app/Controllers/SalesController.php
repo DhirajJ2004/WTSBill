@@ -2278,6 +2278,7 @@ class SalesController
                 'sgst_amount' => $sgstAmt,
                 'igst_rate' => $igstRate,
                 'igst_amount' => $igstAmt,
+                'line_total' => round($lineTaxable + $cgstAmt + $sgstAmt + $igstAmt, 2),
             ];
 
             $totalQty += $qty;
@@ -2403,24 +2404,80 @@ class SalesController
             ]);
         }
 
-        $html = View::render('sales/quotation_print', [
-            'quote' => $quote,
+        $hasMerchantUpi = ($upiVpa !== '' && preg_match('/^[a-zA-Z0-9.\-_]{2,256}@[a-zA-Z]{2,64}$/', $upiVpa));
+        $invoiceLike = [
+            'id' => (int)$quote['id'],
+            'company_id' => (int)$quote['company_id'],
+            'branch_id' => $quote['branch_id'] ?? null,
+            'invoice_number' => (string)$quote['quotation_number'],
+            'invoice_date' => $quote['quotation_date'],
+            'due_date' => $quote['valid_until'] ?? null,
+            'po_no' => $quote['reference_no'] ?? '',
+            'pay_status' => ucfirst(strtolower((string)($quote['status'] ?? 'Sent'))),
+            'grand_total' => $grandTotal,
+            'amount_paid' => 0.00,
+            'amount_due' => $grandTotal,
+            'terms_and_conditions' => $quote['terms_and_conditions'] ?? '',
+            'notes' => $quote['quote_notes'] ?? '',
+            'kind_attn' => $quote['kind_attn'] ?? '',
+        ];
+        $sellerForPrint = [
+            'company_name' => $seller['company_name'],
+            'company_legal_name' => $seller['company_legal_name'],
+            'gstin' => $seller['company_gstin'] ?? '',
+            'pan' => $seller['company_pan'] ?? '',
+            'msme_no' => $quote['company_msme_no'] ?? '',
+            'website' => $seller['company_website'] ?? '',
+            'email' => $seller['company_email'] ?? '',
+            'phone' => $seller['company_phone'] ?? '',
+            'address_line1' => $seller['company_address_line1'] ?? '',
+            'address_line2' => $seller['company_address_line2'] ?? '',
+            'city' => $seller['company_city'] ?? '',
+            'state' => $seller['company_state'] ?? '',
+            'pincode' => $seller['company_pincode'] ?? '',
+            'logo_url' => $seller['company_logo'] ?? '',
+            'stamp_url' => $seller['company_stamp_url'] ?? '',
+            'terms' => $quote['company_terms'] ?? '',
+        ];
+        $buyerForPrint = array_merge($buyer, [
+            'contact_person' => $quote['kind_attn'] ?? ($quote['customer_contact_person'] ?? ''),
+        ]);
+        $bankForPrint = [
+            'bank_name' => $bank['bank_name'],
+            'account_name' => $bank['account_name'],
+            'account_number' => $bank['account_number'],
+            'ifsc' => $bank['bank_ifsc'],
+        ];
+
+        $html = View::render('sales/print', [
+            'isQuotation' => true,
+            'invoice' => $invoiceLike,
             'items' => $items,
-            'taxGroups' => $taxGroups,
-            'seller' => $seller,
-            'buyer' => $buyer,
-            'bank' => $bank,
-            'totalQty' => $totalQty,
-            'totalTaxable' => $totalTaxable,
-            'totalCgst' => $totalCgst,
-            'totalSgst' => $totalSgst,
-            'totalIgst' => $totalIgst,
-            'totalGst' => $totalGst,
-            'roundOff' => $roundOff,
-            'roundOffDisplay' => $roundOffDisplay,
-            'grandTotal' => $grandTotal,
+            'buyer' => $buyerForPrint,
+            'seller' => $sellerForPrint,
+            'bank' => $bankForPrint,
+            'ledger' => [],
+            'taxSummary' => [
+                'taxable_amt' => $totalTaxable,
+                'cgst_amt' => $totalCgst,
+                'sgst_amt' => $totalSgst,
+                'igst_amt' => $totalIgst,
+                'total_gst' => $totalGst,
+                'round_off_display' => $roundOffDisplay,
+                'grand_total' => $grandTotal,
+            ],
             'amountInWords' => $amountInWords,
             'qrSvg' => $qrSvg,
+            'upiPayload' => $upiPayload ?? '',
+            'hasMerchantUpi' => $hasMerchantUpi,
+            'merchantUpi' => $upiVpa,
+            'merchantName' => $upiName,
+            'paymentInstructions' => '',
+            'amountDue' => $grandTotal,
+            'amountPaid' => 0.00,
+            'payStatus' => $invoiceLike['pay_status'],
+            'copyLabel' => 'QUOTATION',
+            'copyKey' => 'quotation',
             'isIntraState' => $isIntraState,
             'isPdfMode' => !empty($req->query('pdf_mode')),
         ]);

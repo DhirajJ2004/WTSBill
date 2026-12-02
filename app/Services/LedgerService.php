@@ -209,7 +209,7 @@ class LedgerService
                 'running_balance_formatted' => $this->formatCurrency($running) . ($isDebitNature ? ($running >= 0 ? ' Dr' : ' Cr') : ($running >= 0 ? ' Cr' : ' Dr')),
                 'branch_id' => (int)($row['branch_id'] ?? 0),
                 'branch_name' => $row['branch_name'] ?: 'All Branches',
-                'created_by' => $row['creator_name'] ?: ($row['created_by'] ? 'User #' . $row['created_by'] : 'System'),
+                'created_by' => $row['creator_name'] ?: (!empty($row['created_by']) ? (is_numeric((string)$row['created_by']) ? 'User #' . $row['created_by'] : (string)$row['created_by']) : 'System'),
                 'source_url' => $sourceUrl,
             ];
         }

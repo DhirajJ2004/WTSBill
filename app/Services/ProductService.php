@@ -53,6 +53,9 @@ class ProductService
 
         $companyId = Session::getCompanyId() ?? 1;
         $sku = strtoupper(trim((string)($data['sku'] ?? '')));
+        if ($sku === '') {
+            $sku = 'SKU-' . strtoupper(substr(bin2hex(random_bytes(3)), 0, 6));
+        }
 
         // Enforce SKU uniqueness within the company
         $existing = $this->productRepo->findBySku($sku);
@@ -157,6 +160,9 @@ class ProductService
         }
 
         $sku = strtoupper(trim((string)($data['sku'] ?? $existing['sku'])));
+        if ($sku === '') {
+            $sku = 'SKU-' . strtoupper(substr(bin2hex(random_bytes(3)), 0, 6));
+        }
 
         // Enforce SKU uniqueness excluding current product
         $duplicate = $this->productRepo->findBySku($sku, $id);
@@ -239,19 +245,19 @@ class ProductService
 
         if (!$isUpdate || isset($data['sku'])) {
             $sku = trim((string)($data['sku'] ?? ''));
-            if ($sku === '') {
-                $errors['sku'] = 'Please enter a SKU / Product Code.';
-            } elseif (strlen($sku) < 2) {
-                $errors['sku'] = 'SKU must be at least 2 characters.';
-            } elseif (strlen($sku) > 100) {
-                $errors['sku'] = 'SKU cannot exceed 100 characters.';
-            } else {
-                $companyId = (int)(\WTSBill\Core\Session::getCompanyId() ?? 1);
-                $dupSkuQuery = "SELECT id, name FROM `products` WHERE company_id = ? AND sku = ? AND deleted_at IS NULL" . ($isUpdate && !empty($data['id']) ? " AND id != ?" : "") . " LIMIT 1";
-                $params = ($isUpdate && !empty($data['id'])) ? [$companyId, $sku, (int)$data['id']] : [$companyId, $sku];
-                $existingSku = \WTSBill\Core\Database::selectOne($dupSkuQuery, $params);
-                if ($existingSku) {
-                    $errors['sku'] = "SKU '{$sku}' is already assigned to '{$existingSku['name']}'.";
+            if ($sku !== '') {
+                if (strlen($sku) < 2) {
+                    $errors['sku'] = 'SKU must be at least 2 characters.';
+                } elseif (strlen($sku) > 100) {
+                    $errors['sku'] = 'SKU cannot exceed 100 characters.';
+                } else {
+                    $companyId = (int)(\WTSBill\Core\Session::getCompanyId() ?? 1);
+                    $dupSkuQuery = "SELECT id, name FROM `products` WHERE company_id = ? AND sku = ? AND deleted_at IS NULL" . ($isUpdate && !empty($data['id']) ? " AND id != ?" : "") . " LIMIT 1";
+                    $params = ($isUpdate && !empty($data['id'])) ? [$companyId, $sku, (int)$data['id']] : [$companyId, $sku];
+                    $existingSku = \WTSBill\Core\Database::selectOne($dupSkuQuery, $params);
+                    if ($existingSku) {
+                        $errors['sku'] = "SKU '{$sku}' is already assigned to '{$existingSku['name']}'.";
+                    }
                 }
             }
         }
