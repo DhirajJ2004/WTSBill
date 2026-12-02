@@ -44,8 +44,38 @@ class BranchController
             return Response::redirect('/login');
         }
 
-        $branchId = (int)($request->input('branch_id') ?? $request->query('branch_id') ?? $request->query('id') ?? 0);
-        if ($branchId <= 0) {
+        $rawBranchId = $request->input('branch_id') ?? $request->query('branch_id') ?? $request->query('id');
+        if ($rawBranchId === null || $rawBranchId === '') {
+            $err = ['branch_id' => 'Please select a valid branch.'];
+            if ($this->expectsJson($request)) {
+                return Response::json(['success' => false, 'message' => 'Please select a valid branch.', 'errors' => $err], 422);
+            }
+            Session::flash('error', 'Please select a valid branch.');
+            return Response::redirectBack();
+        }
+
+        $branchId = (int)$rawBranchId;
+        if ($branchId === 0) {
+            Session::set('current_branch_id', 0);
+            Session::set('current_branch_name', 'All Branches (Overall Revenue)');
+            if ($this->expectsJson($request)) {
+                return Response::json([
+                    'success' => true,
+                    'message' => 'Switched to All Branches (Overall Revenue).',
+                    'branch' => [
+                        'id' => 0,
+                        'name' => 'All Branches (Overall Revenue)',
+                        'code' => 'ALL',
+                        'city' => 'Consolidated',
+                        'is_main_branch' => false,
+                    ],
+                ]);
+            }
+            Session::flash('success', 'Switched to All Branches (Overall Revenue).');
+            return Response::redirectBack();
+        }
+
+        if ($branchId < 0) {
             $err = ['branch_id' => 'Please select a valid branch.'];
             if ($this->expectsJson($request)) {
                 return Response::json(['success' => false, 'message' => 'Please select a valid branch.', 'errors' => $err], 422);

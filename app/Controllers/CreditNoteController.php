@@ -25,13 +25,16 @@ class CreditNoteController
         // Fetch credit notes from database (or fall back to sample records if table not migrated)
         $creditNotes = [];
         try {
-            $sql = "SELECT cn.*, c.name AS customer_name 
+            $sql = "SELECT cn.*, c.name AS customer_name,
+                           COALESCE(NULLIF(cn.original_invoice_number, ''), 'Direct Adjustment') AS invoice_number,
+                           cn.sub_total AS taxable_amount,
+                           cn.amount AS total_amount
                     FROM `credit_notes` cn 
                     LEFT JOIN `customers` c ON cn.customer_id = c.id 
                     WHERE cn.company_id = ?";
             $params = [$companyId];
             if ($search !== '') {
-                $sql .= " AND (cn.credit_note_number LIKE ? OR c.name LIKE ? OR cn.invoice_number LIKE ?)";
+                $sql .= " AND (cn.credit_note_number LIKE ? OR c.name LIKE ? OR cn.original_invoice_number LIKE ?)";
                 $params[] = "%$search%";
                 $params[] = "%$search%";
                 $params[] = "%$search%";
@@ -113,15 +116,46 @@ class CreditNoteController
         $invNumber = trim((string)$req->input('invoice_number', ''));
         $reason = (string)$req->input('reason', 'Goods Return');
         $notes = (string)$req->input('notes', '');
-        $taxable = (float)$req->input('taxable_amount', 0);
+        $taxable = round((float)$req->input('taxable_amount', 0), 2);
         $rate = (float)$req->input('gst_rate', 18);
-        $total = $taxable + (($taxable * $rate) / 100);
+        $totalTax = round(($taxable * $rate) / 100, 2);
+        $total = round($taxable + $totalTax, 2);
+
+        $branchId = (int)(Session::getBranchId() ?? 0);
+        $invoiceId = null;
+        $isIgst = false;
+
+        if ($invNumber !== '') {
+            $invRow = Database::selectOne(
+                "SELECT id, branch_id, is_igst FROM `invoices` WHERE invoice_number = ? AND company_id = ? LIMIT 1",
+                [$invNumber, $companyId]
+            );
+            if ($invRow) {
+                $invoiceId = (int)$invRow['id'];
+                if ($branchId <= 0 && !empty($invRow['branch_id'])) {
+                    $branchId = (int)$invRow['branch_id'];
+                }
+                $isIgst = !empty($invRow['is_igst']);
+            }
+        }
+        if ($branchId <= 0) {
+            $mainBranch = Database::selectOne(
+                "SELECT id FROM `branches` WHERE company_id = ? ORDER BY is_main DESC, id ASC LIMIT 1",
+                [$companyId]
+            );
+            $branchId = $mainBranch ? (int)$mainBranch['id'] : 0;
+        }
+
+        $cgst = $isIgst ? 0.00 : round($totalTax / 2, 2);
+        $sgst = $isIgst ? 0.00 : round($totalTax - $cgst, 2);
+        $igst = $isIgst ? $totalTax : 0.00;
 
         try {
             Database::execute(
-                "INSERT INTO `credit_notes` (company_id, credit_note_number, credit_note_date, customer_id, invoice_number, reason, taxable_amount, gst_rate, total_amount, notes, status, created_at)
-                 VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'ISSUED', NOW())",
-                [$companyId, $cnNumber, $cnDate, $customerId, $invNumber, $reason, $taxable, $rate, $total, $notes]
+                "INSERT INTO `credit_notes`
+                 (company_id, branch_id, customer_id, invoice_id, credit_note_number, credit_note_date, original_invoice_number, sub_total, total_tax, cgst_reversal, sgst_reversal, igst_reversal, amount, reason, notes, status, created_at, updated_at)
+                 VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'ISSUED', NOW(), NOW())",
+                [$companyId, $branchId > 0 ? $branchId : null, $customerId, $invoiceId, $cnNumber, $cnDate, $invNumber, $taxable, $totalTax, $cgst, $sgst, $igst, $total, $reason, $notes]
             );
         } catch (\Throwable $e) {
             // Save in session fallback
@@ -161,7 +195,16 @@ class CreditNoteController
 
         $cn = null;
         try {
-            $cn = Database::selectOne("SELECT * FROM `credit_notes` WHERE id = ? AND company_id = ?", [$cnId, $companyId]);
+            $cn = Database::selectOne(
+                "SELECT *,
+                        COALESCE(original_invoice_number, '') AS invoice_number,
+                        sub_total AS taxable_amount,
+                        amount AS total_amount,
+                        CASE WHEN sub_total > 0 THEN ROUND((total_tax / sub_total) * 100, 2) ELSE 18 END AS gst_rate
+                 FROM `credit_notes`
+                 WHERE id = ? AND company_id = ?",
+                [$cnId, $companyId]
+            );
         } catch (\Throwable $e) {}
 
         if (!$cn) {
@@ -208,15 +251,36 @@ class CreditNoteController
     {
         $companyId = $this->getCompanyId();
         $cnId = (int)(is_array($id) ? ($id['id'] ?? 0) : ($id ?: $req->input('id') ?: 1));
-        $taxable = (float)$req->input('taxable_amount', 0);
+        $invNumber = trim((string)$req->input('invoice_number', ''));
+        $taxable = round((float)$req->input('taxable_amount', 0), 2);
         $rate = (float)$req->input('gst_rate', 18);
-        $total = $taxable + (($taxable * $rate) / 100);
+        $totalTax = round(($taxable * $rate) / 100, 2);
+        $total = round($taxable + $totalTax, 2);
+
+        $invoiceId = null;
+        $isIgst = false;
+        if ($invNumber !== '') {
+            $invRow = Database::selectOne(
+                "SELECT id, is_igst FROM `invoices` WHERE invoice_number = ? AND company_id = ? LIMIT 1",
+                [$invNumber, $companyId]
+            );
+            if ($invRow) {
+                $invoiceId = (int)$invRow['id'];
+                $isIgst = !empty($invRow['is_igst']);
+            }
+        }
+        $cgst = $isIgst ? 0.00 : round($totalTax / 2, 2);
+        $sgst = $isIgst ? 0.00 : round($totalTax - $cgst, 2);
+        $igst = $isIgst ? $totalTax : 0.00;
 
         try {
             Database::execute(
-                "UPDATE `credit_notes` SET customer_id = ?, invoice_number = ?, reason = ?, taxable_amount = ?, gst_rate = ?, total_amount = ?, notes = ?, updated_at = NOW()
+                "UPDATE `credit_notes`
+                 SET customer_id = ?, invoice_id = ?, original_invoice_number = ?, reason = ?,
+                     sub_total = ?, total_tax = ?, cgst_reversal = ?, sgst_reversal = ?, igst_reversal = ?,
+                     amount = ?, notes = ?, updated_at = NOW()
                  WHERE id = ? AND company_id = ?",
-                [(int)$req->input('customer_id', 1), $req->input('invoice_number'), $req->input('reason'), $taxable, $rate, $total, $req->input('notes'), $cnId, $companyId]
+                [(int)$req->input('customer_id', 1), $invoiceId, $invNumber, $req->input('reason'), $taxable, $totalTax, $cgst, $sgst, $igst, $total, $req->input('notes'), $cnId, $companyId]
             );
         } catch (\Throwable $e) {}
 

@@ -994,3 +994,110 @@ textarea.form-control.is-invalid {
 }
 
 
+
+/* ========================================================
+   COHESIVE DARK MODE POLISH (Dashboard, Cards, Charts, CA Reports)
+   ======================================================== */
+[data-theme="dark"] .erp-content,
+[data-theme="dark"] .dashboard-root {
+    color: #E2E8F0;
+}
+
+[data-theme="dark"] .erp-content h1,
+[data-theme="dark"] .erp-content h2,
+[data-theme="dark"] .erp-content h3,
+[data-theme="dark"] .erp-content h4,
+[data-theme="dark"] .erp-content .page-title,
+[data-theme="dark"] .erp-content .ca-page-title {
+    color: #F1F5F9 !important;
+}
+
+[data-theme="dark"] .erp-content .page-subtitle,
+[data-theme="dark"] .erp-content .ca-page-subtitle {
+    color: #94A3B8 !important;
+}
+
+/* Dark surfaces for inline-styled white cards & panels */
+[data-theme="dark"] .erp-content .card,
+[data-theme="dark"] .erp-content .kpi-card,
+[data-theme="dark"] .erp-content .ca-filter-card,
+[data-theme="dark"] .erp-content .ca-doc-header-card,
+[data-theme="dark"] .erp-content .ca-summary-card,
+[data-theme="dark"] .erp-content .ca-statement-card,
+[data-theme="dark"] .erp-content .ca-auth-footer,
+[data-theme="dark"] .erp-content [style*="background: #FFFFFF"],
+[data-theme="dark"] .erp-content [style*="background: #ffffff"],
+[data-theme="dark"] .erp-content [style*="background:#FFFFFF"],
+[data-theme="dark"] .erp-content [style*="background:#ffffff"],
+[data-theme="dark"] .erp-content [style*="background: #fff"],
+[data-theme="dark"] .erp-content [style*="background:#fff"] {
+    background: #1B2C3B !important;
+    border-color: #2D4A63 !important;
+    color: #E2E8F0 !important;
+}
+
+/* Soft tinted badges & icon containers in dark mode */
+[data-theme="dark"] .erp-content [style*="background: #EBF5FC"],
+[data-theme="dark"] .erp-content [style*="background: #EEF4F8"],
+[data-theme="dark"] .erp-content [style*="background: #F7F8F0"],
+[data-theme="dark"] .erp-content [style*="background: #F8FAFC"],
+[data-theme="dark"] .erp-content [style*="background: #F1F5F9"],
+[data-theme="dark"] .erp-content code,
+[data-theme="dark"] .erp-content .ca-statement-card-header {
+    background: #23384B !important;
+    border-color: #355872 !important;
+    color: #E2E8F0 !important;
+}
+
+/* High-contrast text overrides for inline dark hex colors */
+[data-theme="dark"] .erp-content [style*="color: #1E293B"],
+[data-theme="dark"] .erp-content [style*="color: #0F172A"],
+[data-theme="dark"] .erp-content [style*="color: #1e293b"],
+[data-theme="dark"] .erp-content [style*="color: #0f172a"] {
+    color: #F8FAFC !important;
+}
+
+[data-theme="dark"] .erp-content [style*="color: #2A485E"],
+[data-theme="dark"] .erp-content [style*="color: #355872"],
+[data-theme="dark"] .erp-content [style*="color: #334155"],
+[data-theme="dark"] .erp-content [style*="color: #475569"],
+[data-theme="dark"] .erp-content [style*="color: #64748B"],
+[data-theme="dark"] .erp-content [style*="color: #64748b"] {
+    color: #9CD5FF !important;
+}
+
+/* Secondary / outline buttons in dark mode */
+[data-theme="dark"] .erp-content .btn-secondary,
+[data-theme="dark"] .erp-content .ca-btn-outline,
+[data-theme="dark"] .erp-content .ca-btn-secondary {
+    background: #23384B !important;
+    color: #EBF5FC !important;
+    border-color: #3B607D !important;
+}
+
+[data-theme="dark"] .erp-content .btn-secondary:hover,
+[data-theme="dark"] .erp-content .ca-btn-outline:hover,
+[data-theme="dark"] .erp-content .ca-btn-secondary:hover {
+    background: #2D4A63 !important;
+    border-color: #7AAACE !important;
+}
+
+/* CA tables in dark mode */
+[data-theme="dark"] .ca-table {
+    color: #E2E8F0 !important;
+}
+[data-theme="dark"] .ca-table thead th {
+    background: #23384B !important;
+    color: #9CD5FF !important;
+    border-bottom-color: #3B607D !important;
+}
+[data-theme="dark"] .ca-table tbody td {
+    border-bottom-color: #2A4257 !important;
+}
+[data-theme="dark"] .ca-table tbody tr:hover {
+    background: rgba(122, 170, 206, 0.12) !important;
+}
+[data-theme="dark"] .ca-table tr.ca-subtotal-row td {
+    background: #23384B !important;
+    color: #F1F5F9 !important;
+}

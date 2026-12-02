@@ -210,24 +210,45 @@ $buildQuery = function(array $overrides = []) use ($currentStatus, $currentPayme
 </div>
 
 <!-- Quotations Master Table -->
+<style>
+    #quote-table th,
+    #quote-table td {
+        padding: 0.5rem 0.35rem;
+        font-size: 0.78rem;
+    }
+    #quote-table .qtn-actions {
+        display: inline-flex;
+        flex-wrap: nowrap;
+        gap: 0.16rem;
+        justify-content: flex-end;
+        align-items: center;
+        white-space: nowrap;
+    }
+    #quote-table .qtn-actions .btn {
+        padding: 0.16rem 0.34rem !important;
+        font-size: 0.7rem !important;
+        line-height: 1.2;
+        border-radius: 5px;
+    }
+</style>
 <div class="card">
     <div class="card-header" style="display: flex; justify-content: space-between; align-items: center;">
         <h3 class="card-title" style="margin: 0;">Quotations Register (<span id="quotations-count"><?= (int)($pagination['total'] ?? count($quotations ?? [])) ?></span> Quotes Found)</h3>
     </div>
-    <div class="table-container">
+    <div class="table-container" style="overflow-x: auto; width: 100%;">
         <table class="table" id="quote-table">
             <thead>
                 <tr>
-                    <th>Quote #</th>
+                    <th style="white-space: nowrap;">Quote #</th>
                     <th>Customer Name</th>
-                    <th>Quote Date</th>
-                    <th>Valid Until</th>
-                    <th style="text-align: right;">Subtotal</th>
-                    <th style="text-align: right;">Total Tax</th>
-                    <th style="text-align: right;">Grand Total</th>
-                    <th style="text-align: center;">Lifecycle</th>
-                    <th style="text-align: center;">Linked Payment</th>
-                    <th style="text-align: right;">Actions</th>
+                    <th style="white-space: nowrap;">Quote Date</th>
+                    <th style="white-space: nowrap;">Valid Until</th>
+                    <th style="text-align: right; white-space: nowrap;">Subtotal</th>
+                    <th style="text-align: right; white-space: nowrap;">Total Tax</th>
+                    <th style="text-align: right; white-space: nowrap;">Grand Total</th>
+                    <th style="text-align: center; white-space: nowrap;">Lifecycle</th>
+                    <th style="text-align: center; white-space: nowrap;">Payment</th>
+                    <th style="text-align: right; white-space: nowrap;">Actions</th>
                 </tr>
             </thead>
             <tbody id="quote-table-body">
@@ -248,7 +269,7 @@ $buildQuery = function(array $overrides = []) use ($currentStatus, $currentPayme
                             $invStatus = strtoupper((string)($q['converted_invoice_status'] ?? ''));
                         ?>
                         <tr id="quote-row-<?= (int)$q['id'] ?>">
-                            <td>
+                            <td style="white-space: nowrap;">
                                 <strong><?= e($q['quotation_number']) ?></strong>
                                 <?php if (!empty($q['reference_no'])): ?>
                                     <div style="font-size: 0.72rem; color: var(--text-muted);"><?= e($q['reference_no']) ?></div>
@@ -263,13 +284,13 @@ $buildQuery = function(array $overrides = []) use ($currentStatus, $currentPayme
                                     <?= e($q['customer_name'] ?: 'Customer #' . $q['customer_id']) ?>
                                 <?php endif; ?>
                             </td>
-                            <td style="font-size: 0.85rem;"><?= e(format_date($q['quotation_date'])) ?></td>
-                            <td style="font-size: 0.85rem; color: <?= strtotime($q['valid_until'] ?? '') < time() ? 'var(--color-danger)' : 'var(--text-muted)' ?>;">
+                            <td style="font-size: 0.85rem; white-space: nowrap;"><?= e(format_date($q['quotation_date'])) ?></td>
+                            <td style="font-size: 0.85rem; white-space: nowrap; color: <?= strtotime($q['valid_until'] ?? '') < time() ? 'var(--color-danger)' : 'var(--text-muted)' ?>;">
                                 <?= e(format_date($q['valid_until'] ?? date('Y-m-d', strtotime('+30 days')))) ?>
                             </td>
-                            <td style="text-align: right;"><?= format_currency((float)($q['sub_total'] ?? 0)) ?></td>
-                            <td style="text-align: right; color: var(--color-info);"><?= format_currency((float)($q['total_tax'] ?? 0)) ?></td>
-                            <td style="text-align: right; font-weight: 700;"><?= format_currency((float)($q['grand_total'] ?? 0)) ?></td>
+                            <td style="text-align: right; white-space: nowrap;"><?= format_currency((float)($q['sub_total'] ?? 0)) ?></td>
+                            <td style="text-align: right; white-space: nowrap; color: var(--color-info);"><?= format_currency((float)($q['total_tax'] ?? 0)) ?></td>
+                            <td style="text-align: right; white-space: nowrap; font-weight: 700;"><?= format_currency((float)($q['grand_total'] ?? 0)) ?></td>
                             <td style="text-align: center;">
                                 <span class="badge badge-<?= $statusBadge ?>"><?= e($status) ?></span>
                             </td>
@@ -292,7 +313,7 @@ $buildQuery = function(array $overrides = []) use ($currentStatus, $currentPayme
                                 <?php endif; ?>
                             </td>
                             <td style="text-align: right; white-space: nowrap;">
-                                <div style="display: flex; gap: 0.25rem; justify-content: flex-end; align-items: center;">
+                                <div class="qtn-actions">
                                     <?php if (Gate::can('quotations.print')): ?>
                                         <a href="/sales/quotations/<?= (int)$q['id'] ?>/print" target="_blank" class="btn btn-sm btn-secondary" style="padding: 0.2rem 0.5rem; font-size: 0.75rem;" title="Print Quotation">
                                             Print

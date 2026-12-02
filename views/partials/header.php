@@ -18,20 +18,25 @@ $isAdmin = Gate::isRole('admin') || ($isTestFixture && $userRole === 'ADMIN');
 $branchRepo = new BranchRepository();
 $authorizedBranches = $branchRepo->findSwitcherBranches($userId, $companyId, $userRole);
 
-// Resolve active branch
+// Resolve active branch (0 = All Branches / Overall Revenue)
 $activeBranch = null;
-foreach ($authorizedBranches as $b) {
-    if ((int)$b['id'] === $activeBranchId) {
-        $activeBranch = $b;
-        break;
+if ((int)$activeBranchId === 0) {
+    $activeBranchName = 'All Branches (Overall Revenue)';
+    $activeBranchCode = 'ALL';
+} else {
+    foreach ($authorizedBranches as $b) {
+        if ((int)$b['id'] === (int)$activeBranchId) {
+            $activeBranch = $b;
+            break;
+        }
     }
+    if (!$activeBranch && !empty($authorizedBranches)) {
+        $activeBranch = $authorizedBranches[0];
+        $activeBranchId = (int)$activeBranch['id'];
+    }
+    $activeBranchName = $activeBranch['name'] ?? Session::getBranchName() ?? 'Main Branch';
+    $activeBranchCode = $activeBranch['branch_code'] ?? $activeBranch['code'] ?? 'MAIN';
 }
-if (!$activeBranch && !empty($authorizedBranches)) {
-    $activeBranch = $authorizedBranches[0];
-    $activeBranchId = (int)$activeBranch['id'];
-}
-$activeBranchName = $activeBranch['name'] ?? Session::getBranchName() ?? 'Main Branch';
-$activeBranchCode = $activeBranch['branch_code'] ?? $activeBranch['code'] ?? 'MAIN';
 
 // Initials calculation
 $nameParts = explode(' ', trim($userName));
@@ -88,6 +93,28 @@ if (strlen($initials) === 1) {
                         <span class="badge badge-secondary" id="header-branch-count" style="font-size: 0.68rem;"><?= count($authorizedBranches) ?></span>
                     </div>
                     <div class="branch-menu-list" id="header-branch-list" style="padding: 0.35rem; max-height: 280px; overflow-y: auto;">
+                        <?php $isAllBranches = ((int)$activeBranchId === 0); ?>
+                        <div class="branch-menu-item-wrap" id="branch-item-wrap-0" style="margin-bottom: 4px; border-bottom: 1px solid var(--border); padding-bottom: 4px;">
+                            <form action="/branches/switch" method="POST" onsubmit="if(window.WTSBill && WTSBill.Branch){ WTSBill.Branch.switch(0, 'All Branches (Overall Revenue)'); return false; }" style="margin: 0; padding: 0; width: 100%;">
+                                <input type="hidden" name="_csrf_token" value="<?= e(Session::csrfToken()) ?>">
+                                <input type="hidden" name="branch_id" value="0">
+                                <button type="submit"
+                                        class="branch-item <?= $isAllBranches ? 'active' : '' ?>"
+                                        data-branch-id="0"
+                                        style="width: 100%; display: flex; align-items: center; justify-content: space-between; padding: 0.55rem 0.75rem; border-radius: 6px; border: none; background: <?= $isAllBranches ? 'var(--primary-soft)' : 'transparent' ?>; color: var(--text-main); cursor: pointer; text-align: left;">
+                                    <div class="branch-item-left" style="display: flex; align-items: center; gap: 0.65rem;">
+                                        <span class="branch-dot <?= $isAllBranches ? 'active' : '' ?>" style="width: 8px; height: 8px; border-radius: 50%; background: <?= $isAllBranches ? 'var(--primary)' : 'var(--text-muted)' ?>;"></span>
+                                        <div>
+                                            <div class="branch-item-name" style="font-size: 0.85rem; font-weight: 600; color: <?= $isAllBranches ? 'var(--primary)' : 'var(--text-main)' ?>;">All Branches (Overall Revenue)</div>
+                                            <div class="branch-item-code" style="font-size: 0.72rem; color: var(--text-muted);">Consolidated across all branches</div>
+                                        </div>
+                                    </div>
+                                    <?php if ($isAllBranches): ?>
+                                        <span class="badge badge-success" style="font-size: 0.65rem; padding: 0.15rem 0.45rem; background: var(--success); color: #ffffff; border-radius: 4px; font-weight: 600;">ACTIVE</span>
+                                    <?php endif; ?>
+                                </button>
+                            </form>
+                        </div>
                         <?php foreach ($authorizedBranches as $branch): ?>
                             <?php 
                             $bId = (int)$branch['id'];

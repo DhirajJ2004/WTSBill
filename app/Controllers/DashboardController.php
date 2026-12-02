@@ -192,6 +192,11 @@ class DashboardController
      */
     protected function renderAdminDashboard(int $companyId, int $branchId): Response
     {
+        $bSql = $branchId > 0 ? " AND branch_id = ?" : "";
+        $bSqlI = $branchId > 0 ? " AND i.branch_id = ?" : "";
+        $bSqlQ = $branchId > 0 ? " AND q.branch_id = ?" : "";
+        $bParams = $branchId > 0 ? [$companyId, $branchId] : [$companyId];
+
         // 1. Top 6 Core Summary Metrics
         $salesMetrics = Database::selectOne(
             "SELECT COUNT(*) AS total_invoices, 
@@ -199,8 +204,8 @@ class DashboardController
                     COALESCE(SUM(total_tax), 0) AS total_tax,
                     COALESCE(SUM(amount_due), 0) AS receivables
              FROM `invoices` 
-             WHERE company_id = ? AND deleted_at IS NULL AND status != 'CANCELLED'",
-            [$companyId]
+             WHERE company_id = ?{$bSql} AND deleted_at IS NULL AND status != 'CANCELLED'",
+            $bParams
         );
 
         $purchaseMetrics = Database::selectOne(
@@ -208,8 +213,8 @@ class DashboardController
                     COALESCE(SUM(grand_total), 0) AS total_purchases,
                     COALESCE(SUM(amount_due), 0) AS payables
              FROM `purchases` 
-             WHERE company_id = ?",
-            [$companyId]
+             WHERE company_id = ?{$bSql}",
+            $bParams
         );
 
         $customerRow = Database::selectOne(
@@ -233,17 +238,17 @@ class DashboardController
         $todayRow = Database::selectOne(
             "SELECT COUNT(*) AS count, COALESCE(SUM(grand_total), 0) AS amount 
              FROM `invoices` 
-             WHERE company_id = ? AND invoice_date = CURDATE() AND deleted_at IS NULL AND status != 'CANCELLED'",
-            [$companyId]
+             WHERE company_id = ?{$bSql} AND invoice_date = CURDATE() AND deleted_at IS NULL AND status != 'CANCELLED'",
+            $bParams
         );
 
         // 2. DONUT CHART 1: Sales Payment Status (Paid, Partial, Pending/Unpaid)
         $salesStatusRows = Database::select(
             "SELECT status, COUNT(*) AS count, COALESCE(SUM(grand_total), 0) AS amount
              FROM `invoices`
-             WHERE company_id = ? AND deleted_at IS NULL AND status != 'CANCELLED'
+             WHERE company_id = ?{$bSql} AND deleted_at IS NULL AND status != 'CANCELLED'
              GROUP BY status",
-            [$companyId]
+            $bParams
         );
         $chartSalesStatus = ['PAID' => ['count' => 0, 'amount' => 0.0], 'PARTIAL' => ['count' => 0, 'amount' => 0.0], 'PENDING' => ['count' => 0, 'amount' => 0.0]];
         foreach ($salesStatusRows as $ssr) {
@@ -264,9 +269,9 @@ class DashboardController
         $purchaseStatusRows = Database::select(
             "SELECT status, COUNT(*) AS count, COALESCE(SUM(grand_total), 0) AS amount
              FROM `purchases`
-             WHERE company_id = ?
+             WHERE company_id = ?{$bSql}
              GROUP BY status",
-            [$companyId]
+            $bParams
         );
         $chartPurchaseStatus = ['PAID' => ['count' => 0, 'amount' => 0.0], 'PARTIAL' => ['count' => 0, 'amount' => 0.0], 'PENDING' => ['count' => 0, 'amount' => 0.0]];
         foreach ($purchaseStatusRows as $psr) {
@@ -287,10 +292,10 @@ class DashboardController
         $expenseRows = Database::select(
             "SELECT COALESCE(category, 'General') AS category, COUNT(*) AS count, COALESCE(SUM(amount), 0) AS amount
              FROM `expenses`
-             WHERE company_id = ?
+             WHERE company_id = ?{$bSql}
              GROUP BY category
              ORDER BY amount DESC LIMIT 5",
-            [$companyId]
+            $bParams
         );
         $totalExpenseAmount = array_sum(array_column($expenseRows, 'amount'));
         $chartExpenseBreakdown = [];
@@ -312,8 +317,8 @@ class DashboardController
                 COALESCE(SUM(CASE WHEN amount_due > 0 AND (due_date IS NULL OR due_date >= CURDATE()) THEN amount_due ELSE 0 END), 0) AS current_val,
                 COALESCE(SUM(CASE WHEN amount_due > 0 AND due_date < CURDATE() THEN amount_due ELSE 0 END), 0) AS overdue_val
              FROM `invoices`
-             WHERE company_id = ? AND deleted_at IS NULL AND status != 'CANCELLED'",
-            [$companyId]
+             WHERE company_id = ?{$bSql} AND deleted_at IS NULL AND status != 'CANCELLED'",
+            $bParams
         );
         $chartReceivablesStatus = [
             'paid' => (float)($recStatusRow['paid_val'] ?? 0),
@@ -327,10 +332,10 @@ class DashboardController
                     DATE_FORMAT(invoice_date, '%Y-%m') AS month_key,
                     COALESCE(SUM(grand_total), 0) AS total_revenue
              FROM `invoices`
-             WHERE company_id = ? AND deleted_at IS NULL AND status != 'CANCELLED'
+             WHERE company_id = ?{$bSql} AND deleted_at IS NULL AND status != 'CANCELLED'
              GROUP BY month_key, month_label
              ORDER BY month_key DESC LIMIT 6",
-            [$companyId]
+            $bParams
         );
         $salesTrends = array_reverse($salesTrendRows);
 
@@ -349,9 +354,9 @@ class DashboardController
             "SELECT i.id, i.invoice_number, COALESCE(c.name, i.customer_name, 'Direct Customer') AS customer_name, i.invoice_date, i.grand_total, i.amount_due, i.status 
              FROM `invoices` i
              LEFT JOIN `customers` c ON i.customer_id = c.id
-             WHERE i.company_id = ? AND i.deleted_at IS NULL AND i.status != 'CANCELLED'
+             WHERE i.company_id = ?{$bSqlI} AND i.deleted_at IS NULL AND i.status != 'CANCELLED'
              ORDER BY i.id DESC LIMIT 6",
-            [$companyId]
+            $bParams
         );
 
         // Recent Quotations
@@ -359,9 +364,9 @@ class DashboardController
             "SELECT q.id, q.quotation_number, COALESCE(c.name, 'Direct Client') AS customer_name, q.quotation_date, q.grand_total, q.status
              FROM `quotations` q
              LEFT JOIN `customers` c ON q.customer_id = c.id
-             WHERE q.company_id = ? AND q.deleted_at IS NULL
+             WHERE q.company_id = ?{$bSqlQ} AND q.deleted_at IS NULL
              ORDER BY q.id DESC LIMIT 5",
-            [$companyId]
+            $bParams
         );
 
         // Recent Payments

@@ -41,9 +41,6 @@ $excessItc = $t6['excess_itc_cforward'] ?? [];
             <a href="/reports/gstr-3b/export?format=csv&from_date=<?= urlencode($fromDate) ?>&to_date=<?= urlencode($toDate) ?>&branch_id=<?= (int)$selectedBranch ?>" class="ca-btn ca-btn-outline">Export CSV</a>
             <button type="button" onclick="window.print()" class="ca-btn ca-btn-outline">Print</button>
         </div>
-                Print Form
-            </button>
-        </div>
     </div>
 
     <!-- Filter Bar -->

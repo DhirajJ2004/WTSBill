@@ -268,15 +268,7 @@
             });
         }
 
-        // C. Modal Backdrop & Dismiss Triggers
-        document.querySelectorAll('.modal-backdrop').forEach(function (backdrop) {
-            backdrop.addEventListener('click', function (e) {
-                if (e.target === backdrop) {
-                    backdrop.classList.remove('open');
-                    document.body.style.overflow = '';
-                }
-            });
-        });
+        // C. Modal Dismiss Triggers (do not close on outside backdrop click to prevent accidental data loss)
 
         document.querySelectorAll('[data-modal-close]').forEach(function (btn) {
             btn.addEventListener('click', function () {

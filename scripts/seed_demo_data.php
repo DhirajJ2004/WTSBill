@@ -22,10 +22,26 @@ $pdo = new PDO('mysql:host=127.0.0.1;dbname=wtsbill_db;charset=utf8mb4', 'root',
 ]);
 
 // Prevent duplicate demo seed
-$existing = $pdo->query("SELECT id FROM companies WHERE name = 'DEMO Enterprise Solutions Pvt Ltd' LIMIT 1")->fetch();
-if ($existing) {
-    echo "Demo company already exists (company_id={$existing['id']}). Run scripts/cleanup_demo_data.php first if you want to re-seed.\n";
-    exit(0);
+$targetCid = 0;
+foreach ($argv ?? [] as $arg) {
+    if (str_starts_with($arg, '--company=')) {
+        $targetCid = (int)substr($arg, 10);
+    }
+}
+
+if ($targetCid > 0) {
+    $hasDemoInv = $pdo->prepare("SELECT id FROM invoices WHERE company_id = ? AND invoice_number LIKE 'DEMO-INV-%' LIMIT 1");
+    $hasDemoInv->execute([$targetCid]);
+    if ($hasDemoInv->fetch()) {
+        echo "Demo transactions already exist for company_id={$targetCid}.\n";
+        exit(0);
+    }
+} else {
+    $existing = $pdo->query("SELECT id FROM companies WHERE name = 'DEMO Enterprise Solutions Pvt Ltd' LIMIT 1")->fetch();
+    if ($existing) {
+        echo "Demo company already exists (company_id={$existing['id']}). Run scripts/cleanup_demo_data.php first if you want to re-seed.\n";
+        exit(0);
+    }
 }
 
 $pdo->beginTransaction();
@@ -33,34 +49,60 @@ $pdo->beginTransaction();
 try {
     $now = date('Y-m-d H:i:s');
 
-    // 1. Demo Company
-    $pdo->prepare("INSERT INTO companies (name, legal_name, gstin, pan, email, phone, address_line1, city, state, state_code, pincode, currency, financial_year_start, status, created_at, updated_at)
-                   VALUES ('DEMO Enterprise Solutions Pvt Ltd', 'DEMO Enterprise Solutions Pvt Ltd', '27DEMOX0000D1Z5', 'DEMOX0000D', 'demo@wtsbill.test', '9999900000', 'Plot 101, DEMO Industrial Estate', 'Pune', 'Maharashtra', '27', '411001', 'INR', '04-01', 'ACTIVE', ?, ?)")
-        ->execute([$now, $now]);
-    $cid = (int)$pdo->lastInsertId();
+    if ($targetCid > 0) {
+        $cid = $targetCid;
+        $existingBr = $pdo->prepare("SELECT id FROM branches WHERE company_id = ? AND deleted_at IS NULL ORDER BY id ASC LIMIT 1");
+        $existingBr->execute([$cid]);
+        $brRow = $existingBr->fetch();
+        if ($brRow) {
+            $branch1 = (int)$brRow['id'];
+        } else {
+            $pdo->prepare("INSERT INTO branches (company_id, name, code, branch_code, gstin, address, city, state, state_code, pincode, phone, email, is_main_branch, is_active, created_at, updated_at)
+                           VALUES (?, 'DEMO Head Office - Pune', 'DEMO-PNQ', 'DEMO-PNQ', '27DEMOX0000D1Z5', 'Plot 101, Pune', 'Pune', 'Maharashtra', '27', '411001', '9999900001', 'pune@wtsbill.test', 1, 1, ?, ?)")
+                ->execute([$cid, $now, $now]);
+            $branch1 = (int)$pdo->lastInsertId();
+        }
+        $pdo->prepare("INSERT INTO branches (company_id, name, code, branch_code, gstin, address, city, state, state_code, pincode, phone, email, is_main_branch, is_active, created_at, updated_at)
+                       VALUES (?, 'DEMO Branch - Pune', 'DEMO-PNQ2', 'DEMO-PNQ2', '27DEMOX0000D1Z5', 'Plot 101, Pune', 'Pune', 'Maharashtra', '27', '411001', '9999900002', 'pune@wtsbill.test', 0, 1, ?, ?)")
+            ->execute([$cid, $now, $now]);
+        $branch2 = (int)$pdo->lastInsertId();
+        $branches = [$branch1, $branch2];
 
-    // 2. Demo Branches (2) & Warehouses (2)
-    $branchStmt = $pdo->prepare("INSERT INTO branches (company_id, name, code, branch_code, gstin, address, city, state, state_code, pincode, phone, email, is_main_branch, is_active, created_at, updated_at)
-                                 VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 1, ?, ?)");
-    $branchStmt->execute([$cid, 'DEMO Head Office - Pune', 'DEMO-PNQ', 'DEMO-PNQ', '27DEMOX0000D1Z5', 'Plot 101, Pune', 'Pune', 'Maharashtra', '27', '411001', '9999900001', 'pune@wtsbill.test', 1, $now, $now]);
-    $branch1 = (int)$pdo->lastInsertId();
-    $branchStmt->execute([$cid, 'DEMO Branch - Mumbai', 'DEMO-BOM', 'DEMO-BOM', '27DEMOX0000D1Z5', 'Unit 202, Andheri East, Mumbai', 'Mumbai', 'Maharashtra', '27', '400069', '9999900002', 'mumbai@wtsbill.test', 0, $now, $now]);
-    $branch2 = (int)$pdo->lastInsertId();
-    $branches = [$branch1, $branch2];
+        $whStmt = $pdo->prepare("INSERT INTO warehouses (company_id, branch_id, name, code, city, state, is_primary, is_active, is_default, created_at, updated_at) VALUES (?, ?, ?, ?, ?, 'Maharashtra', ?, 1, ?, ?, ?)");
+        $whStmt->execute([$cid, $branch1, 'DEMO Mumbai Central Godown', 'DEMO-WH1', 'Mumbai', 1, 1, $now, $now]);
+        $wh1 = (int)$pdo->lastInsertId();
+        $whStmt->execute([$cid, $branch2, 'DEMO Pune Hub Godown', 'DEMO-WH2', 'Pune', 0, 0, $now, $now]);
+        $wh2 = (int)$pdo->lastInsertId();
+    } else {
+        // 1. Demo Company
+        $pdo->prepare("INSERT INTO companies (name, legal_name, gstin, pan, email, phone, address_line1, city, state, state_code, pincode, currency, financial_year_start, status, created_at, updated_at)
+                       VALUES ('DEMO Enterprise Solutions Pvt Ltd', 'DEMO Enterprise Solutions Pvt Ltd', '27DEMOX0000D1Z5', 'DEMOX0000D', 'demo@wtsbill.test', '9999900000', 'Plot 101, DEMO Industrial Estate', 'Pune', 'Maharashtra', '27', '411001', 'INR', '04-01', 'ACTIVE', ?, ?)")
+            ->execute([$now, $now]);
+        $cid = (int)$pdo->lastInsertId();
 
-    $whStmt = $pdo->prepare("INSERT INTO warehouses (company_id, branch_id, name, code, city, state, is_primary, is_active, is_default, created_at, updated_at) VALUES (?, ?, ?, ?, ?, 'Maharashtra', ?, 1, ?, ?, ?)");
-    $whStmt->execute([$cid, $branch1, 'DEMO Pune Central Godown', 'DEMO-WH1', 'Pune', 1, 1, $now, $now]);
-    $wh1 = (int)$pdo->lastInsertId();
-    $whStmt->execute([$cid, $branch2, 'DEMO Mumbai Hub Godown', 'DEMO-WH2', 'Mumbai', 0, 0, $now, $now]);
-    $wh2 = (int)$pdo->lastInsertId();
+        // 2. Demo Branches (2) & Warehouses (2)
+        $branchStmt = $pdo->prepare("INSERT INTO branches (company_id, name, code, branch_code, gstin, address, city, state, state_code, pincode, phone, email, is_main_branch, is_active, created_at, updated_at)
+                                     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 1, ?, ?)");
+        $branchStmt->execute([$cid, 'DEMO Head Office - Pune', 'DEMO-PNQ', 'DEMO-PNQ', '27DEMOX0000D1Z5', 'Plot 101, Pune', 'Pune', 'Maharashtra', '27', '411001', '9999900001', 'pune@wtsbill.test', 1, $now, $now]);
+        $branch1 = (int)$pdo->lastInsertId();
+        $branchStmt->execute([$cid, 'DEMO Branch - Mumbai', 'DEMO-BOM', 'DEMO-BOM', '27DEMOX0000D1Z5', 'Unit 202, Andheri East, Mumbai', 'Mumbai', 'Maharashtra', '27', '400069', '9999900002', 'mumbai@wtsbill.test', 0, $now, $now]);
+        $branch2 = (int)$pdo->lastInsertId();
+        $branches = [$branch1, $branch2];
 
-    // 3. Demo Users (2)
-    $demoPass = password_hash('DemoPass#2026!', PASSWORD_BCRYPT);
-    $userStmt = $pdo->prepare("INSERT INTO users (current_company_id, name, email, password, phone, role, role_id, is_active, status, created_at, updated_at) VALUES (?, ?, ?, ?, ?, ?, 1, 1, 'ACTIVE', ?, ?)");
-    $userStmt->execute([$cid, 'Demo Admin', 'demo.admin@wtsbill.test', $demoPass, '9999900011', 'ADMIN', $now, $now]);
-    $user1 = (int)$pdo->lastInsertId();
-    $userStmt->execute([$cid, 'Demo Accountant', 'demo.accountant@wtsbill.test', $demoPass, '9999900012', 'ADMIN', $now, $now]);
-    $user2 = (int)$pdo->lastInsertId();
+        $whStmt = $pdo->prepare("INSERT INTO warehouses (company_id, branch_id, name, code, city, state, is_primary, is_active, is_default, created_at, updated_at) VALUES (?, ?, ?, ?, ?, 'Maharashtra', ?, 1, ?, ?, ?)");
+        $whStmt->execute([$cid, $branch1, 'DEMO Pune Central Godown', 'DEMO-WH1', 'Pune', 1, 1, $now, $now]);
+        $wh1 = (int)$pdo->lastInsertId();
+        $whStmt->execute([$cid, $branch2, 'DEMO Mumbai Hub Godown', 'DEMO-WH2', 'Mumbai', 0, 0, $now, $now]);
+        $wh2 = (int)$pdo->lastInsertId();
+
+        // 3. Demo Users (2)
+        $demoPass = password_hash('DemoPass#2026!', PASSWORD_BCRYPT);
+        $userStmt = $pdo->prepare("INSERT INTO users (current_company_id, name, email, password, phone, role, role_id, is_active, status, created_at, updated_at) VALUES (?, ?, ?, ?, ?, ?, 1, 1, 'ACTIVE', ?, ?)");
+        $userStmt->execute([$cid, 'Demo Admin', 'demo.admin@wtsbill.test', $demoPass, '9999900011', 'ADMIN', $now, $now]);
+        $user1 = (int)$pdo->lastInsertId();
+        $userStmt->execute([$cid, 'Demo Accountant', 'demo.accountant@wtsbill.test', $demoPass, '9999900012', 'ADMIN', $now, $now]);
+        $user2 = (int)$pdo->lastInsertId();
+    }
 
     // 4. Demo Chart of Accounts
     $coaStmt = $pdo->prepare("INSERT INTO chart_of_accounts (company_id, account_code, account_name, account_type, account_subtype, nature, opening_balance, current_balance, is_system_account, is_active, created_at, updated_at)

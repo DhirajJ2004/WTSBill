@@ -201,7 +201,11 @@ $selectedBranchId = $selectedBranchId ?? null;
                         <div style="font-size: 0.78rem; color: #64748B;">Payee: <strong><?= e($compUpiName ?: 'Dnyanesh Sashte') ?></strong></div>
                     </div>
                     <div style="background: #ffffff; padding: 4px; border: 1px solid #CBD5E1; border-radius: 6px; display: inline-flex; box-shadow: 0 1px 3px rgba(0,0,0,0.06);">
-                        <img src="/uploads/branding/company_1_upi_qr.png" alt="UPI QR" style="width: 52px; height: 52px; object-fit: contain;">
+                        <?php
+                        $brandingQr = \WTSBill\Services\CompanyBrandingService::getCompanyBranding((int)($comp['id'] ?? 1), null)['qr_url'] ?? '';
+                        $upiQrSrc = !empty($brandingQr) ? $brandingQr : (!empty($comp['qr_code_path']) ? $comp['qr_code_path'] : '/assets/images/upi_qr.png');
+                        ?>
+                        <img src="<?= e($upiQrSrc) ?>" alt="UPI QR" onerror="this.onerror=null; this.src='/assets/images/upi_qr.png';" style="width: 52px; height: 52px; object-fit: contain;">
                     </div>
                 </div>
 

@@ -52,6 +52,44 @@ $showStamp = (bool)($branding['show_stamp_invoice'] ?? true);
 $sigUrl = $branding['signature_url'];
 $stampUrl = $branding['stamp_url'];
 $hasCustomSigOrStamp = !empty($sigUrl) || !empty($stampUrl);
+
+// Resolve local images to base64 data URIs for 100% reliable browser print & PDF rendering
+$resolvePrintImage = static function (?string $url, ?string $fallbackRel = null): string {
+    $root = defined('ROOT_PATH') ? ROOT_PATH : dirname(__DIR__, 2);
+    $candidates = [];
+    if ($url && !str_starts_with($url, 'data:')) {
+        if (str_starts_with($url, 'http://') || str_starts_with($url, 'https://')) {
+            return $url;
+        }
+        $clean = ltrim(preg_replace('#^/WTSBill/#', '', $url) ?? $url, '/');
+        $candidates[] = $root . '/public/' . $clean;
+        $candidates[] = $root . '/' . $clean;
+    }
+    if ($fallbackRel) {
+        $candidates[] = $root . '/public/' . ltrim($fallbackRel, '/');
+    }
+    foreach ($candidates as $filePath) {
+        if (is_file($filePath) && is_readable($filePath)) {
+            $ext = strtolower(pathinfo($filePath, PATHINFO_EXTENSION));
+            $mime = match ($ext) {
+                'png' => 'image/png',
+                'jpg', 'jpeg' => 'image/jpeg',
+                'gif' => 'image/gif',
+                'svg' => 'image/svg+xml',
+                default => 'image/png',
+            };
+            $raw = @file_get_contents($filePath);
+            if ($raw !== false) {
+                return 'data:' . $mime . ';base64,' . base64_encode($raw);
+            }
+        }
+    }
+    return $url ? (function_exists('app_url') ? app_url($url) : $url) : '';
+};
+$companyLogoSrc = $resolvePrintImage($companyLogoUrl, 'assets/images/logo.png');
+$sigSrc = !empty($sigUrl) ? $resolvePrintImage($sigUrl) : '';
+$stampSrc = !empty($stampUrl) ? $resolvePrintImage($stampUrl) : '';
+$fallbackStampSrc = $resolvePrintImage($seller['stamp_url'] ?? null, 'assets/images/wts-signature-stamp.jpg');
 ?>
 <!DOCTYPE html>
 <html lang="en">
@@ -177,14 +215,14 @@ $hasCustomSigOrStamp = !empty($sigUrl) || !empty($stampUrl);
         }
 
         .seller-logo {
-            width: 68px;
+            width: 58px;
             vertical-align: top;
-            padding: 0 8px 0 0;
+            padding: 2px 8px 0 0;
         }
 
         .seller-logo img {
-            max-width: 64px;
-            max-height: 64px;
+            width: 52px;
+            height: 52px;
             object-fit: contain;
             display: block;
         }
@@ -197,10 +235,10 @@ $hasCustomSigOrStamp = !empty($sigUrl) || !empty($stampUrl);
         }
 
         .seller-company-name {
-            font-size: 11pt;
+            font-size: 9.8pt;
             font-weight: bold;
             text-transform: uppercase;
-            letter-spacing: 0.3px;
+            letter-spacing: 0.2px;
             margin-bottom: 2px;
         }
 
@@ -443,13 +481,12 @@ $hasCustomSigOrStamp = !empty($sigUrl) || !empty($stampUrl);
 
         .terms-text {
             font-size: 7pt;
-            line-height: 1.25;
+            line-height: 1.3;
             color: #222222;
-            white-space: pre-line;
         }
 
         .buyer-signature-line {
-            margin-top: 14px;
+            margin-top: 10px;
             font-weight: bold;
             font-size: 7.8pt;
         }
@@ -573,12 +610,12 @@ $hasCustomSigOrStamp = !empty($sigUrl) || !empty($stampUrl);
                 <tr>
                     <!-- Left: Seller Header -->
                     <td class="seller-header">
-                        <table style="width: 100%; border-collapse: collapse; table-layout: fixed;">
+                        <table style="width: 100%; border-collapse: collapse;">
                             <tr>
-                                <td class="seller-logo">
-                                    <img src="<?= e($companyLogoUrl) ?>" alt="Logo" onerror="this.onerror=null; this.src='/assets/images/logo.png';">
+                                <td class="seller-logo" style="width: 18%;">
+                                    <img src="<?= e($companyLogoSrc) ?>" alt="Logo">
                                 </td>
-                                <td class="seller-info">
+                                <td class="seller-info" style="width: 82%;">
                                     <div class="seller-company-name"><?= e($seller['company_name']) ?></div>
                                     <?php if (!empty($seller['address_line1'])): ?>
                                         <div><?= e($seller['address_line1']) ?><?= !empty($seller['address_line2']) ? ', ' . e($seller['address_line2']) : '' ?></div>
@@ -931,14 +968,14 @@ $hasCustomSigOrStamp = !empty($sigUrl) || !empty($stampUrl);
                         <!-- Authorized Signatory Block -->
                         <div class="signature-section">
                             <div class="stamp-signature-area">
-                                <?php if ($showStamp && !empty($stampUrl)): ?>
-                                    <img src="<?= e($stampUrl) ?>" alt="Company Stamp" style="max-width: <?= (int)$branding['stamp_width'] ?>px; max-height: <?= (int)$branding['stamp_height'] ?>px; object-fit: contain;" onerror="this.onerror=null; this.style.display='none';">
+                                <?php if ($showStamp && !empty($stampSrc)): ?>
+                                    <img src="<?= e($stampSrc) ?>" alt="Company Stamp" style="max-width: <?= (int)$branding['stamp_width'] ?>px; max-height: <?= (int)$branding['stamp_height'] ?>px; object-fit: contain;">
                                 <?php endif; ?>
-                                <?php if ($showSignature && !empty($sigUrl)): ?>
-                                    <img src="<?= e($sigUrl) ?>" alt="Authorized Signature" style="max-width: <?= (int)$branding['signature_width'] ?>px; max-height: <?= (int)$branding['signature_height'] ?>px; object-fit: contain;" onerror="this.onerror=null; this.style.display='none';">
+                                <?php if ($showSignature && !empty($sigSrc)): ?>
+                                    <img src="<?= e($sigSrc) ?>" alt="Authorized Signature" style="max-width: <?= (int)$branding['signature_width'] ?>px; max-height: <?= (int)$branding['signature_height'] ?>px; object-fit: contain;">
                                 <?php endif; ?>
-                                <?php if (empty($sigUrl) && empty($stampUrl) && ($showSignature || $showStamp)): ?>
-                                    <img src="<?= !empty($seller['stamp_url']) ? e($seller['stamp_url']) : '/assets/images/wts-signature-stamp.jpg' ?>" alt="Stamp & Signature" onerror="this.onerror=null; this.src='/assets/images/wts-signature-stamp.jpg';">
+                                <?php if (empty($sigSrc) && empty($stampSrc) && ($showSignature || $showStamp)): ?>
+                                    <img src="<?= e($fallbackStampSrc) ?>" alt="Stamp & Signature">
                                 <?php endif; ?>
                             </div>
                             <div style="font-weight: bold; font-size: 8pt; margin-top: 3px;">
