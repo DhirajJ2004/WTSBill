@@ -1,116 +1,153 @@
 <?php
 $title = $title ?? 'Debit Notes & Purchase Returns';
 $debitNotes = $debitNotes ?? [];
-$suppliers = $suppliers ?? [];
+$canApprove = $canApprove ?? true;
+$statusFilter = $statusFilter ?? '';
 
-$totalAmount = 0.0;
+$activeCount = 0;
+$totalDebitAmount = 0.0;
 foreach ($debitNotes as $dn) {
-    $totalAmount += (float)($dn['amount'] ?? 0);
+    $st = strtoupper((string)($dn['status'] ?? 'ISSUED'));
+    if ($st !== 'CANCELLED') {
+        $activeCount++;
+        $totalDebitAmount += (float)($dn['amount'] ?? 0);
+    }
 }
 ?>
 
-<div class="content-wrapper" style="padding: 24px;">
-    <!-- Page Header -->
-    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 24px; flex-wrap: wrap; gap: 16px;">
+<div class="content-wrapper" style="padding: 1.5rem;">
+    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.5rem; flex-wrap: wrap; gap: 1rem;">
         <div>
-            <div style="display: flex; align-items: center; gap: 8px; font-size: 13px; color: #64748b; margin-bottom: 4px;">
-                <a href="/purchases/bills" style="color: #64748b; text-decoration: none;">Purchases</a>
+            <div style="display: flex; align-items: center; gap: 0.5rem; font-size: 0.8rem; color: #2A485E; margin-bottom: 0.25rem;">
+                <a href="<?= app_url('/purchases/bills') ?>" style="color: #355872; text-decoration: none;">Purchases</a>
                 <span>/</span>
-                <span style="color: #1e293b; font-weight: 500;">Debit Notes</span>
+                <span style="color: #1E293B; font-weight: 600;">Debit Notes</span>
             </div>
-            <h1 style="font-size: 24px; font-weight: 700; color: #1e293b; margin: 0;">Debit Notes & Purchase Returns</h1>
-            <p style="font-size: 14px; color: #64748b; margin: 0;">Manage purchase return adjustments, damaged goods reversals, and supplier credit deductions.</p>
+            <h1 style="font-size: 1.5rem; font-weight: 700; color: #1E293B; margin: 0;">Debit Notes (Purchase Returns &amp; Adjustments)</h1>
+            <p style="font-size: 0.85rem; color: #2A485E; margin: 0.25rem 0 0 0;">Manage purchase returns, supplier price/qty adjustments, ITC reversals, supplier credits, and refunds.</p>
         </div>
-        <div style="display: flex; gap: 12px;">
-            <a href="/purchases/orders" class="btn" style="display: inline-flex; align-items: center; gap: 8px; padding: 10px 18px; border-radius: 8px; font-weight: 500; text-decoration: none; border: 1px solid #cbd5e1; color: #334155; background: #fff;">
-                Purchase Orders
+        <div style="display: flex; gap: 0.75rem;">
+            <a href="<?= app_url('/purchases/bills') ?>" class="btn btn-secondary" style="background: #EBF5FC; border: 1.5px solid #7AAACE; color: #2A485E; padding: 0.55rem 1rem; border-radius: 8px; font-weight: 600; text-decoration: none; font-size: 0.85rem;">
+                Purchase Bills
             </a>
-            <a href="/purchases/debit-notes/create" class="btn btn-primary" style="display: inline-flex; align-items: center; gap: 8px; padding: 10px 20px; border-radius: 8px; font-weight: 600; background: #2563eb; color: #fff; text-decoration: none; box-shadow: 0 2px 4px rgba(37,99,235,0.2);">
-                <svg width="18" height="18" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"/></svg>
-                + Issue Debit Note
+            <a href="<?= app_url('/purchases/debit-notes/create') ?>" class="btn btn-primary" style="display: inline-flex; align-items: center; gap: 0.4rem; padding: 0.55rem 1.15rem; border-radius: 8px; font-weight: 600; background: #355872; color: #FFFFFF; text-decoration: none; font-size: 0.85rem;">
+                <span>+ Create Debit Note</span>
             </a>
         </div>
     </div>
 
-    <!-- Summary KPI Cards -->
-    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 16px; margin-bottom: 24px;">
-        <div style="background: #fff; border: 1px solid #e2e8f0; border-radius: 12px; padding: 20px;">
-            <div style="font-size: 12px; font-weight: 600; color: #64748b; text-transform: uppercase;">Total Debit Notes</div>
-            <div style="font-size: 28px; font-weight: 700; color: #0f172a; margin-top: 6px;"><?= count($debitNotes) ?></div>
-            <div style="font-size: 12px; color: #64748b; margin-top: 4px;">Issued to suppliers</div>
+    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 1rem; margin-bottom: 1.5rem;">
+        <div class="card" style="background: #FFFFFF; border: 1.5px solid #7AAACE; border-radius: 12px; padding: 1.15rem;">
+            <div style="font-size: 0.75rem; font-weight: 700; color: #2A485E; text-transform: uppercase;">Active Debit Notes</div>
+            <div style="font-size: 1.6rem; font-weight: 800; color: #1E293B; margin-top: 0.35rem;"><?= $activeCount ?></div>
+            <div style="font-size: 0.72rem; color: #355872; margin-top: 0.25rem;">Draft / Approved / Issued</div>
         </div>
 
-        <div style="background: #fff; border: 1px solid #e2e8f0; border-radius: 12px; padding: 20px; border-left: 4px solid #ef4444;">
-            <div style="font-size: 12px; font-weight: 600; color: #dc2626; text-transform: uppercase;">Total Return Value</div>
-            <div style="font-size: 28px; font-weight: 700; color: #dc2626; margin-top: 6px;">₹<?= number_format($totalAmount, 2) ?></div>
-            <div style="font-size: 12px; color: #64748b; margin-top: 4px;">Supplier liability reduction</div>
+        <div class="card" style="background: #FFFFFF; border: 1.5px solid #7AAACE; border-radius: 12px; padding: 1.15rem; border-left: 4px solid #355872;">
+            <div style="font-size: 0.75rem; font-weight: 700; color: #355872; text-transform: uppercase;">Total Active Debit Value</div>
+            <div style="font-size: 1.6rem; font-weight: 800; color: #1E293B; margin-top: 0.35rem;">₹ <?= number_format($totalDebitAmount, 2) ?></div>
+            <div style="font-size: 0.72rem; color: #2A485E; margin-top: 0.25rem;">Payables reduced, credited, or refunded</div>
         </div>
     </div>
 
-    <!-- Debit Notes List -->
-    <div style="background: #fff; border: 1px solid #e2e8f0; border-radius: 12px; overflow: hidden; box-shadow: 0 1px 3px rgba(0,0,0,0.03);">
-        <div style="padding: 16px 20px; border-bottom: 1px solid #e2e8f0; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px;">
-            <h2 style="font-size: 16px; font-weight: 600; color: #1e293b; margin: 0;">Debit Note Register</h2>
-            <form method="GET" style="display: flex; gap: 8px;">
-                <input type="text" name="search" value="<?= htmlspecialchars($_GET['search'] ?? '') ?>" placeholder="Search DN # or supplier..." style="padding: 7px 12px; border: 1px solid #cbd5e1; border-radius: 6px; font-size: 13px;">
-                <button type="submit" style="padding: 7px 14px; background: #f1f5f9; border: 1px solid #cbd5e1; border-radius: 6px; font-size: 13px; cursor: pointer;">Search</button>
+    <div class="card" style="background: #FFFFFF; border: 1.5px solid #7AAACE; border-radius: 12px; overflow: hidden;">
+        <div style="padding: 1rem 1.25rem; border-bottom: 1.5px solid #7AAACE; background: #EBF5FC; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 0.75rem;">
+            <h2 style="font-size: 1rem; font-weight: 700; color: #1E293B; margin: 0;">Debit Note Register</h2>
+            <form method="GET" style="display: flex; gap: 0.5rem; flex-wrap: wrap;">
+                <select name="status" style="padding: 0.45rem 0.65rem; border: 1px solid #7AAACE; border-radius: 6px; font-size: 0.82rem; background: #FFFFFF;">
+                    <option value="">All Statuses</option>
+                    <?php foreach (['DRAFT', 'APPROVED', 'ISSUED', 'CANCELLED'] as $stOpt): ?>
+                        <option value="<?= $stOpt ?>" <?= $statusFilter === $stOpt ? 'selected' : '' ?>><?= $stOpt ?></option>
+                    <?php endforeach; ?>
+                </select>
+                <input type="text" name="search" value="<?= htmlspecialchars($_GET['search'] ?? '') ?>" placeholder="Search DN #, supplier or bill..." style="padding: 0.45rem 0.75rem; border: 1px solid #7AAACE; border-radius: 6px; font-size: 0.82rem; background: #FFFFFF; color: #1E293B;">
+                <button type="submit" class="btn btn-secondary" style="padding: 0.45rem 0.85rem; background: #355872; color: #FFFFFF; border: none; border-radius: 6px; font-size: 0.82rem; cursor: pointer;">Filter</button>
             </form>
         </div>
 
         <div style="overflow-x: auto;">
-            <table style="width: 100%; border-collapse: collapse; text-align: left; font-size: 14px;">
+            <table class="table" style="width: 100%; border-collapse: collapse; font-size: 0.84rem;">
                 <thead>
-                    <tr style="background: #f8fafc; border-bottom: 1px solid #e2e8f0; color: #64748b; font-weight: 600; font-size: 13px;">
-                        <th style="padding: 14px 20px;">Debit Note #</th>
-                        <th style="padding: 14px 20px;">Date</th>
-                        <th style="padding: 14px 20px;">Supplier</th>
-                        <th style="padding: 14px 20px;">Original Bill #</th>
-                        <th style="padding: 14px 20px;">Reason</th>
-                        <th style="padding: 14px 20px; text-align: right;">Amount (₹)</th>
-                        <th style="padding: 14px 20px; text-align: center;">Status</th>
+                    <tr style="background: #F7F8F0; border-bottom: 1px solid #7AAACE;">
+                        <th style="padding: 0.75rem 1rem; text-align: left; font-size: 0.75rem;">DN NUMBER</th>
+                        <th style="padding: 0.75rem 1rem; text-align: left; font-size: 0.75rem;">DATE</th>
+                        <th style="padding: 0.75rem 1rem; text-align: left; font-size: 0.75rem;">ORIGINAL BILL</th>
+                        <th style="padding: 0.75rem 1rem; text-align: left; font-size: 0.75rem;">SUPPLIER</th>
+                        <th style="padding: 0.75rem 1rem; text-align: left; font-size: 0.75rem;">TYPE / TREATMENT</th>
+                        <th style="padding: 0.75rem 1rem; text-align: right; font-size: 0.75rem;">ITC REV</th>
+                        <th style="padding: 0.75rem 1rem; text-align: right; font-size: 0.75rem;">AMOUNT</th>
+                        <th style="padding: 0.75rem 1rem; text-align: center; font-size: 0.75rem;">STATUS</th>
+                        <th style="padding: 0.75rem 1rem; text-align: right; font-size: 0.75rem;">ACTIONS</th>
                     </tr>
                 </thead>
-                <tbody style="divide-y: 1px solid #f1f5f9;">
-                    <?php if (empty($debitNotes)): ?>
-                        <tr>
-                            <td colspan="7" style="padding: 40px; text-align: center; color: #94a3b8;">
-                                No debit notes recorded. Click <strong>+ Issue Debit Note</strong> to record a purchase return.
-                            </td>
-                        </tr>
-                    <?php else: ?>
+                <tbody>
+                    <?php if (!empty($debitNotes)): ?>
                         <?php foreach ($debitNotes as $dn): ?>
-                            <tr style="border-bottom: 1px solid #f1f5f9;">
-                                <td style="padding: 14px 20px; font-weight: 600; color: #dc2626; font-family: monospace;">
+                            <?php $st = strtoupper((string)($dn['status'] ?? 'ISSUED')); ?>
+                            <tr style="border-bottom: 1px solid #EEF4F8;">
+                                <td style="padding: 0.75rem 1rem; font-weight: 700; color: #355872;">
                                     <?= htmlspecialchars($dn['debit_note_number']) ?>
                                 </td>
-                                <td style="padding: 14px 20px; color: #334155;">
-                                    <?= date('d M Y', strtotime($dn['debit_note_date'])) ?>
+                                <td style="padding: 0.75rem 1rem; color: #2A485E;">
+                                    <?= htmlspecialchars(date('d-m-Y', strtotime((string)$dn['debit_note_date']))) ?>
                                 </td>
-                                <td style="padding: 14px 20px;">
-                                    <a href="/suppliers/<?= (int)$dn['supplier_id'] ?>" style="font-weight: 600; color: #1e293b; text-decoration: none;">
-                                        <?= htmlspecialchars($dn['supplier_name'] ?? 'Supplier') ?>
-                                    </a>
+                                <td style="padding: 0.75rem 1rem; color: #1E293B; font-weight: 500;">
+                                    <?= htmlspecialchars($dn['purchase_number'] ?? 'Direct') ?>
                                 </td>
-                                <td style="padding: 14px 20px; color: #64748b; font-family: monospace;">
-                                    <?= htmlspecialchars($dn['original_purchase_number'] ?: '—') ?>
+                                <td style="padding: 0.75rem 1rem; color: #1E293B; font-weight: 600;">
+                                    <?= htmlspecialchars($dn['supplier_name'] ?? 'Supplier') ?>
                                 </td>
-                                <td style="padding: 14px 20px; color: #475569;">
-                                    <?= htmlspecialchars($dn['reason'] ?? 'Goods Damaged') ?>
+                                <td style="padding: 0.75rem 1rem; color: #2A485E; font-size: 0.78rem;">
+                                    <div><strong><?= htmlspecialchars($dn['note_type'] ?? 'RETURN') ?></strong></div>
+                                    <div style="color: #64748B;"><?= htmlspecialchars($dn['settlement_type'] ?? 'PAYABLE_ADJUSTMENT') ?></div>
                                 </td>
-                                <td style="padding: 14px 20px; text-align: right; font-weight: 700; color: #dc2626;">
-                                    ₹<?= number_format((float)$dn['amount'], 2) ?>
+                                <td style="padding: 0.75rem 1rem; text-align: right; color: #2A485E;">
+                                    ₹ <?= number_format((float)($dn['total_tax'] ?? 0), 2) ?>
                                 </td>
-                                <td style="padding: 14px 20px; text-align: center;">
-                                    <span style="display: inline-block; padding: 3px 10px; font-size: 11px; font-weight: 700; border-radius: 9999px; background: #ecfdf5; color: #059669;">
-                                        <?= htmlspecialchars($dn['status']) ?>
+                                <td style="padding: 0.75rem 1rem; text-align: right; font-weight: 700; color: #1E293B;">
+                                    ₹ <?= number_format((float)($dn['amount'] ?? 0), 2) ?>
+                                </td>
+                                <td style="padding: 0.75rem 1rem; text-align: center;">
+                                    <?php
+                                    $badgeStyle = 'background: #EBF5FC; color: #355872; border: 1px solid #7AAACE;';
+                                    if ($st === 'ISSUED') $badgeStyle = 'background: #DCFCE7; color: #166534; border: 1px solid #86EFAC;';
+                                    elseif ($st === 'DRAFT') $badgeStyle = 'background: #FEF9C3; color: #854D0E; border: 1px solid #FDE047;';
+                                    elseif ($st === 'CANCELLED') $badgeStyle = 'background: #FEE2E2; color: #991B1B; border: 1px solid #FCA5A5;';
+                                    ?>
+                                    <span class="badge" style="<?= $badgeStyle ?> font-size: 0.72rem; padding: 0.2rem 0.5rem; border-radius: 4px; font-weight: 700;">
+                                        <?= htmlspecialchars($st) ?>
                                     </span>
+                                </td>
+                                <td style="padding: 0.75rem 1rem; text-align: right; white-space: nowrap;">
+                                    <a href="<?= app_url('/purchases/debit-notes/' . (int)$dn['id'] . '/print') ?>" target="_blank" style="padding: 0.28rem 0.6rem; border-radius: 5px; background: #EBF5FC; color: #355872; text-decoration: none; font-size: 0.75rem; font-weight: 600;">PDF</a>
+                                    <?php if ($canApprove && $st === 'DRAFT'): ?>
+                                        <form method="POST" action="<?= app_url('/purchases/debit-notes/' . (int)$dn['id'] . '/approve') ?>" style="display:inline;">
+                                            <input type="hidden" name="_csrf_token" value="<?= \WTSBill\Core\Session::csrfToken() ?>">
+                                            <button type="submit" style="padding: 0.28rem 0.6rem; border-radius: 5px; background: #0284C7; color: #fff; border: none; font-size: 0.75rem; font-weight: 600; cursor: pointer;">Approve</button>
+                                        </form>
+                                    <?php endif; ?>
+                                    <?php if ($canApprove && in_array($st, ['DRAFT', 'APPROVED'], true)): ?>
+                                        <form method="POST" action="<?= app_url('/purchases/debit-notes/' . (int)$dn['id'] . '/issue') ?>" style="display:inline;">
+                                            <input type="hidden" name="_csrf_token" value="<?= \WTSBill\Core\Session::csrfToken() ?>">
+                                            <button type="submit" style="padding: 0.28rem 0.6rem; border-radius: 5px; background: #16A34A; color: #fff; border: none; font-size: 0.75rem; font-weight: 600; cursor: pointer;">Issue</button>
+                                        </form>
+                                    <?php endif; ?>
+                                    <?php if ($canApprove && $st !== 'CANCELLED'): ?>
+                                        <form method="POST" action="<?= app_url('/purchases/debit-notes/' . (int)$dn['id'] . '/cancel') ?>" style="display:inline;" onsubmit="return confirm('Cancel this Debit Note and reverse any posted stock/ledger entries?');">
+                                            <input type="hidden" name="_csrf_token" value="<?= \WTSBill\Core\Session::csrfToken() ?>">
+                                            <button type="submit" style="padding: 0.28rem 0.6rem; border-radius: 5px; background: #DC2626; color: #fff; border: none; font-size: 0.75rem; font-weight: 600; cursor: pointer;">Cancel</button>
+                                        </form>
+                                    <?php endif; ?>
                                 </td>
                             </tr>
                         <?php endforeach; ?>
+                    <?php else: ?>
+                        <tr>
+                            <td colspan="9" style="padding: 2.5rem; text-align: center; color: #2A485E;">No debit notes found.</td>
+                        </tr>
                     <?php endif; ?>
                 </tbody>
             </table>
         </div>
     </div>
 </div>
-

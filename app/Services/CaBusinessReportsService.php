@@ -222,8 +222,11 @@ class CaBusinessReportsService
         );
         $rows = []; $sTx = 0.0; $sTax = 0.0; $sAmt = 0.0;
         foreach ($list as $idx => $r) {
-            $sTx += (float)$r['sub_total']; $sTax += (float)$r['total_tax']; $sAmt += (float)$r['amount'];
-            $rows[] = [$idx + 1, $r['credit_note_number'], CaReportExportService::formatDate($r['credit_note_date']), $r['customer_name'], $r['orig_inv'], self::n((float)$r['sub_total']), self::n((float)$r['total_tax']), self::n((float)$r['amount']), strtoupper((string)$r['status'])];
+            $st = strtoupper((string)$r['status']);
+            if ($st !== 'CANCELLED' && $st !== 'DRAFT') {
+                $sTx += (float)$r['sub_total']; $sTax += (float)$r['total_tax']; $sAmt += (float)$r['amount'];
+            }
+            $rows[] = [$idx + 1, $r['credit_note_number'], CaReportExportService::formatDate($r['credit_note_date']), $r['customer_name'], $r['orig_inv'], self::n((float)$r['sub_total']), self::n((float)$r['total_tax']), self::n((float)$r['amount']), $st];
         }
         $base['title'] = 'Credit Note Register';
         $base['subtitle'] = 'Sales returns & credit adjustments with GST tax reversals';
@@ -403,8 +406,11 @@ class CaBusinessReportsService
         );
         $rows = []; $sTx = 0.0; $sTax = 0.0; $sAmt = 0.0;
         foreach ($list as $idx => $r) {
-            $sTx += (float)$r['sub_total']; $sTax += (float)$r['total_tax']; $sAmt += (float)$r['amount'];
-            $rows[] = [$idx + 1, $r['debit_note_number'], CaReportExportService::formatDate($r['debit_note_date']), $r['supplier_name'], $r['orig_bill'], self::n((float)$r['sub_total']), self::n((float)$r['total_tax']), self::n((float)$r['amount']), strtoupper((string)$r['status'])];
+            $st = strtoupper((string)$r['status']);
+            if ($st !== 'CANCELLED' && $st !== 'DRAFT') {
+                $sTx += (float)$r['sub_total']; $sTax += (float)$r['total_tax']; $sAmt += (float)$r['amount'];
+            }
+            $rows[] = [$idx + 1, $r['debit_note_number'], CaReportExportService::formatDate($r['debit_note_date']), $r['supplier_name'], $r['orig_bill'], self::n((float)$r['sub_total']), self::n((float)$r['total_tax']), self::n((float)$r['amount']), $st];
         }
         $base['title'] = 'Debit Note Register';
         $base['subtitle'] = 'Purchase returns & vendor debit notes with ITC reversals';

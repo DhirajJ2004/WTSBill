@@ -61,6 +61,31 @@ class GstComplianceService
             $outCgst += $half;
             $outSgst += ($unallocated - $half);
         }
+
+        // Subtract Active Credit Notes (Sales Returns / Adjustments) from Outward Taxable Supplies
+        $cnBranchSql = $branchId > 0 ? " AND (branch_id = ? OR branch_id IS NULL)" : "";
+        $cnParams = [$companyId, $fromDate, $toDate];
+        if ($branchId > 0) {
+            $cnParams[] = $branchId;
+        }
+        $cnOut = Database::selectOne(
+            "SELECT
+                COALESCE(SUM(sub_total), 0) AS taxable_value,
+                COALESCE(SUM(cgst_reversal), 0) AS cgst_amount,
+                COALESCE(SUM(sgst_reversal), 0) AS sgst_amount,
+                COALESCE(SUM(igst_reversal), 0) AS igst_amount
+             FROM credit_notes
+             WHERE company_id = ?
+               AND credit_note_date BETWEEN ? AND ?
+               AND UPPER(COALESCE(status, 'ISSUED')) IN ('APPROVED', 'ISSUED')
+               {$cnBranchSql}",
+            $cnParams
+        );
+        $taxableVal = round(max(0.0, $taxableVal - (float)($cnOut['taxable_value'] ?? 0)), 2);
+        $outCgst = round(max(0.0, $outCgst - (float)($cnOut['cgst_amount'] ?? 0)), 2);
+        $outSgst = round(max(0.0, $outSgst - (float)($cnOut['sgst_amount'] ?? 0)), 2);
+        $outIgst = round(max(0.0, $outIgst - (float)($cnOut['igst_amount'] ?? 0)), 2);
+
         $outTax = round($outCgst + $outSgst + $outIgst, 2);
 
         // Table 4(A)(5) Eligible ITC from Inward Purchase Bills
@@ -105,6 +130,7 @@ class GstComplianceService
              FROM debit_notes 
              WHERE company_id = ? 
                AND debit_note_date BETWEEN ? AND ? 
+               AND UPPER(COALESCE(status, 'ISSUED')) IN ('APPROVED', 'ISSUED')
                {$dnBranchSql}",
             $dnParams
         );

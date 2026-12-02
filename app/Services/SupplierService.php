@@ -278,9 +278,18 @@ class SupplierService
             "SELECT id, debit_note_number, debit_note_date, amount, status, reason, notes
              FROM debit_notes
              WHERE supplier_id = ? AND company_id = ?
+               AND UPPER(COALESCE(status, 'ISSUED')) IN ('APPROVED', 'ISSUED')
              {$dnBranchSql}
              ORDER BY debit_note_date DESC, id DESC",
             $dnParams
+        );
+
+        $supplierRefunds = \WTSBill\Core\Database::select(
+            "SELECT id, refund_number, refund_date, amount, refund_mode, reason
+             FROM payment_refunds
+             WHERE party_type = 'SUPPLIER' AND party_id = ? AND company_id = ? AND UPPER(status) = 'POSTED'
+             ORDER BY refund_date DESC, id DESC",
+            [$supplierId, $companyId]
         );
 
         $today = date('Y-m-d');
@@ -379,6 +388,18 @@ class SupplierService
                 'description' => 'Debit Note: ' . ($dn['reason'] ?: 'Purchase Return / Adjustment'),
                 'debit' => (float)$dn['amount'],
                 'credit' => 0.0,
+            ];
+        }
+
+        foreach ($supplierRefunds as $rf) {
+            $rawEvents[] = [
+                'date' => $rf['refund_date'],
+                'type' => 'SUPPLIER_REFUND',
+                'voucher_no' => $rf['refund_number'],
+                'ref_no' => '—',
+                'description' => 'Supplier Refund Received (' . ($rf['refund_mode'] ?? 'BANK') . ')',
+                'debit' => 0.0,
+                'credit' => (float)$rf['amount'],
             ];
         }
 

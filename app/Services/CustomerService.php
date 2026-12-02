@@ -353,7 +353,7 @@ class CustomerService
         }
         unset($q);
 
-        // 4. Credit Notes
+        // 4. Credit Notes (Approved / Issued only)
         $cnParams = [$customerId, $customerId, $companyId];
         $creditNotes = \WTSBill\Core\Database::select(
             "SELECT cn.id, cn.credit_note_number, cn.credit_note_date, cn.amount, cn.reason,
@@ -361,8 +361,17 @@ class CustomerService
              FROM credit_notes cn
              LEFT JOIN invoices i ON cn.invoice_id = i.id
              WHERE (cn.customer_id = ? OR i.customer_id = ?) AND cn.company_id = ?
+               AND UPPER(COALESCE(cn.status, 'ISSUED')) IN ('APPROVED', 'ISSUED')
              ORDER BY cn.credit_note_date DESC, cn.id DESC",
             $cnParams
+        );
+
+        $customerRefunds = \WTSBill\Core\Database::select(
+            "SELECT id, refund_number, refund_date, amount, refund_mode, reason
+             FROM payment_refunds
+             WHERE party_type = 'CUSTOMER' AND party_id = ? AND company_id = ? AND UPPER(status) = 'POSTED'
+             ORDER BY refund_date DESC, id DESC",
+            [$customerId, $companyId]
         );
 
         $totalCreditNotes = 0.0;
@@ -422,6 +431,18 @@ class CustomerService
                 'debit' => 0.0,
                 'credit' => (float)$cnRow['amount'],
                 'sort_ts' => strtotime($cnRow['credit_note_date'] . ' 15:00:00'),
+            ];
+        }
+
+        foreach ($customerRefunds as $rfRow) {
+            $ledgerEvents[] = [
+                'date' => $rfRow['refund_date'],
+                'voucher' => $rfRow['refund_number'],
+                'type' => 'REFUND',
+                'description' => 'Customer Refund (' . ($rfRow['refund_mode'] ?? 'BANK') . ')',
+                'debit' => (float)$rfRow['amount'],
+                'credit' => 0.0,
+                'sort_ts' => strtotime($rfRow['refund_date'] . ' 18:00:00'),
             ];
         }
 

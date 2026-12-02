@@ -206,9 +206,13 @@ $router->get('/sales/credit-notes', [$creditNoteController, 'index'], [$auth, $c
 $router->get('/sales/credit-notes/create', [$creditNoteController, 'create'], [$auth, $can('invoices.create')]);
 $router->post('/sales/credit-notes/create', [$creditNoteController, 'store'], [$auth, $csrf, $can('invoices.create')]);
 $router->post('/sales/credit-notes', [$creditNoteController, 'store'], [$auth, $csrf, $can('invoices.create')]);
+$router->get('/api/sales/invoices/{id}/credit-note-items', [$creditNoteController, 'invoiceItemsApi'], [$auth, $can('invoices.view')]);
 $router->get('/sales/credit-notes/{id}', [$creditNoteController, 'edit'], [$auth, $can('invoices.view')]);
 $router->get('/sales/credit-notes/{id}/edit', [$creditNoteController, 'edit'], [$auth, $can('invoices.edit')]);
 $router->post('/sales/credit-notes/{id}/update', [$creditNoteController, 'update'], [$auth, $csrf, $can('invoices.edit')]);
+$router->post('/sales/credit-notes/{id}/approve', [$creditNoteController, 'approve'], [$auth, $csrf, $can('invoices.edit')]);
+$router->post('/sales/credit-notes/{id}/issue', [$creditNoteController, 'issue'], [$auth, $csrf, $can('invoices.edit')]);
+$router->post('/sales/credit-notes/{id}/cancel', [$creditNoteController, 'cancel'], [$auth, $csrf, $can('invoices.edit')]);
 $router->get('/sales/credit-notes/{id}/print', [$creditNoteController, 'print'], [$auth, $can('invoices.view')]);
 
 // Purchase Orders & Procurement (Purchase Manager / Admin)
@@ -226,10 +230,16 @@ $router->post('/purchases/orders/{id}/delete', [$purchaseOrderController, 'delet
 $router->delete('/purchases/orders/{id}', [$purchaseOrderController, 'delete'], [$auth, $csrf, $can('bills.delete')]);
 
 // Debit Notes & Purchase Returns
-$router->get('/purchases/debit-notes', [$purchaseOrderController, 'debitNotesIndex'], [$auth, $can('bills.view')]);
-$router->get('/purchases/debit-notes/create', [$purchaseOrderController, 'debitNoteCreate'], [$auth, $can('bills.create')]);
-$router->post('/purchases/debit-notes/create', [$purchaseOrderController, 'debitNoteStore'], [$auth, $csrf, $can('bills.create')]);
-$router->post('/purchases/debit-notes', [$purchaseOrderController, 'debitNoteStore'], [$auth, $csrf, $can('bills.create')]);
+$debitNoteController = new \WTSBill\Controllers\DebitNoteController();
+$router->get('/purchases/debit-notes', [$debitNoteController, 'index'], [$auth, $can('bills.view')]);
+$router->get('/purchases/debit-notes/create', [$debitNoteController, 'create'], [$auth, $can('bills.create')]);
+$router->post('/purchases/debit-notes/create', [$debitNoteController, 'store'], [$auth, $csrf, $can('bills.create')]);
+$router->post('/purchases/debit-notes', [$debitNoteController, 'store'], [$auth, $csrf, $can('bills.create')]);
+$router->get('/api/purchases/bills/{id}/debit-note-items', [$debitNoteController, 'purchaseItemsApi'], [$auth, $can('bills.view')]);
+$router->post('/purchases/debit-notes/{id}/approve', [$debitNoteController, 'approve'], [$auth, $csrf, $can('bills.edit')]);
+$router->post('/purchases/debit-notes/{id}/issue', [$debitNoteController, 'issue'], [$auth, $csrf, $can('bills.edit')]);
+$router->post('/purchases/debit-notes/{id}/cancel', [$debitNoteController, 'cancel'], [$auth, $csrf, $can('bills.edit')]);
+$router->get('/purchases/debit-notes/{id}/print', [$debitNoteController, 'print'], [$auth, $can('bills.view')]);
 
 // 10. Purchases & Accounts Payable (Admin / Purchase Manager)
 $purchaseController = new PurchaseController();
