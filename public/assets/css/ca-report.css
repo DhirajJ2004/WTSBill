@@ -1,0 +1,464 @@
+/* ============================================================================
+   WTSBill ERP — CA-Friendly Financial & Compliance Report Stylesheet
+   Palette: Primary #355872 | Secondary #7AAACE | Accent #9CD5FF | Bg #F7F8F0
+   ============================================================================ */
+
+.ca-report-container {
+    max-width: 1400px;
+    margin: 0 auto;
+    padding: 0 0 2rem 0;
+}
+
+.ca-page-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 1rem;
+    flex-wrap: wrap;
+    margin-bottom: 1.25rem;
+}
+
+.ca-title-row {
+    display: flex;
+    align-items: center;
+    gap: 0.65rem;
+    flex-wrap: wrap;
+}
+
+.ca-page-title {
+    font-size: 1.45rem;
+    font-weight: 700;
+    color: #355872;
+    margin: 0;
+    letter-spacing: -0.01em;
+}
+
+.ca-badge-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    font-size: 0.75rem;
+    font-weight: 600;
+    padding: 0.2rem 0.65rem;
+    border-radius: 999px;
+    background: #EBF5FC;
+    color: #355872;
+    border: 1px solid #9CD5FF;
+}
+
+.ca-badge-pill.is-success {
+    background: #DCFCE7;
+    color: #166534;
+    border-color: #86EFAC;
+}
+
+.ca-badge-pill.is-warning {
+    background: #FEF3C7;
+    color: #92400E;
+    border-color: #FCD34D;
+}
+
+.ca-badge-pill.is-danger {
+    background: #FEE2E2;
+    color: #991B1B;
+    border-color: #FCA5A5;
+}
+
+.ca-page-subtitle {
+    font-size: 0.85rem;
+    color: #475569;
+    margin: 0.3rem 0 0 0;
+}
+
+.ca-actions-bar {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    flex-wrap: wrap;
+}
+
+.ca-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    padding: 0.5rem 0.9rem;
+    border-radius: 8px;
+    font-size: 0.82rem;
+    font-weight: 600;
+    cursor: pointer;
+    text-decoration: none;
+    border: 1px solid transparent;
+    transition: background-color 0.15s ease, border-color 0.15s ease;
+    line-height: 1.25;
+}
+
+.ca-btn-primary {
+    background: #355872;
+    color: #FFFFFF;
+    border-color: #2A485E;
+}
+
+.ca-btn-primary:hover {
+    background: #2A485E;
+    color: #FFFFFF;
+}
+
+.ca-btn-secondary {
+    background: #EBF5FC;
+    color: #355872;
+    border-color: #7AAACE;
+}
+
+.ca-btn-secondary:hover {
+    background: #9CD5FF;
+    color: #1E293B;
+}
+
+.ca-btn-outline {
+    background: #FFFFFF;
+    color: #334155;
+    border-color: #CBD5E1;
+}
+
+.ca-btn-outline:hover {
+    background: #F8FAFC;
+    border-color: #7AAACE;
+}
+
+/* Filter Toolbar */
+.ca-filter-card {
+    background: #FFFFFF;
+    border: 1px solid #CBD5E1;
+    border-radius: 10px;
+    padding: 0.9rem 1.1rem;
+    margin-bottom: 1.25rem;
+    box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
+}
+
+.ca-filter-form {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+    align-items: flex-end;
+}
+
+.ca-filter-field {
+    display: flex;
+    flex-direction: column;
+    gap: 0.25rem;
+    min-width: 145px;
+}
+
+.ca-filter-field label {
+    font-size: 0.72rem;
+    font-weight: 700;
+    color: #355872;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+}
+
+.ca-filter-field input,
+.ca-filter-field select {
+    padding: 0.42rem 0.65rem;
+    border: 1px solid #CBD5E1;
+    border-radius: 6px;
+    font-size: 0.83rem;
+    color: #0F172A;
+    background: #FFFFFF;
+}
+
+.ca-filter-field input:focus,
+.ca-filter-field select:focus {
+    outline: 2px solid #9CD5FF;
+    border-color: #355872;
+}
+
+/* Company & Report Meta Strip */
+.ca-doc-header-card {
+    background: #FFFFFF;
+    border: 1.5px solid #7AAACE;
+    border-radius: 10px;
+    padding: 1rem 1.25rem;
+    margin-bottom: 1.15rem;
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 1rem;
+    flex-wrap: wrap;
+}
+
+.ca-doc-company {
+    display: flex;
+    align-items: flex-start;
+    gap: 0.85rem;
+}
+
+.ca-doc-logo {
+    width: 44px;
+    height: 44px;
+    object-fit: contain;
+    border-radius: 6px;
+    border: 1px solid #E2E8F0;
+    background: #FFFFFF;
+    padding: 2px;
+}
+
+.ca-doc-company-name {
+    font-size: 1.05rem;
+    font-weight: 700;
+    color: #355872;
+    margin: 0;
+}
+
+.ca-doc-company-meta {
+    font-size: 0.78rem;
+    color: #475569;
+    margin-top: 0.2rem;
+    line-height: 1.45;
+}
+
+.ca-doc-meta-right {
+    text-align: right;
+    font-size: 0.78rem;
+    color: #334155;
+    line-height: 1.5;
+}
+
+.ca-doc-meta-right strong {
+    color: #355872;
+}
+
+/* Summary KPI Strip */
+.ca-summary-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+    gap: 0.85rem;
+    margin-bottom: 1.25rem;
+}
+
+.ca-summary-card {
+    background: #FFFFFF;
+    border: 1px solid #E2E8F0;
+    border-left: 4px solid #355872;
+    border-radius: 8px;
+    padding: 0.85rem 1rem;
+    box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
+}
+
+.ca-summary-card.accent-secondary { border-left-color: #7AAACE; }
+.ca-summary-card.accent-success { border-left-color: #16A34A; }
+.ca-summary-card.accent-warning { border-left-color: #D97706; }
+.ca-summary-card.accent-danger { border-left-color: #DC2626; }
+
+.ca-summary-label {
+    font-size: 0.72rem;
+    font-weight: 700;
+    color: #475569;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+}
+
+.ca-summary-value {
+    font-size: 1.25rem;
+    font-weight: 700;
+    color: #0F172A;
+    margin-top: 0.3rem;
+    font-variant-numeric: tabular-nums;
+}
+
+.ca-summary-sub {
+    font-size: 0.74rem;
+    color: #64748B;
+    margin-top: 0.2rem;
+}
+
+/* Report Statement Table Card */
+.ca-statement-card {
+    background: #FFFFFF;
+    border: 1px solid #CBD5E1;
+    border-radius: 10px;
+    overflow: hidden;
+    box-shadow: 0 1px 3px rgba(15, 23, 42, 0.05);
+    margin-bottom: 1.25rem;
+}
+
+.ca-statement-card-header {
+    background: #EBF5FC;
+    border-bottom: 1.5px solid #7AAACE;
+    padding: 0.75rem 1.15rem;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 0.75rem;
+    flex-wrap: wrap;
+}
+
+.ca-statement-card-title {
+    font-size: 0.95rem;
+    font-weight: 700;
+    color: #355872;
+    margin: 0;
+}
+
+.ca-table-wrap {
+    width: 100%;
+    overflow-x: auto;
+}
+
+.ca-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.83rem;
+    color: #0F172A;
+}
+
+.ca-table thead th {
+    background: #F7F8F0;
+    color: #355872;
+    font-size: 0.73rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    padding: 0.65rem 0.85rem;
+    border-bottom: 2px solid #7AAACE;
+    text-align: left;
+    white-space: nowrap;
+}
+
+.ca-table tbody td {
+    padding: 0.6rem 0.85rem;
+    border-bottom: 1px solid #E2E8F0;
+    vertical-align: middle;
+}
+
+.ca-table tbody tr:hover {
+    background: #F8FAFC;
+}
+
+.ca-table .num,
+.ca-table th.num {
+    text-align: right;
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+}
+
+.ca-table tr.ca-group-row td {
+    background: #EBF5FC;
+    color: #355872;
+    font-weight: 700;
+    font-size: 0.8rem;
+    text-transform: uppercase;
+    letter-spacing: 0.03em;
+    border-top: 1px solid #7AAACE;
+    border-bottom: 1px solid #7AAACE;
+}
+
+.ca-table tr.ca-subtotal-row td {
+    background: #F8FAFC;
+    font-weight: 700;
+    color: #1E293B;
+    border-top: 1px solid #94A3B8;
+    border-bottom: 1px solid #94A3B8;
+}
+
+.ca-table tfoot tr.ca-grand-total-row td,
+.ca-table tr.ca-grand-total-row td {
+    background: #355872;
+    color: #FFFFFF;
+    font-weight: 700;
+    font-size: 0.88rem;
+    border-top: 2px solid #253E52;
+    border-bottom: 2px solid #253E52;
+    padding: 0.72rem 0.85rem;
+}
+
+.ca-neg {
+    color: #DC2626;
+}
+
+/* Authorization & Disclaimer Footer */
+.ca-disclaimer {
+    background: #FEFCE8;
+    border: 1px solid #FDE047;
+    color: #713F12;
+    border-radius: 8px;
+    padding: 0.6rem 0.9rem;
+    font-size: 0.78rem;
+    margin-bottom: 1rem;
+}
+
+.ca-auth-footer {
+    background: #FFFFFF;
+    border: 1px solid #CBD5E1;
+    border-radius: 10px;
+    padding: 1rem 1.25rem;
+    display: grid;
+    grid-template-columns: repeat(4, minmax(140px, 1fr));
+    gap: 1rem;
+    margin-top: 1rem;
+}
+
+.ca-auth-box {
+    border-top: 1px dashed #94A3B8;
+    padding-top: 0.5rem;
+    margin-top: 2rem;
+    font-size: 0.76rem;
+    color: #475569;
+    text-align: center;
+    font-weight: 600;
+}
+
+/* Print-only statement header */
+.ca-print-only {
+    display: none;
+}
+
+@media (max-width: 768px) {
+    .ca-auth-footer {
+        grid-template-columns: repeat(2, 1fr);
+    }
+    .ca-doc-meta-right {
+        text-align: left;
+    }
+}
+
+/* Print & A4 PDF Layout Rules */
+@media print {
+    @page {
+        size: A4;
+        margin: 12mm 10mm;
+    }
+    .no-print,
+    .erp-sidebar,
+    .erp-header,
+    .erp-footer,
+    .ca-filter-card,
+    .ca-actions-bar {
+        display: none !important;
+    }
+    .erp-main,
+    .erp-content,
+    .ca-report-container {
+        margin: 0 !important;
+        padding: 0 !important;
+        width: 100% !important;
+        max-width: 100% !important;
+        background: #FFFFFF !important;
+    }
+    .ca-print-only {
+        display: block !important;
+    }
+    .ca-table thead {
+        display: table-header-group;
+    }
+    .ca-table tr {
+        page-break-inside: avoid;
+        break-inside: avoid;
+    }
+    .ca-statement-card,
+    .ca-doc-header-card,
+    .ca-auth-footer {
+        box-shadow: none !important;
+        border-color: #94A3B8 !important;
+    }
+}

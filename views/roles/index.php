@@ -228,7 +228,7 @@ async function submitCreateRole(e) {
         const res = await resp.json();
         if (resp.ok && res.success) {
             closeCreateRoleModal();
-            window.location.href = '/roles?role_id=' + res.role_id;
+            window.location.href = (window.WTS_BASE_URL || '') + '/roles?role_id=' + res.role_id;
         } else {
             if (window.WTSBill && window.WTSBill.Toast) window.WTSBill.Toast.show(res.message || 'Failed to create role', 'error');
         }
@@ -290,7 +290,7 @@ async function duplicateCurrentRole() {
         });
         const res = await resp.json();
         if (resp.ok && res.success) {
-            window.location.href = '/roles?role_id=' + res.role_id;
+            window.location.href = (window.WTS_BASE_URL || '') + '/roles?role_id=' + res.role_id;
         } else {
             if (window.WTSBill && window.WTSBill.Toast) window.WTSBill.Toast.show(res.message || 'Failed to duplicate role', 'error');
         }
@@ -314,7 +314,7 @@ async function deleteCurrentRole() {
         });
         const res = await resp.json();
         if (resp.ok && res.success) {
-            window.location.href = '/roles';
+            window.location.href = (window.WTS_BASE_URL || '') + '/roles';
         } else {
             if (window.WTSBill && window.WTSBill.Toast) window.WTSBill.Toast.show(res.message || 'Failed to delete role', 'error');
         }

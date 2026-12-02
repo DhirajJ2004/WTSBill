@@ -65,33 +65,60 @@ class InventoryController
         $payload = !empty($req->json()) ? $req->json() : $req->post();
 
         $name = trim((string)($payload['name'] ?? ''));
-        $code = strtoupper(trim((string)($payload['code'] ?? '')));
+        $rawCode = trim((string)($payload['code'] ?? ''));
+        $code = strtoupper($rawCode);
         $desc = trim((string)($payload['description'] ?? ''));
 
-        if (empty($name)) {
-            $err = ['name' => 'Category name is required.'];
+        if ($name === '') {
+            $err = ['name' => 'Please enter a category name.'];
+            $hints = ['name' => 'Category name cannot be empty.'];
             if ($this->expectsJson($req)) {
-                return Response::json(['success' => false, 'message' => 'Category name is required.', 'errors' => $err], 422);
+                return Response::json(['success' => false, 'message' => 'Please enter a category name.', 'errors' => $err, 'hints' => $hints], 422);
             }
-            Session::flash('error', 'Category name is required.');
+            Session::flash('error', 'Please enter a category name.');
             return Response::redirect('/categories');
         }
 
-        if (empty($code)) {
-            $code = strtoupper(substr(preg_replace('/[^A-Za-z0-9]/', '', $name), 0, 4));
-        }
-
-        $existing = Database::selectOne(
-            "SELECT id FROM categories WHERE company_id = ? AND (name = ? OR code = ?)",
-            [$companyId, $name, $code]
+        // Check duplicate category name
+        $existingName = Database::selectOne(
+            "SELECT id FROM categories WHERE company_id = ? AND LOWER(name) = LOWER(?)",
+            [$companyId, $name]
         );
-        if ($existing) {
-            $err = ['name' => 'A category with this name or code already exists.'];
+        if ($existingName) {
+            $err = ['name' => 'This category name already exists.'];
+            $hints = ['name' => 'Use a different category name or check the existing category list.'];
             if ($this->expectsJson($req)) {
-                return Response::json(['success' => false, 'message' => 'A category with this name or code already exists.', 'errors' => $err], 422);
+                return Response::json(['success' => false, 'message' => 'This category name already exists.', 'errors' => $err, 'hints' => $hints], 422);
             }
-            Session::flash('error', 'A category with this name or code already exists.');
+            Session::flash('error', 'This category name already exists.');
             return Response::redirect('/categories');
+        }
+
+        if ($rawCode === '') {
+            $baseCode = strtoupper(substr(preg_replace('/[^A-Za-z0-9]/', '', $name), 0, 4));
+            if ($baseCode === '') {
+                $baseCode = 'CAT';
+            }
+            $code = $baseCode;
+            $suffix = 2;
+            while (Database::selectOne("SELECT id FROM categories WHERE company_id = ? AND code = ?", [$companyId, $code])) {
+                $code = $baseCode . '-' . $suffix;
+                $suffix++;
+            }
+        } else {
+            $existingCode = Database::selectOne(
+                "SELECT id FROM categories WHERE company_id = ? AND code = ?",
+                [$companyId, $code]
+            );
+            if ($existingCode) {
+                $err = ['code' => 'This category code is already in use.'];
+                $hints = ['code' => 'Enter a different code or leave it blank to auto-generate.'];
+                if ($this->expectsJson($req)) {
+                    return Response::json(['success' => false, 'message' => 'This category code is already in use.', 'errors' => $err, 'hints' => $hints], 422);
+                }
+                Session::flash('error', 'This category code is already in use.');
+                return Response::redirect('/categories');
+            }
         }
 
         try {

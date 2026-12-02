@@ -2,6 +2,9 @@
 
 declare(strict_types=1);
 
+$httpHost = strtolower((string) ($_SERVER['HTTP_HOST'] ?? ''));
+$isLocalHost = $httpHost === '' || str_starts_with($httpHost, 'localhost') || str_starts_with($httpHost, '127.0.0.1') || str_starts_with($httpHost, '[::1]');
+
 return [
     'default' => env('DB_CONNECTION', 'mysql'),
 
@@ -10,9 +13,9 @@ return [
             'driver' => 'mysql',
             'host' => env('DB_HOST', 'localhost'),
             'port' => (int) env('DB_PORT', 3306),
-            'database' => env('DB_DATABASE', 'wtsbill_db'),
-            'username' => env('DB_USERNAME', 'root'),
-            'password' => env('DB_PASSWORD', ''),
+            'database' => env('DB_DATABASE', $isLocalHost ? 'wtsbill_db' : 'u108715715_wtsbill'),
+            'username' => env('DB_USERNAME', $isLocalHost ? 'root' : 'u108715715_wtsbill'),
+            'password' => env('DB_PASSWORD', $isLocalHost ? '' : 'Wtsbill_123'),
             'charset' => env('DB_CHARSET', 'utf8mb4'),
             'collation' => env('DB_COLLATION', 'utf8mb4_unicode_ci'),
             'options' => [

@@ -48,12 +48,12 @@ $tabs = [
         </div>
         <div style="display: flex; gap: 0.65rem;">
             <?php if ($activeTab === 'items'): ?>
-                <button type="button" class="btn btn-primary" onclick="if(window.openProductModal){window.openProductModal();}else{location.href='/products#create';}" style="display: inline-flex; align-items: center; gap: 0.4rem; padding: 0.55rem 1.15rem; border-radius: 8px; font-weight: 600; background: #355872; color: #FFFFFF; border: none; font-size: 0.85rem; cursor: pointer;">
+                <button type="button" class="btn btn-primary" onclick="if(window.openProductModal){window.openProductModal();}else{location.href=(window.WTS_BASE_URL||'')+'/products#create';}" style="display: inline-flex; align-items: center; gap: 0.4rem; padding: 0.55rem 1.15rem; border-radius: 8px; font-weight: 600; background: #355872; color: #FFFFFF; border: none; font-size: 0.85rem; cursor: pointer;">
                     <svg width="16" height="16" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg>
                     <span>+ Add New Item</span>
                 </button>
             <?php elseif ($activeTab === 'categories'): ?>
-                <button type="button" class="btn btn-primary" onclick="if(window.openCategoryModal){window.openCategoryModal();}else{location.href='/categories#create';}" style="display: inline-flex; align-items: center; gap: 0.4rem; padding: 0.55rem 1.15rem; border-radius: 8px; font-weight: 600; background: #355872; color: #FFFFFF; border: none; font-size: 0.85rem; cursor: pointer;">
+                <button type="button" class="btn btn-primary" onclick="if(window.openCategoryModal){window.openCategoryModal();}else{location.href=(window.WTS_BASE_URL||'')+'/categories#create';}" style="display: inline-flex; align-items: center; gap: 0.4rem; padding: 0.55rem 1.15rem; border-radius: 8px; font-weight: 600; background: #355872; color: #FFFFFF; border: none; font-size: 0.85rem; cursor: pointer;">
                     <svg width="16" height="16" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg>
                     <span>+ New Category</span>
                 </button>

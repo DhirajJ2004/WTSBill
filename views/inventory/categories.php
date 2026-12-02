@@ -90,7 +90,7 @@
             <h3 id="category-modal-title" class="modal-title">Add Product Category</h3>
             <button type="button" class="modal-close" onclick="window.closeCategoryModal()" aria-label="Close dialog">&times;</button>
         </div>
-        <form id="category-form" onsubmit="window.saveCategory(event)">
+        <form id="category-form" onsubmit="window.saveCategory(event)" novalidate>
             <input type="hidden" name="_token" value="<?= e(\WTSBill\Core\Session::getCsrfToken()) ?>">
             <input type="hidden" id="cat-id" name="id" value="">
 
@@ -458,9 +458,28 @@
         const errBox = document.getElementById('category-modal-error');
         const submitBtn = document.getElementById('cat-submit-btn');
         const catId = document.getElementById('cat-id').value;
+        const fv = window.WTSBill && window.WTSBill.FormValidation;
 
-        errBox.style.display = 'none';
-        errBox.textContent = '';
+        if (fv) fv.clear(form, errBox);
+        else { errBox.style.display = 'none'; errBox.textContent = ''; }
+
+        const nameVal = (document.getElementById('cat-name')?.value || '').trim();
+        if (!nameVal) {
+            if (fv) {
+                fv.showErrors(
+                    form,
+                    { name: 'Please enter a category name.' },
+                    { name: 'Category name cannot be empty.' },
+                    errBox
+                );
+            } else {
+                errBox.style.display = 'block';
+                errBox.textContent = 'Please enter a category name.';
+            }
+            return;
+        }
+
+        if (submitBtn.disabled) return;
         submitBtn.disabled = true;
         const originalText = submitBtn.textContent;
         submitBtn.textContent = 'Saving...';
@@ -470,8 +489,12 @@
 
         try {
             const metaToken = document.querySelector('meta[name="csrf-token"]')?.getAttribute('content') || '';
+            if (!formData.has('_csrf_token')) {
+                formData.append('_csrf_token', metaToken);
+            }
             const resp = await fetch(targetUrl, {
                 method: 'POST',
+                credentials: 'same-origin',
                 headers: {
                     'Accept': 'application/json',
                     'X-Requested-With': 'XMLHttpRequest',
@@ -480,17 +503,22 @@
                 body: formData
             });
 
-            const result = await resp.json();
+            const result = await resp.json().catch(() => ({}));
 
             if (resp.ok && result.success) {
                 window.closeCategoryModal();
                 notify(result.message || 'Category saved successfully!', 'success');
                 setTimeout(() => window.location.reload(), 300);
+            } else if (resp.status === 419 || result.csrf_expired) {
+                if (fv) fv.showSessionExpired(errBox);
+                else { errBox.style.display = 'block'; errBox.textContent = 'Your session has expired. Refresh the page and submit your form again.'; }
+                submitBtn.disabled = false;
+                submitBtn.textContent = originalText;
             } else {
-                errBox.style.display = 'block';
-                if (result.errors) {
-                    errBox.innerHTML = Object.values(result.errors).join('<br>');
+                if (fv) {
+                    fv.showErrors(form, result.errors || null, result.hints || {}, errBox, result.message || 'Please fix the highlighted errors and try again.');
                 } else {
+                    errBox.style.display = 'block';
                     errBox.textContent = result.message || 'An error occurred while saving category.';
                 }
                 submitBtn.disabled = false;
@@ -563,4 +591,10 @@
         };
         return String(text).replace(/[&<>"']/g, function(m) { return map[m]; });
     }
+
+    document.addEventListener('DOMContentLoaded', function() {
+        if (window.location.hash === '#create') {
+            window.openCategoryModal();
+        }
+    });
 </script>

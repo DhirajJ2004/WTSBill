@@ -103,6 +103,9 @@ $currentUserId = (int)(Gate::user()['id'] ?? 1);
                                     <button type="button" class="btn btn-sm <?= $isActive ? 'btn-outline-danger' : 'btn-outline-success' ?>" onclick="toggleUserStatus(<?= (int)$u['id'] ?>, '<?= e($u['name']) ?>', <?= $isActive ? 'true' : 'false' ?>)" title="<?= $isActive ? 'Deactivate' : 'Activate' ?>">
                                         <?= $isActive ? 'Deactivate' : 'Activate' ?>
                                     </button>
+                                    <button type="button" class="btn btn-sm btn-outline-danger" onclick="deleteUser(<?= (int)$u['id'] ?>, '<?= e($u['name']) ?>')" title="Delete User">
+                                        Delete
+                                    </button>
                                 <?php endif; ?>
                             </td>
                         </tr>
@@ -463,6 +466,37 @@ async function toggleUserStatus(id, name, isActive) {
             setTimeout(() => window.location.reload(), 300);
         } else {
             if (window.WTSBill && window.WTSBill.Toast) window.WTSBill.Toast.show(res.message || `Failed to ${action} user.`, 'error');
+        }
+    } catch(err) {
+        if (window.WTSBill && window.WTSBill.Toast) window.WTSBill.Toast.show('Server communication error.', 'error');
+    }
+}
+
+async function deleteUser(id, name) {
+    if (!confirm(`Are you sure you want to delete user "${name}"? This action cannot be undone.`)) return;
+
+    try {
+        const csrfToken = document.querySelector('meta[name="csrf-token"]')?.getAttribute('content') || '<?= e($csrfToken) ?>';
+        const formData = new FormData();
+        formData.append('id', id);
+        formData.append('_csrf_token', csrfToken);
+
+        const resp = await fetch('/users/delete', {
+            method: 'POST',
+            credentials: 'same-origin',
+            headers: {
+                'Accept': 'application/json',
+                'X-Requested-With': 'XMLHttpRequest',
+                'X-CSRF-TOKEN': csrfToken
+            },
+            body: formData
+        });
+        const res = await resp.json();
+        if (resp.ok && res.success) {
+            if (window.WTSBill && window.WTSBill.Toast) window.WTSBill.Toast.show(res.message, 'success');
+            setTimeout(() => window.location.reload(), 300);
+        } else {
+            if (window.WTSBill && window.WTSBill.Toast) window.WTSBill.Toast.show(res.message || 'Failed to delete user.', 'error');
         }
     } catch(err) {
         if (window.WTSBill && window.WTSBill.Toast) window.WTSBill.Toast.show('Server communication error.', 'error');

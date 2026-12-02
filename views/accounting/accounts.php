@@ -303,13 +303,6 @@
     };
 
     window.deleteAccount = async function(id, name, isSystem = false) {
-        if (isSystem) {
-            if (window.WTSBill && window.WTSBill.Toast) {
-                window.WTSBill.Toast.show('System account "' + (name || '#' + id) + '" is a core system ledger account and cannot be deleted.', 'warning');
-            }
-            return;
-        }
-
         if (!confirm('Are you sure you want to delete ledger account "' + (name || '#' + id) + '"? This will remove the account from the Chart of Accounts.')) {
             return;
         }

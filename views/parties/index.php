@@ -255,6 +255,11 @@ $cities = $cities ?? [];
                                         <button type="button" class="btn-action" onclick="window.togglePartyStatus(<?= (int)$p['id'] ?>)" title="<?= $p['is_active'] ? 'Deactivate' : 'Activate' ?>" style="background: none; border: none; cursor: pointer; color: <?= $p['is_active'] ? '#DC2626' : '#16A34A' ?>; padding: 4px; display: inline-flex; border-radius: 4px;" onmouseover="this.style.background='#E2E8F0'" onmouseout="this.style.background='transparent'">
                                             <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18.36 6.64a9 9 0 1 1-12.73 0"></path><line x1="12" y1="2" x2="12" y2="12"></line></svg>
                                         </button>
+
+                                        <!-- Delete Party -->
+                                        <button type="button" class="btn-action" onclick='window.deleteParty(<?= (int)$p['id'] ?>, <?= json_encode($p['name'] ?? $p['company_name'] ?? ('#' . (int)$p['id']), JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_HEX_AMP) ?>)' title="Delete Party" style="background: none; border: none; cursor: pointer; color: #DC2626; padding: 4px; display: inline-flex; border-radius: 4px;" onmouseover="this.style.background='#FEE2E2'" onmouseout="this.style.background='transparent'">
+                                            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3 6 5 6 21 6"></polyline><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path><line x1="10" y1="11" x2="10" y2="17"></line><line x1="14" y1="11" x2="14" y2="17"></line></svg>
+                                        </button>
                                     </div>
                                 </td>
                             </tr>
@@ -312,8 +317,8 @@ $cities = $cities ?? [];
         <div id="partyModalNotice" style="display: none; padding: 0.75rem 1.5rem; font-size: 0.85rem; border-bottom: 1px solid transparent;"></div>
 
         <!-- Modal Form Body -->
-        <form id="partyForm" onsubmit="window.saveParty(event)" style="display: flex; flex-direction: column; overflow-y: auto; flex: 1;">
-            <input type="hidden" name="csrf_token" value="<?= e($csrfToken) ?>">
+        <form id="partyForm" onsubmit="window.saveParty(event)" novalidate style="display: flex; flex-direction: column; overflow-y: auto; flex: 1;">
+            <input type="hidden" name="_csrf_token" value="<?= e($csrfToken ?? csrf_token()) ?>">
             <input type="hidden" name="id" id="partyFormId" value="">
 
             <div style="padding: 1.25rem 1.5rem; display: flex; flex-direction: column; gap: 1.15rem;">
@@ -582,6 +587,10 @@ window.saveParty = async function(e) {
     var id = document.getElementById('partyFormId').value;
     var btn = document.getElementById('btnSaveParty');
     var notice = document.getElementById('partyModalNotice');
+    var fv = window.WTSBill && window.WTSBill.FormValidation;
+
+    if (fv) fv.clear(form, notice);
+    else if (notice) notice.style.display = 'none';
 
     var formData = new FormData(form);
     var payload = {};
@@ -589,26 +598,40 @@ window.saveParty = async function(e) {
         payload[key] = val;
     });
 
+    if (!payload.name || payload.name.trim().length < 2) {
+        if (fv) {
+            fv.showErrors(form, { name: 'Please enter a party name.' }, { name: 'Party / Business name cannot be empty.' }, notice);
+        } else {
+            notice.style.display = 'block';
+            notice.innerText = 'Please enter a party name.';
+        }
+        return;
+    }
+
     var url = id ? ('/parties/' + id + '/update') : '/parties/create';
+    var csrfMeta = document.querySelector('meta[name="csrf-token"]');
+    var csrfToken = (csrfMeta ? csrfMeta.getAttribute('content') : '') || payload._csrf_token || '';
+    payload._csrf_token = csrfToken;
 
     btn.disabled = true;
     btn.innerText = 'Saving...';
-    notice.style.display = 'none';
 
     try {
         var resp = await fetch(url, {
             method: 'POST',
+            credentials: 'same-origin',
             headers: {
                 'Content-Type': 'application/json',
                 'X-Requested-With': 'XMLHttpRequest',
+                'X-CSRF-TOKEN': csrfToken,
                 'Accept': 'application/json'
             },
             body: JSON.stringify(payload)
         });
 
-        var res = await resp.json();
+        var res = await resp.json().catch(function() { return {}; });
 
-        if (res.success) {
+        if (resp.ok && res.success) {
             notice.style.background = '#DEF7EC';
             notice.style.color = '#03543F';
             notice.style.borderColor = '#84E1BC';
@@ -617,15 +640,24 @@ window.saveParty = async function(e) {
 
             setTimeout(function() {
                 window.location.reload();
-            }, 600);
+            }, 500);
+        } else if (resp.status === 419 || res.csrf_expired) {
+            btn.disabled = false;
+            btn.innerText = 'Save Party';
+            if (fv) fv.showSessionExpired(notice);
+            else { notice.style.display = 'block'; notice.innerText = 'Your session has expired. Refresh the page and submit your form again.'; }
         } else {
             btn.disabled = false;
             btn.innerText = 'Save Party';
-            notice.style.background = '#FDE8E8';
-            notice.style.color = '#9B1C1C';
-            notice.style.borderColor = '#F8B4B4';
-            notice.innerText = res.message || 'An error occurred while saving the party.';
-            notice.style.display = 'block';
+            if (fv) {
+                fv.showErrors(form, res.errors || null, res.hints || {}, notice, res.message || 'An error occurred while saving the party.');
+            } else {
+                notice.style.background = '#FDE8E8';
+                notice.style.color = '#9B1C1C';
+                notice.style.borderColor = '#F8B4B4';
+                notice.innerText = res.message || 'An error occurred while saving the party.';
+                notice.style.display = 'block';
+            }
         }
     } catch(err) {
         btn.disabled = false;
@@ -642,10 +674,13 @@ window.saveParty = async function(e) {
 window.togglePartyStatus = async function(id) {
     if (!id) return;
     try {
+        var csrfToken = document.querySelector('meta[name="csrf-token"]')?.getAttribute('content') || '';
         var resp = await fetch('/parties/' + id + '/toggle-status', {
             method: 'POST',
+            credentials: 'same-origin',
             headers: {
                 'X-Requested-With': 'XMLHttpRequest',
+                'X-CSRF-TOKEN': csrfToken,
                 'Accept': 'application/json'
             }
         });
@@ -654,6 +689,47 @@ window.togglePartyStatus = async function(id) {
             window.location.reload();
         }
     } catch(e) {}
+};
+
+// Delete Party
+window.deleteParty = async function(id, name) {
+    if (!id) return;
+    if (!confirm('Are you sure you want to delete party "' + (name || '#' + id) + '"?')) {
+        return;
+    }
+    try {
+        var csrfToken = document.querySelector('meta[name="csrf-token"]')?.getAttribute('content') || '';
+        var resp = await fetch('/parties/' + id + '/delete', {
+            method: 'POST',
+            credentials: 'same-origin',
+            headers: {
+                'X-Requested-With': 'XMLHttpRequest',
+                'X-CSRF-TOKEN': csrfToken,
+                'Accept': 'application/json'
+            },
+            body: new URLSearchParams({
+                '_csrf_token': csrfToken,
+                'id': id
+            })
+        });
+        var res = await resp.json();
+        if (resp.ok && res.success) {
+            if (window.WTSBill && window.WTSBill.Toast) {
+                window.WTSBill.Toast.show(res.message || 'Party deleted successfully.', 'success');
+            }
+            window.location.reload();
+        } else {
+            if (window.WTSBill && window.WTSBill.Toast) {
+                window.WTSBill.Toast.show(res.message || 'Failed to delete party.', 'error');
+            } else {
+                alert(res.message || 'Failed to delete party.');
+            }
+        }
+    } catch(e) {
+        if (window.WTSBill && window.WTSBill.Toast) {
+            window.WTSBill.Toast.show('Network error while deleting party.', 'error');
+        }
+    }
 };
 
 // Auto open modal if ?action=create

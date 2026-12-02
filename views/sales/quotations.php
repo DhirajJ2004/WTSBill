@@ -570,9 +570,9 @@ $buildQuery = function(array $overrides = []) use ($currentStatus, $currentPayme
                 }
                 setTimeout(() => {
                     if (data.invoice_id) {
-                        window.location.href = '/sales/invoices/' + data.invoice_id;
+                        window.location.href = (window.WTS_BASE_URL || '') + '/sales/invoices/' + data.invoice_id;
                     } else {
-                        window.location.href = '/sales/invoices';
+                        window.location.href = (window.WTS_BASE_URL || '') + '/sales/invoices';
                     }
                 }, 500);
             } else {

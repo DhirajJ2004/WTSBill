@@ -10,6 +10,7 @@ use WTSBill\Core\Request;
 use WTSBill\Core\Response;
 use WTSBill\Core\Session;
 use WTSBill\Core\View;
+use WTSBill\Services\CaReportExportService;
 use WTSBill\Services\ExtendedAccountingService;
 
 /**
@@ -75,7 +76,7 @@ class ExtendedAccountingController
     }
 
     /**
-     * Export Trial Balance as CSV.
+     * Export Trial Balance as PDF, Excel, or CSV.
      * Route: GET /reports/trial-balance/export
      */
     public function trialBalanceExport(Request $req): Response
@@ -83,9 +84,57 @@ class ExtendedAccountingController
         Gate::authorize('reports.export', $req);
 
         $companyId = (int)(Session::getCompanyId() ?? 1);
+        $asOfDate = (string)$req->get('as_of_date', date('Y-m-d'));
+        $branchId = (int)$req->get('branch_id', 0);
+        $format = strtolower(trim((string)$req->get('format', 'csv')));
+
+        if ($format === 'pdf' || $format === 'excel' || $format === 'xls' || $format === 'xlsx') {
+            $tb = $this->accountingService->getTrialBalance($companyId, [
+                'as_of_date' => $asOfDate,
+                'branch_id' => $branchId,
+            ]);
+            $rows = [];
+            foreach (($tb['accounts'] ?? []) as $acc) {
+                $rows[] = [
+                    (string)($acc['account_code'] ?? ''),
+                    (string)($acc['account_name'] ?? ''),
+                    (string)($acc['account_type'] ?? ''),
+                    number_format((float)($acc['debit_balance'] ?? 0), 2, '.', ','),
+                    number_format((float)($acc['credit_balance'] ?? 0), 2, '.', ','),
+                ];
+            }
+            $totals = $tb['totals'] ?? ['total_debit' => 0, 'total_credit' => 0, 'balanced' => true];
+            $config = [
+                'title' => 'Trial Balance Statement',
+                'subtitle' => 'General Ledger Debit & Credit Balance Verification as of ' . CaReportExportService::formatDate($asOfDate),
+                'filename' => 'Trial_Balance_Statement',
+                'orientation' => 'portrait',
+                'company' => CaReportExportService::getCompanyContext($companyId, $branchId),
+                'period' => 'As of ' . CaReportExportService::formatDate($asOfDate),
+                'financial_year' => CaReportExportService::getFinancialYear($asOfDate),
+                'summary' => [
+                    ['label' => 'Total Debit', 'value' => '₹ ' . number_format((float)$totals['total_debit'], 2), 'raw' => (float)$totals['total_debit']],
+                    ['label' => 'Total Credit', 'value' => '₹ ' . number_format((float)$totals['total_credit'], 2), 'raw' => (float)$totals['total_credit']],
+                    ['label' => 'Status', 'value' => !empty($totals['balanced']) ? 'BALANCED' : 'UNBALANCED'],
+                ],
+                'columns' => [
+                    ['label' => 'Code', 'align' => 'left', 'width' => 75],
+                    ['label' => 'Account Title', 'align' => 'left', 'width' => 210],
+                    ['label' => 'Category', 'align' => 'left', 'width' => 95],
+                    ['label' => 'Debit (INR)', 'align' => 'right', 'type' => 'number', 'width' => 110],
+                    ['label' => 'Credit (INR)', 'align' => 'right', 'type' => 'number', 'width' => 110],
+                ],
+                'rows' => $rows,
+                'totals' => ['', 'TOTAL TRIAL BALANCE', '', number_format((float)$totals['total_debit'], 2, '.', ','), number_format((float)$totals['total_credit'], 2, '.', ',')],
+            ];
+            return $format === 'pdf'
+                ? CaReportExportService::exportPdf($config)
+                : CaReportExportService::exportExcel($config);
+        }
+
         $csv = $this->accountingService->exportTrialBalanceCsv($companyId, [
-            'as_of_date' => (string)$req->get('as_of_date', date('Y-m-d')),
-            'branch_id' => (int)$req->get('branch_id', 0),
+            'as_of_date' => $asOfDate,
+            'branch_id' => $branchId,
         ]);
 
         $filename = 'trial_balance_' . date('Ymd_His') . '.csv';

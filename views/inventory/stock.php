@@ -1874,7 +1874,7 @@ $ledgerList = $initialLedger['rows'] ?? $initialLedger['data'] ?? [];
 
         bulkExportSelected: function() {
             const ids = Array.from(this.state.selectedIds).join(',');
-            window.location.href = `/inventory/stock/export?format=csv&ids=${ids}`;
+            window.location.href = `${window.WTS_BASE_URL || ''}/inventory/stock/export?format=csv&ids=${ids}`;
         },
 
         openBulkAdjustModal: function() {
@@ -1910,7 +1910,7 @@ $ledgerList = $initialLedger['rows'] ?? $initialLedger['data'] ?? [];
                 sort: this.state.sort,
                 dir: this.state.dir,
             });
-            window.location.href = '/inventory/stock/export?' + query.toString();
+            window.location.href = (window.WTS_BASE_URL || '') + '/inventory/stock/export?' + query.toString();
         },
 
         // Modal: Record Adjustment Logic

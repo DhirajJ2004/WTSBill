@@ -96,13 +96,27 @@ class ProductService
         try {
             $productId = (int)$this->productRepo->create($insertData);
 
-            // If opening stock exists and warehouse table is present, initialize stock balance
+            // If opening stock exists, initialize stock balance in default warehouse (auto-creating if needed)
             if ($openingStock > 0) {
                 $defaultWarehouse = Database::selectOne(
                     "SELECT id FROM warehouses WHERE company_id = ? ORDER BY id ASC LIMIT 1",
                     [$companyId]
                 );
-                $warehouseId = $defaultWarehouse['id'] ?? 1;
+                if (!$defaultWarehouse) {
+                    $branchId = (int)(Session::getBranchId() ?? 1);
+                    $warehouseId = (int)Database::insert('warehouses', [
+                        'company_id' => $companyId,
+                        'branch_id' => $branchId,
+                        'name' => 'Main Warehouse',
+                        'code' => 'WH-MAIN',
+                        'is_default' => 1,
+                        'is_active' => 1,
+                        'created_at' => date('Y-m-d H:i:s'),
+                        'updated_at' => date('Y-m-d H:i:s'),
+                    ]);
+                } else {
+                    $warehouseId = (int)$defaultWarehouse['id'];
+                }
 
                 Database::insert('stock_balances', [
                     'company_id' => $companyId,
@@ -207,19 +221,26 @@ class ProductService
 
         if (!$isUpdate || isset($data['name'])) {
             $name = trim((string)($data['name'] ?? ''));
-            if (empty($name)) {
-                $errors['name'] = 'Product name is required.';
+            if ($name === '') {
+                $errors['name'] = 'Please enter an item name.';
             } elseif (strlen($name) < 2) {
-                $errors['name'] = 'Product name must be at least 2 characters.';
+                $errors['name'] = 'Item name must be at least 2 characters.';
             } elseif (strlen($name) > 255) {
-                $errors['name'] = 'Product name cannot exceed 255 characters.';
+                $errors['name'] = 'Item name cannot exceed 255 characters.';
+            } else {
+                $companyId = (int)(\WTSBill\Core\Session::getCompanyId() ?? 1);
+                $dupNameQuery = "SELECT id FROM `products` WHERE company_id = ? AND LOWER(name) = LOWER(?) AND deleted_at IS NULL" . ($isUpdate && !empty($data['id']) ? " AND id != ?" : "") . " LIMIT 1";
+                $nameParams = ($isUpdate && !empty($data['id'])) ? [$companyId, $name, (int)$data['id']] : [$companyId, $name];
+                if (\WTSBill\Core\Database::selectOne($dupNameQuery, $nameParams)) {
+                    $errors['name'] = 'This item name already exists.';
+                }
             }
         }
 
         if (!$isUpdate || isset($data['sku'])) {
             $sku = trim((string)($data['sku'] ?? ''));
-            if (empty($sku)) {
-                $errors['sku'] = 'Product code / SKU is required.';
+            if ($sku === '') {
+                $errors['sku'] = 'Please enter a SKU / Product Code.';
             } elseif (strlen($sku) < 2) {
                 $errors['sku'] = 'SKU must be at least 2 characters.';
             } elseif (strlen($sku) > 100) {
@@ -230,24 +251,31 @@ class ProductService
                 $params = ($isUpdate && !empty($data['id'])) ? [$companyId, $sku, (int)$data['id']] : [$companyId, $sku];
                 $existingSku = \WTSBill\Core\Database::selectOne($dupSkuQuery, $params);
                 if ($existingSku) {
-                    $errors['sku'] = "An item ('{$existingSku['name']}') with SKU / Item Code '{$sku}' already exists.";
+                    $errors['sku'] = "SKU '{$sku}' is already assigned to '{$existingSku['name']}'.";
                 }
             }
         }
 
-        if (isset($data['sales_price'])) {
-            if (!is_numeric($data['sales_price']) || (float)$data['sales_price'] < 0) {
-                $errors['sales_price'] = 'Sales price must be a non-negative number.';
+        if (!$isUpdate || isset($data['sales_price'])) {
+            $sp = trim((string)($data['sales_price'] ?? ''));
+            if ($sp === '' || !is_numeric($sp) || (float)$sp < 0) {
+                $errors['sales_price'] = 'Please enter a valid non-negative selling price.';
             }
         }
 
-        if (isset($data['purchase_price'])) {
+        if (isset($data['purchase_price']) && trim((string)$data['purchase_price']) !== '') {
             if (!is_numeric($data['purchase_price']) || (float)$data['purchase_price'] < 0) {
                 $errors['purchase_price'] = 'Purchase price must be a non-negative number.';
             }
         }
 
-        if (isset($data['tax_rate'])) {
+        if (isset($data['opening_stock']) && trim((string)$data['opening_stock']) !== '') {
+            if (!is_numeric($data['opening_stock']) || (float)$data['opening_stock'] < 0) {
+                $errors['opening_stock'] = 'Opening stock must be a non-negative quantity.';
+            }
+        }
+
+        if (isset($data['tax_rate']) && trim((string)$data['tax_rate']) !== '') {
             if (!is_numeric($data['tax_rate']) || (float)$data['tax_rate'] < 0 || (float)$data['tax_rate'] > 100) {
                 $errors['tax_rate'] = 'GST tax rate must be between 0% and 100%.';
             }

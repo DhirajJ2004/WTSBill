@@ -1074,7 +1074,7 @@
             from: from,
             to: to
         });
-        window.location.href = '/purchases/bills/export?' + params.toString();
+        window.location.href = (window.WTS_BASE_URL || '') + '/purchases/bills/export?' + params.toString();
     };
 
     window.printBills = function() {

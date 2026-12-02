@@ -347,7 +347,7 @@ function deleteCurrentProduct() {
     .then(res => res.json())
     .then(data => {
         if (data.success) {
-            window.location.href = '/items';
+            window.location.href = (window.WTS_BASE_URL || '') + '/items';
         } else {
             alert(data.message || 'Failed to delete product.');
         }

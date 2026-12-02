@@ -287,4 +287,63 @@ if (!function_exists('csrf_field')) {
     }
 }
 
+if (!function_exists('app_base_path')) {
+    /**
+     * Detect subdirectory base path (e.g. '/WTSBill' when hosted at https://wtsindia.co.in/WTSBill/, or '' at root).
+     */
+    function app_base_path(): string
+    {
+        static $cached = null;
+        if ($cached !== null) {
+            return $cached;
+        }
+
+        $scriptName = str_replace('\\', '/', $_SERVER['SCRIPT_NAME'] ?? '');
+        if ($scriptName !== '') {
+            $dir = rtrim(dirname($scriptName), '/');
+            if (str_ends_with($dir, '/public')) {
+                $dir = substr($dir, 0, -7);
+            }
+            if ($dir !== '' && $dir !== '.' && $dir !== '/') {
+                $cached = '/' . ltrim($dir, '/');
+                return $cached;
+            }
+            $cached = '';
+            return $cached;
+        }
+
+        $appUrl = (string) env('APP_URL', '');
+        $urlPath = $appUrl !== '' ? rtrim((string) (parse_url($appUrl, PHP_URL_PATH) ?? ''), '/') : '';
+        $cached = ($urlPath !== '' && $urlPath !== '/') ? '/' . ltrim($urlPath, '/') : '';
+        return $cached;
+    }
+}
+
+if (!function_exists('app_url')) {
+    /**
+     * Prefix a root-relative path with the application subdirectory base path when present.
+     */
+    function app_url(string $path = '/'): string
+    {
+        if ($path === '' || str_starts_with($path, 'http://') || str_starts_with($path, 'https://') || str_starts_with($path, '//') || str_starts_with($path, '#') || str_starts_with($path, 'mailto:') || str_starts_with($path, 'javascript:')) {
+            return $path;
+        }
+
+        $base = app_base_path();
+        if ($base === '') {
+            return $path;
+        }
+
+        if ($path === $base || str_starts_with($path, $base . '/') || str_starts_with($path, $base . '?')) {
+            return $path;
+        }
+
+        if ($path[0] === '/') {
+            return $base . $path;
+        }
+
+        return $base . '/' . $path;
+    }
+}
+
 

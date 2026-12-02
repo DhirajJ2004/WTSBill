@@ -38,15 +38,32 @@ class CsrfMiddleware
             return null;
         }
 
-        // Extract CSRF token from POST body, JSON body, or HTTP headers
-        $token = $request->input('_csrf_token')
-            ?? $request->input('_token')
-            ?? $request->getHeader('x-csrf-token')
-            ?? $request->getHeader('x-xsrf-token');
+        // Extract first non-empty CSRF token from POST body, JSON body, or HTTP headers
+        $candidates = [
+            $request->input('_csrf_token'),
+            $request->input('_token'),
+            $request->input('csrf_token'),
+            $request->getHeader('x-csrf-token'),
+            $request->getHeader('x-xsrf-token'),
+            $_SERVER['HTTP_X_CSRF_TOKEN'] ?? null,
+            $_SERVER['HTTP_X_XSRF_TOKEN'] ?? null,
+        ];
+        $token = null;
+        foreach ($candidates as $candidate) {
+            if (is_string($candidate) && trim($candidate) !== '') {
+                $token = trim($candidate);
+                break;
+            }
+        }
 
         if (!Session::verifyCsrfToken($token)) {
             if ($request->expectsJson()) {
-                return Response::error('CSRF token mismatch. Please reload the page.', 419);
+                return Response::json([
+                    'success' => false,
+                    'csrf_expired' => true,
+                    'message' => 'Your session has expired.',
+                    'hint' => 'Refresh the page and submit your form again.',
+                ], 419);
             }
 
             // Graceful handling for login form submission with an expired session
@@ -57,14 +74,17 @@ class CsrfMiddleware
             }
 
             return Response::html(
-                '<!DOCTYPE html><html><head><title>419 Page Expired</title>' .
-                '<style>body{font-family:system-ui,-apple-system,sans-serif;background:#0f172a;color:#f8fafc;display:flex;align-items:center;justify-content:center;height:100vh;margin:0;}' .
-                '.card{background:#1e293b;padding:2.5rem;border-radius:1rem;text-align:center;max-width:440px;border:1px solid #f59e0b;}' .
-                'h1{color:#fbbf24;font-size:1.75rem;margin-bottom:0.5rem;}p{color:#94a3b8;font-size:0.95rem;line-height:1.5;}' .
-                'a{color:#38bdf8;text-decoration:none;font-weight:500;}</style></head><body>' .
-                '<div class="card"><h1>419 Page Expired</h1>' .
-                '<p>Your security session or form submission has expired. Please refresh the page and try again.</p>' .
-                '<p><a href="javascript:location.reload()">&circlearrowright; Refresh Page</a></p></div></body></html>',
+                '<!DOCTYPE html><html><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">' .
+                '<title>Session Expired — WTSBill ERP</title>' .
+                '<style>body{font-family:system-ui,-apple-system,sans-serif;background:#F7F8F0;color:#1E293B;display:flex;align-items:center;justify-content:center;min-height:100vh;margin:0;padding:1rem;}' .
+                '.card{background:#FFFFFF;padding:2.25rem;border-radius:1rem;text-align:center;max-width:440px;width:100%;border:1.5px solid #7AAACE;box-shadow:0 12px 30px rgba(53,88,114,0.12);}' .
+                'h1{color:#355872;font-size:1.5rem;margin:0 0 0.65rem 0;}p{color:#334155;font-size:0.95rem;line-height:1.5;margin:0 0 0.75rem 0;}' .
+                '.hint{font-size:0.85rem;color:#475569;background:#EBF5FC;padding:0.65rem 0.9rem;border-radius:8px;margin-bottom:1.25rem;}' .
+                '.btn{display:inline-block;background:#355872;color:#FFFFFF;text-decoration:none;font-weight:600;padding:0.6rem 1.25rem;border-radius:8px;}</style></head><body>' .
+                '<div class="card"><h1>Your session has expired</h1>' .
+                '<p>For your security, this form submission could not be verified.</p>' .
+                '<div class="hint"><strong>Hint:</strong> Refresh the page and submit your form again.</div>' .
+                '<a class="btn" href="javascript:location.reload()">&#8635; Refresh Page</a></div></body></html>',
                 419
             );
         }

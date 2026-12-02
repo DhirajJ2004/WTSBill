@@ -38,30 +38,12 @@ if (!function_exists('ledger_url')) {
         </div>
         <p class="page-subtitle">Complete transactional audit trail, running account balances, and double-entry postings</p>
     </div>
-    <div style="display: flex; gap: 0.5rem; align-items: center;">
-        <a href="/reports/balance-sheet" class="btn btn-secondary" style="text-decoration: none;">
-            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="vertical-align: -2px; margin-right: 4px;">
-                <line x1="19" y1="12" x2="5" y2="12"></line>
-                <polyline points="12 19 5 12 12 5"></polyline>
-            </svg>
-            Balance Sheet
-        </a>
-        <a href="/accounting/ledger/export?<?= http_build_query(array_merge($filters, ['format' => 'csv'])) ?>" class="btn btn-secondary" style="text-decoration: none;">
-            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="vertical-align: -2px; margin-right: 4px;">
-                <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
-                <polyline points="7 10 12 15 17 10"></polyline>
-                <line x1="12" y1="15" x2="12" y2="3"></line>
-            </svg>
-            Export CSV
-        </a>
-        <button type="button" class="btn btn-secondary" onclick="window.print()" title="Print Ledger Statement">
-            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="vertical-align: -2px; margin-right: 4px;">
-                <polyline points="6 9 6 2 18 2 18 9"></polyline>
-                <path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"></path>
-                <rect x="6" y="14" width="12" height="8"></rect>
-            </svg>
-            Print
-        </button>
+    <div style="display: flex; gap: 0.5rem; align-items: center; flex-wrap: wrap;" class="no-print">
+        <a href="/reports/balance-sheet" class="ca-btn ca-btn-outline">Balance Sheet</a>
+        <a href="/accounting/ledger/export?<?= http_build_query(array_merge($filters, ['format' => 'pdf'])) ?>" class="ca-btn ca-btn-primary">Export PDF</a>
+        <a href="/accounting/ledger/export?<?= http_build_query(array_merge($filters, ['format' => 'excel'])) ?>" class="ca-btn ca-btn-secondary">Export Excel</a>
+        <a href="/accounting/ledger/export?<?= http_build_query(array_merge($filters, ['format' => 'csv'])) ?>" class="ca-btn ca-btn-outline">Export CSV</a>
+        <button type="button" class="ca-btn ca-btn-outline" onclick="window.print()" title="Print Ledger Statement">Print</button>
     </div>
 </div>
 

@@ -148,12 +148,13 @@
 
         if (!form) return;
 
+        var formId = form.getAttribute('id') || '';
         var formType = form.getAttribute('data-form-type') || 
-                       (form.id.includes('invoice') ? 'INVOICE' : 
-                       (form.id.includes('quotation') ? 'QUOTATION' : 
-                       (form.id.includes('purchase') ? 'PURCHASE_BILL' : 
-                       (form.id.includes('customer') ? 'CUSTOMER' : 
-                       (form.id.includes('supplier') ? 'SUPPLIER' : 'GENERAL')))));
+                       (formId.includes('invoice') ? 'INVOICE' : 
+                       (formId.includes('quotation') ? 'QUOTATION' : 
+                       (formId.includes('purchase') ? 'PURCHASE_BILL' : 
+                       (formId.includes('customer') ? 'CUSTOMER' : 
+                       (formId.includes('supplier') ? 'SUPPLIER' : 'GENERAL')))));
 
         var formDataObj = {};
         var elements = form.elements;
@@ -205,7 +206,7 @@
 
         if (idleSeconds >= TIMEOUT_SECONDS) {
             // Inactivity reached exactly 15 minutes! Terminate session & redirect.
-            window.location.href = '/login?session_expired=1';
+            window.location.href = (window.WTS_BASE_URL || '') + '/login?session_expired=1';
             return;
         }
 
@@ -237,12 +238,13 @@
 
         if (!form) return;
 
+        var formId = form.getAttribute('id') || '';
         var formType = form.getAttribute('data-form-type') || 
-                       (form.id.includes('invoice') ? 'INVOICE' : 
-                       (form.id.includes('quotation') ? 'QUOTATION' : 
-                       (form.id.includes('purchase') ? 'PURCHASE_BILL' : 
-                       (form.id.includes('customer') ? 'CUSTOMER' : 
-                       (form.id.includes('supplier') ? 'SUPPLIER' : 'GENERAL')))));
+                       (formId.includes('invoice') ? 'INVOICE' : 
+                       (formId.includes('quotation') ? 'QUOTATION' : 
+                       (formId.includes('purchase') ? 'PURCHASE_BILL' : 
+                       (formId.includes('customer') ? 'CUSTOMER' : 
+                       (formId.includes('supplier') ? 'SUPPLIER' : 'GENERAL')))));
 
         fetch('/api/drafts/check?form_type=' + encodeURIComponent(formType) + '&form_key=' + encodeURIComponent(window.location.pathname), {
             headers: {

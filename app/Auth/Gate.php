@@ -343,11 +343,14 @@ class Gate
             return false;
         }
 
-        // Protect last Administrator
-        $targetUser = Database::selectOne("SELECT role_id FROM users WHERE id = ?", [$targetUserId]);
-        if ($targetUser && (int)$targetUser['role_id'] === 1) {
-            $adminCount = (int)(Database::selectOne("SELECT COUNT(*) AS total FROM users WHERE role_id = 1 AND is_active = 1 AND deleted_at IS NULL")['total'] ?? 0);
-            if ($adminCount <= 1) {
+        // Protect last active Administrator
+        $targetUser = Database::selectOne("SELECT role_id, is_active FROM users WHERE id = ?", [$targetUserId]);
+        if ($targetUser && (int)$targetUser['role_id'] === 1 && (int)$targetUser['is_active'] === 1) {
+            $otherActiveAdmins = (int)(Database::selectOne(
+                "SELECT COUNT(*) AS total FROM users WHERE role_id = 1 AND is_active = 1 AND deleted_at IS NULL AND id != ?",
+                [$targetUserId]
+            )['total'] ?? 0);
+            if ($otherActiveAdmins === 0) {
                 return false;
             }
         }
@@ -362,6 +365,7 @@ class Gate
     {
         $permSafe = htmlspecialchars($permissionSlug, ENT_QUOTES, 'UTF-8');
         $roleSafe = htmlspecialchars(strtoupper($role), ENT_QUOTES, 'UTF-8');
+        $dashUrl = htmlspecialchars(function_exists('app_url') ? app_url('/') : '/', ENT_QUOTES, 'UTF-8');
 
         return <<<HTML
 <!DOCTYPE html>
@@ -494,7 +498,7 @@ class Gate
             <div class="details-row"><span>Enforcement Policy:</span><span class="details-val">Strict Server-Side RBAC</span></div>
         </div>
         <div class="btn-group">
-            <a href="/" class="btn btn-primary">&larr; Return to Dashboard</a>
+            <a href="{$dashUrl}" class="btn btn-primary">&larr; Return to Dashboard</a>
             <a href="javascript:history.back()" class="btn btn-secondary">Go Back</a>
         </div>
     </div>

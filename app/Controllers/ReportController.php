@@ -10,6 +10,8 @@ use WTSBill\Core\Response;
 use WTSBill\Core\Session;
 use WTSBill\Core\View;
 use WTSBill\Services\BalanceSheetService;
+use WTSBill\Services\CaBusinessReportsService;
+use WTSBill\Services\CaReportExportService;
 use WTSBill\Services\InvoicePaymentStatusReportService;
 
 /**
@@ -27,116 +29,259 @@ class ReportController
     }
 
     /**
-     * GSTR-1 summary view.
+     * GSTR-1 summary view (Database-driven, filterable by date & branch).
      */
     public function gstIndex(Request $req): Response
     {
-        $companyId = Session::getCompanyId() ?? 1;
-
-        $invoices = Database::select(
-            "SELECT i.*, COALESCE(c.name, i.customer_name, 'Direct Client') as customer_name, c.gstin as customer_gstin 
-             FROM invoices i 
-             LEFT JOIN customers c ON i.customer_id = c.id 
-             WHERE i.company_id = ? 
-             ORDER BY i.id DESC",
-            [$companyId]
-        );
+        $gstr1 = $this->buildGstr1Data($req);
+        $companyId = (int)(Session::getCompanyId() ?? 1);
+        $branches = Database::select("SELECT id, name FROM branches WHERE company_id = ? AND deleted_at IS NULL ORDER BY name ASC", [$companyId]);
 
         $html = View::renderWithLayout('reports/gst', [
             'title' => 'GSTR-1 Compliance',
             'currentUri' => '/reports/gst',
-            'invoices' => $invoices,
+            'gstr1' => $gstr1,
+            'branches' => $branches,
         ], 'layouts/app');
 
         return Response::html($html);
     }
 
     /**
-     * Export GSTR-1 data as JSON or CSV/Excel file stream.
+     * Build real database-driven GSTR-1 sections & invoice details.
+     */
+    private function buildGstr1Data(Request $req): array
+    {
+        $companyId = (int)(Session::getCompanyId() ?? 1);
+        $branchId = (int)($req->query('branch_id') ?? 0);
+        $from = trim((string)($req->query('from') ?? date('Y-m-01')));
+        $to = trim((string)($req->query('to') ?? date('Y-m-d')));
+
+        $where = "i.company_id = ? AND i.deleted_at IS NULL AND i.status != 'CANCELLED' AND i.invoice_date BETWEEN ? AND ?";
+        $params = [$companyId, $from, $to];
+        if ($branchId > 0) {
+            $where .= " AND i.branch_id = ?";
+            $params[] = $branchId;
+        }
+
+        $invoices = Database::select(
+            "SELECT i.*, COALESCE(c.name, i.customer_name, 'Direct Client') as customer_name,
+                    COALESCE(NULLIF(c.gstin, ''), NULLIF(i.customer_gstin, ''), '') as customer_gstin
+             FROM invoices i
+             LEFT JOIN customers c ON i.customer_id = c.id
+             WHERE {$where}
+             ORDER BY i.invoice_date DESC, i.id DESC",
+            $params
+        );
+
+        $b2b = ['count' => 0, 'taxable' => 0.0, 'igst' => 0.0, 'cgst' => 0.0, 'sgst' => 0.0, 'total_tax' => 0.0];
+        $b2c = ['count' => 0, 'taxable' => 0.0, 'igst' => 0.0, 'cgst' => 0.0, 'sgst' => 0.0, 'total_tax' => 0.0];
+        $nonTaxable = ['count' => 0, 'taxable' => 0.0];
+
+        foreach ($invoices as $inv) {
+            $taxable = (float)($inv['sub_total'] ?? 0);
+            $igst = (float)($inv['igst_amount'] ?? 0);
+            $cgst = (float)($inv['cgst_amount'] ?? 0);
+            $sgst = (float)($inv['sgst_amount'] ?? 0);
+            $tax = $igst + $cgst + $sgst;
+            $hasGstin = trim((string)($inv['customer_gstin'] ?? '')) !== '';
+
+            if ($tax <= 0.0001) {
+                $nonTaxable['count']++;
+                $nonTaxable['taxable'] += $taxable;
+            }
+            if ($hasGstin) {
+                $b2b['count']++;
+                $b2b['taxable'] += $taxable;
+                $b2b['igst'] += $igst;
+                $b2b['cgst'] += $cgst;
+                $b2b['sgst'] += $sgst;
+                $b2b['total_tax'] += $tax;
+            } else {
+                $b2c['count']++;
+                $b2c['taxable'] += $taxable;
+                $b2c['igst'] += $igst;
+                $b2c['cgst'] += $cgst;
+                $b2c['sgst'] += $sgst;
+                $b2c['total_tax'] += $tax;
+            }
+        }
+
+        // Credit Notes (9B)
+        $cnWhere = "cn.company_id = ? AND cn.credit_note_date BETWEEN ? AND ?";
+        $cnParams = [$companyId, $from, $to];
+        if ($branchId > 0) {
+            $cnWhere .= " AND cn.branch_id = ?";
+            $cnParams[] = $branchId;
+        }
+        $cnRow = Database::selectOne(
+            "SELECT COUNT(*) AS cnt, COALESCE(SUM(cn.sub_total), 0) AS taxable,
+                    COALESCE(SUM(cn.igst_reversal), 0) AS igst,
+                    COALESCE(SUM(cn.cgst_reversal), 0) AS cgst,
+                    COALESCE(SUM(cn.sgst_reversal), 0) AS sgst
+             FROM credit_notes cn WHERE {$cnWhere}",
+            $cnParams
+        ) ?: [];
+        $cn = [
+            'count' => (int)($cnRow['cnt'] ?? 0),
+            'taxable' => (float)($cnRow['taxable'] ?? 0),
+            'igst' => (float)($cnRow['igst'] ?? 0),
+            'cgst' => (float)($cnRow['cgst'] ?? 0),
+            'sgst' => (float)($cnRow['sgst'] ?? 0),
+            'total_tax' => (float)($cnRow['igst'] ?? 0) + (float)($cnRow['cgst'] ?? 0) + (float)($cnRow['sgst'] ?? 0),
+        ];
+
+        // HSN Summary (12)
+        $hsnRows = Database::select(
+            "SELECT COALESCE(NULLIF(ii.hsn_sac, ''), 'N/A') AS hsn,
+                    COUNT(DISTINCT ii.invoice_id) AS inv_count,
+                    COALESCE(SUM(ii.quantity), 0) AS total_qty,
+                    COALESCE(SUM(ii.taxable_value), 0) AS taxable,
+                    COALESCE(SUM(ii.igst_amount), 0) AS igst,
+                    COALESCE(SUM(ii.cgst_amount), 0) AS cgst,
+                    COALESCE(SUM(ii.sgst_amount), 0) AS sgst
+             FROM invoice_items ii
+             INNER JOIN invoices i ON ii.invoice_id = i.id
+             WHERE {$where}
+             GROUP BY COALESCE(NULLIF(ii.hsn_sac, ''), 'N/A')
+             ORDER BY taxable DESC",
+            $params
+        );
+
+        $company = CaReportExportService::getCompanyContext($companyId, $branchId);
+        return [
+            'company' => $company,
+            'from' => $from,
+            'to' => $to,
+            'branch_id' => $branchId,
+            'period_label' => CaReportExportService::formatDate($from) . ' to ' . CaReportExportService::formatDate($to),
+            'financial_year' => CaReportExportService::getFinancialYear($from),
+            'b2b' => $b2b,
+            'b2c' => $b2c,
+            'credit_notes' => $cn,
+            'non_taxable' => $nonTaxable,
+            'hsn_rows' => $hsnRows,
+            'invoices' => $invoices,
+            'totals' => [
+                'count' => $b2b['count'] + $b2c['count'],
+                'taxable' => $b2b['taxable'] + $b2c['taxable'] - $cn['taxable'],
+                'igst' => $b2b['igst'] + $b2c['igst'] - $cn['igst'],
+                'cgst' => $b2b['cgst'] + $b2c['cgst'] - $cn['cgst'],
+                'sgst' => $b2b['sgst'] + $b2c['sgst'] - $cn['sgst'],
+                'total_tax' => $b2b['total_tax'] + $b2c['total_tax'] - $cn['total_tax'],
+            ],
+        ];
+    }
+
+    /**
+     * Export GSTR-1 data as PDF, Excel, CSV, or GSTN JSON.
      */
     public function gstExport(Request $req): Response
     {
-        $companyId = Session::getCompanyId() ?? 1;
-        $format = strtolower(trim((string)($req->query('format') ?? 'json')));
-
-        $invoices = Database::select(
-            "SELECT i.invoice_number, i.invoice_date, COALESCE(c.name, i.customer_name) as customer_name,
-                    COALESCE(c.gstin, i.customer_gstin, 'URP') as customer_gstin,
-                    i.place_of_supply, i.sub_total as taxable_value, i.cgst_amount, i.sgst_amount, i.igst_amount, i.grand_total 
-             FROM invoices i 
-             LEFT JOIN customers c ON i.customer_id = c.id 
-             WHERE i.company_id = ? 
-             ORDER BY i.id ASC",
-            [$companyId]
-        );
+        $gstr1 = $this->buildGstr1Data($req);
+        $format = strtolower(trim((string)($req->query('format') ?? 'pdf')));
+        $invoices = $gstr1['invoices'];
 
         if ($format === 'json') {
+            $b2bInvoices = array_values(array_filter($invoices, static fn($i) => trim((string)($i['customer_gstin'] ?? '')) !== ''));
             $gstPayload = [
-                'gstin' => '27AADCW7577N1ZE',
-                'fp' => date('mY'),
-                'cur_gt' => array_sum(array_column($invoices, 'grand_total')),
-                'b2b' => array_map(function($inv) {
+                'gstin' => $gstr1['company']['gstin'],
+                'fp' => date('mY', strtotime($gstr1['from']) ?: time()),
+                'cur_gt' => array_sum(array_map(static fn($i) => (float)($i['grand_total'] ?? 0), $invoices)),
+                'b2b' => array_map(static function ($inv) {
                     return [
                         'ctin' => $inv['customer_gstin'],
-                        'inv' => [
-                            [
-                                'inum' => $inv['invoice_number'],
-                                'idt' => date('d-m-Y', strtotime($inv['invoice_date'])),
-                                'val' => (float)$inv['grand_total'],
-                                'pos' => $inv['place_of_supply'] ?: '27',
-                                'rchrg' => 'N',
-                                'inv_typ' => 'R',
-                                'itms' => [
-                                    [
-                                        'num' => 1,
-                                        'itm_det' => [
-                                            'txval' => (float)$inv['taxable_value'],
-                                            'rt' => 18.0,
-                                            'iamt' => (float)$inv['igst_amount'],
-                                            'camt' => (float)$inv['cgst_amount'],
-                                            'samt' => (float)$inv['sgst_amount'],
-                                            'csamt' => 0.0,
-                                        ]
-                                    ]
-                                ]
-                            ]
-                        ]
+                        'inv' => [[
+                            'inum' => $inv['invoice_number'],
+                            'idt' => date('d-m-Y', strtotime((string)$inv['invoice_date'])),
+                            'val' => (float)$inv['grand_total'],
+                            'pos' => $inv['place_of_supply'] ?: '27',
+                            'rchrg' => 'N',
+                            'inv_typ' => 'R',
+                            'itms' => [[
+                                'num' => 1,
+                                'itm_det' => [
+                                    'txval' => (float)$inv['sub_total'],
+                                    'iamt' => (float)$inv['igst_amount'],
+                                    'camt' => (float)$inv['cgst_amount'],
+                                    'samt' => (float)$inv['sgst_amount'],
+                                    'csamt' => 0.0,
+                                ],
+                            ]],
+                        ]],
                     ];
-                }, $invoices),
+                }, $b2bInvoices),
             ];
 
-            $jsonContent = json_encode($gstPayload, JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES);
-            $resp = Response::json($gstPayload);
-            return $resp->withHeader('Content-Disposition', 'attachment; filename="GSTR1_' . date('Ymd_His') . '.json"')
-                        ->withHeader('Content-Type', 'application/json');
+            return Response::json($gstPayload)
+                ->withHeader('Content-Disposition', 'attachment; filename="GSTR1_' . date('Ymd_His') . '.json"')
+                ->withHeader('Content-Type', 'application/json');
         }
 
-        // CSV / Excel export
-        $lines = [];
-        $lines[] = 'Invoice Number,Invoice Date,Customer Name,Customer GSTIN,Place of Supply,Taxable Value,CGST,SGST,IGST,Grand Total';
-        foreach ($invoices as $inv) {
-            $lines[] = sprintf(
-                '"%s","%s","%s","%s","%s",%.2f,%.2f,%.2f,%.2f,%.2f',
-                $inv['invoice_number'],
-                $inv['invoice_date'],
-                str_replace('"', '""', (string)$inv['customer_name']),
-                $inv['customer_gstin'],
-                $inv['place_of_supply'],
-                (float)$inv['taxable_value'],
-                (float)$inv['cgst_amount'],
-                (float)$inv['sgst_amount'],
-                (float)$inv['igst_amount'],
-                (float)$inv['grand_total']
-            );
+        $columns = [
+            ['label' => 'Sr.', 'align' => 'center', 'width' => 45],
+            ['label' => 'Invoice No', 'align' => 'left', 'width' => 115],
+            ['label' => 'Date', 'align' => 'left', 'width' => 85],
+            ['label' => 'Customer Name', 'align' => 'left', 'width' => 170],
+            ['label' => 'GSTIN', 'align' => 'left', 'width' => 120],
+            ['label' => 'Taxable Value', 'align' => 'right', 'type' => 'number', 'width' => 100],
+            ['label' => 'CGST', 'align' => 'right', 'type' => 'number', 'width' => 85],
+            ['label' => 'SGST', 'align' => 'right', 'type' => 'number', 'width' => 85],
+            ['label' => 'IGST', 'align' => 'right', 'type' => 'number', 'width' => 85],
+            ['label' => 'Invoice Total', 'align' => 'right', 'type' => 'number', 'width' => 105],
+        ];
+
+        $rows = [];
+        $sumTaxable = 0.0; $sumCgst = 0.0; $sumSgst = 0.0; $sumIgst = 0.0; $sumTotal = 0.0;
+        foreach ($invoices as $idx => $inv) {
+            $tx = (float)($inv['sub_total'] ?? 0);
+            $cg = (float)($inv['cgst_amount'] ?? 0);
+            $sg = (float)($inv['sgst_amount'] ?? 0);
+            $ig = (float)($inv['igst_amount'] ?? 0);
+            $gt = (float)($inv['grand_total'] ?? 0);
+            $sumTaxable += $tx; $sumCgst += $cg; $sumSgst += $sg; $sumIgst += $ig; $sumTotal += $gt;
+            $rows[] = [
+                $idx + 1,
+                (string)$inv['invoice_number'],
+                CaReportExportService::formatDate((string)$inv['invoice_date']),
+                (string)$inv['customer_name'],
+                trim((string)$inv['customer_gstin']) !== '' ? $inv['customer_gstin'] : 'URP (B2C)',
+                number_format($tx, 2, '.', ','),
+                number_format($cg, 2, '.', ','),
+                number_format($sg, 2, '.', ','),
+                number_format($ig, 2, '.', ','),
+                number_format($gt, 2, '.', ','),
+            ];
         }
 
-        $csvContent = implode("\r\n", $lines);
-        $resp = new Response($csvContent, 200, [
-            'Content-Type' => 'text/csv; charset=UTF-8',
-            'Content-Disposition' => 'attachment; filename="GSTR1_Export_' . date('Ymd_His') . '.csv"',
-        ]);
+        $exportConfig = [
+            'title' => 'GSTR-1 Outward Supplies Statement',
+            'subtitle' => 'B2B, B2C & HSN-wise outward supply register (Internal accounting summary; verify on GST portal before filing)',
+            'filename' => 'GSTR1_Outward_Supplies',
+            'orientation' => 'landscape',
+            'company' => $gstr1['company'],
+            'period' => $gstr1['period_label'],
+            'financial_year' => $gstr1['financial_year'],
+            'summary' => [
+                ['label' => 'Total Invoices', 'value' => (string)$gstr1['totals']['count']],
+                ['label' => 'Net Taxable Value', 'value' => '₹ ' . number_format($gstr1['totals']['taxable'], 2), 'raw' => $gstr1['totals']['taxable']],
+                ['label' => 'CGST + SGST', 'value' => '₹ ' . number_format($gstr1['totals']['cgst'] + $gstr1['totals']['sgst'], 2)],
+                ['label' => 'IGST', 'value' => '₹ ' . number_format($gstr1['totals']['igst'], 2), 'raw' => $gstr1['totals']['igst']],
+                ['label' => 'Net Output Tax', 'value' => '₹ ' . number_format($gstr1['totals']['total_tax'], 2), 'raw' => $gstr1['totals']['total_tax']],
+            ],
+            'columns' => $columns,
+            'rows' => $rows,
+            'totals' => ['', 'TOTAL', '', count($rows) . ' Invoices', '', number_format($sumTaxable, 2, '.', ','), number_format($sumCgst, 2, '.', ','), number_format($sumSgst, 2, '.', ','), number_format($sumIgst, 2, '.', ','), number_format($sumTotal, 2, '.', ',')],
+            'disclaimer' => 'Internal GSTR-1 supporting summary generated from WTSBill ERP records. Not an officially filed or validated GST return.',
+        ];
 
-        return $resp;
+        if ($format === 'pdf') {
+            return CaReportExportService::exportPdf($exportConfig);
+        }
+        if ($format === 'excel' || $format === 'xls' || $format === 'xlsx') {
+            return CaReportExportService::exportExcel($exportConfig);
+        }
+        return CaReportExportService::exportCsv($exportConfig);
     }
 
     /**
@@ -788,6 +933,60 @@ class ReportController
         ];
 
         $service = new InvoicePaymentStatusReportService();
+        $format = strtolower(trim((string)($req->query('format') ?? 'xlsx')));
+
+        if ($format === 'pdf') {
+            $report = $service->getReport($companyId, array_merge($filters, ['page' => 1, 'per_page' => 2000]));
+            $records = $report['records'] ?? [];
+            $rows = [];
+            $sumInv = 0.0; $sumPaid = 0.0; $sumBal = 0.0;
+            foreach ($records as $idx => $rec) {
+                $amt = (float)($rec['grand_total'] ?? 0);
+                $paid = (float)($rec['paid_amount'] ?? 0);
+                $bal = (float)($rec['balance_due'] ?? 0);
+                $sumInv += $amt; $sumPaid += $paid; $sumBal += $bal;
+                $rows[] = [
+                    $idx + 1,
+                    (string)($rec['invoice_number'] ?? ''),
+                    CaReportExportService::formatDate((string)($rec['invoice_date'] ?? '')),
+                    (string)($rec['customer_name'] ?? ''),
+                    number_format($amt, 2, '.', ','),
+                    number_format($paid, 2, '.', ','),
+                    number_format($bal, 2, '.', ','),
+                    strtoupper((string)($rec['payment_status'] ?? 'UNPAID')),
+                ];
+            }
+            $branchId = (int)($filters['branch_id'] ?? 0);
+            return CaReportExportService::exportPdf([
+                'title' => 'Invoice Payment Status & Receivables Report',
+                'subtitle' => 'Paid, Unpaid & Partially Paid Invoices with Remaining Balances',
+                'filename' => 'Invoice_Payment_Status',
+                'orientation' => 'landscape',
+                'company' => CaReportExportService::getCompanyContext($companyId, $branchId),
+                'period' => (!empty($filters['date_from']) || !empty($filters['date_to']))
+                    ? (CaReportExportService::formatDate($filters['date_from'] ?: null) . ' to ' . CaReportExportService::formatDate($filters['date_to'] ?: null))
+                    : 'All Dates',
+                'summary' => [
+                    ['label' => 'Total Invoices', 'value' => (string)count($rows)],
+                    ['label' => 'Total Billed', 'value' => '₹ ' . number_format($sumInv, 2)],
+                    ['label' => 'Total Received', 'value' => '₹ ' . number_format($sumPaid, 2)],
+                    ['label' => 'Total Outstanding', 'value' => '₹ ' . number_format($sumBal, 2)],
+                ],
+                'columns' => [
+                    ['label' => 'Sr.', 'align' => 'center', 'width' => 40],
+                    ['label' => 'Invoice No', 'align' => 'left', 'width' => 115],
+                    ['label' => 'Date', 'align' => 'left', 'width' => 85],
+                    ['label' => 'Customer Name', 'align' => 'left', 'width' => 190],
+                    ['label' => 'Invoice Total', 'align' => 'right', 'type' => 'number', 'width' => 105],
+                    ['label' => 'Paid Amount', 'align' => 'right', 'type' => 'number', 'width' => 105],
+                    ['label' => 'Balance Due', 'align' => 'right', 'type' => 'number', 'width' => 105],
+                    ['label' => 'Status', 'align' => 'center', 'width' => 95],
+                ],
+                'rows' => $rows,
+                'totals' => ['', 'TOTAL', '', count($rows) . ' Invoices', number_format($sumInv, 2, '.', ','), number_format($sumPaid, 2, '.', ','), number_format($sumBal, 2, '.', ','), ''],
+            ]);
+        }
+
         $excelBinary = $service->generateExcelWorkbook($companyId, $filters);
 
         $filename = 'Invoice_Payment_Status_Report_' . date('Y-m-d') . '.xlsx';
@@ -799,5 +998,196 @@ class ReportController
             'Cache-Control' => 'max-age=0, no-cache, no-store, must-revalidate',
             'Pragma' => 'no-cache',
         ]);
+    }
+
+    /**
+     * CA-Grade Profit & Loss Statement View.
+     * Route: GET /reports/profit-loss
+     */
+    public function profitLoss(Request $req): Response
+    {
+        $pl = $this->buildProfitLossData($req);
+        $companyId = (int)(Session::getCompanyId() ?? 1);
+        $branches = Database::select("SELECT id, name FROM branches WHERE company_id = ? AND deleted_at IS NULL ORDER BY name ASC", [$companyId]);
+
+        $html = View::renderWithLayout('reports/profit-loss', [
+            'title' => 'Profit & Loss Statement',
+            'currentUri' => '/reports/profit-loss',
+            'pl' => $pl,
+            'branches' => $branches,
+        ], 'layouts/app');
+
+        return Response::html($html);
+    }
+
+    /**
+     * Export Profit & Loss Statement as PDF, Excel, or CSV.
+     * Route: GET /reports/profit-loss/export
+     */
+    public function profitLossExport(Request $req): Response
+    {
+        $pl = $this->buildProfitLossData($req);
+        $format = strtolower(trim((string)($req->query('format') ?? 'pdf')));
+
+        $rows = [
+            ['1.', 'Revenue from Operations (Taxable Sales)', number_format($pl['revenue'], 2, '.', ',')],
+            ['', '   Less: Credit Notes / Sales Returns', number_format(-$pl['credit_notes'], 2, '.', ',')],
+            ['', '   Net Revenue from Operations', number_format($pl['net_revenue'], 2, '.', ',')],
+            ['2.', 'Cost of Goods Sold (Purchases & Direct Cost)', number_format($pl['cogs'], 2, '.', ',')],
+            ['', 'GROSS PROFIT (1 - 2)', number_format($pl['gross_profit'], 2, '.', ',')],
+            ['3.', 'Operating & Administrative Expenses', number_format($pl['total_expenses'], 2, '.', ',')],
+        ];
+        foreach ($pl['exp_rows'] as $er) {
+            $rows[] = ['', '   • ' . (string)$er['category'], number_format((float)$er['total'], 2, '.', ',')];
+        }
+
+        $config = [
+            'title' => 'Statement of Profit & Loss',
+            'subtitle' => 'Operating Revenue, Cost of Goods Sold (COGS), Operating Expenses & Net Profit',
+            'filename' => 'Profit_and_Loss_Statement',
+            'orientation' => 'portrait',
+            'company' => $pl['company'],
+            'period' => $pl['period_label'],
+            'financial_year' => $pl['financial_year'],
+            'summary' => [
+                ['label' => 'Net Revenue', 'value' => '₹ ' . number_format($pl['net_revenue'], 2), 'raw' => $pl['net_revenue']],
+                ['label' => 'Cost of Goods Sold', 'value' => '₹ ' . number_format($pl['cogs'], 2), 'raw' => $pl['cogs']],
+                ['label' => 'Gross Profit', 'value' => '₹ ' . number_format($pl['gross_profit'], 2), 'raw' => $pl['gross_profit']],
+                ['label' => 'Operating Expenses', 'value' => '₹ ' . number_format($pl['total_expenses'], 2), 'raw' => $pl['total_expenses']],
+                ['label' => 'Net Profit (Before Tax)', 'value' => '₹ ' . number_format($pl['net_profit'], 2), 'raw' => $pl['net_profit']],
+            ],
+            'columns' => [
+                ['label' => 'Sch.', 'align' => 'center', 'width' => 50],
+                ['label' => 'Particulars / Account Category', 'align' => 'left', 'width' => 360],
+                ['label' => 'Amount (INR)', 'align' => 'right', 'type' => 'number', 'width' => 140],
+            ],
+            'rows' => $rows,
+            'totals' => ['', 'NET PROFIT / (LOSS) BEFORE TAX', number_format($pl['net_profit'], 2, '.', ',')],
+        ];
+
+        if ($format === 'excel' || $format === 'xls' || $format === 'xlsx') {
+            return CaReportExportService::exportExcel($config);
+        }
+        if ($format === 'csv') {
+            return CaReportExportService::exportCsv($config);
+        }
+        return CaReportExportService::exportPdf($config);
+    }
+
+    private function buildProfitLossData(Request $req): array
+    {
+        $companyId = (int)(Session::getCompanyId() ?? 1);
+        $branchId = (int)($req->query('branch_id') ?? 0);
+        $fyMonth = (int)date('n');
+        $fyStartYear = $fyMonth >= 4 ? (int)date('Y') : ((int)date('Y') - 1);
+        $from = trim((string)($req->query('from') ?? ($fyStartYear . '-04-01')));
+        $to = trim((string)($req->query('to') ?? date('Y-m-d')));
+
+        $invWhere = "company_id = ? AND deleted_at IS NULL AND status != 'CANCELLED' AND invoice_date BETWEEN ? AND ?";
+        $invParams = [$companyId, $from, $to];
+        $purWhere = "company_id = ? AND deleted_at IS NULL AND purchase_date BETWEEN ? AND ?";
+        $purParams = [$companyId, $from, $to];
+        $expWhere = "company_id = ? AND expense_date BETWEEN ? AND ?";
+        $expParams = [$companyId, $from, $to];
+        $cnWhere = "company_id = ? AND credit_note_date BETWEEN ? AND ?";
+        $cnParams = [$companyId, $from, $to];
+
+        if ($branchId > 0) {
+            $invWhere .= " AND branch_id = ?";
+            $invParams[] = $branchId;
+            $purWhere .= " AND branch_id = ?";
+            $purParams[] = $branchId;
+            $expWhere .= " AND branch_id = ?";
+            $expParams[] = $branchId;
+            $cnWhere .= " AND branch_id = ?";
+            $cnParams[] = $branchId;
+        }
+
+        $revRow = Database::selectOne("SELECT COALESCE(SUM(sub_total), 0) AS revenue, COUNT(*) AS cnt FROM `invoices` WHERE {$invWhere}", $invParams) ?: [];
+        $cnRow = Database::selectOne("SELECT COALESCE(SUM(sub_total), 0) AS cn_total FROM `credit_notes` WHERE {$cnWhere}", $cnParams) ?: [];
+        $cogsRow = Database::selectOne("SELECT COALESCE(SUM(sub_total), 0) AS cogs FROM `purchases` WHERE {$purWhere}", $purParams) ?: [];
+        $expRows = Database::select("SELECT COALESCE(NULLIF(category, ''), 'General') AS category, COALESCE(SUM(amount), 0) AS total FROM `expenses` WHERE {$expWhere} GROUP BY category ORDER BY total DESC", $expParams);
+
+        $revenue = (float)($revRow['revenue'] ?? 0);
+        $creditNotes = (float)($cnRow['cn_total'] ?? 0);
+        $netRevenue = $revenue - $creditNotes;
+        $cogs = (float)($cogsRow['cogs'] ?? 0);
+        $grossProfit = $netRevenue - $cogs;
+        $totalExpenses = array_sum(array_map(static fn($r) => (float)$r['total'], $expRows));
+        $netProfit = $grossProfit - $totalExpenses;
+
+        return [
+            'company' => CaReportExportService::getCompanyContext($companyId, $branchId),
+            'from' => $from,
+            'to' => $to,
+            'branch_id' => $branchId,
+            'period_label' => CaReportExportService::formatDate($from) . ' to ' . CaReportExportService::formatDate($to),
+            'financial_year' => CaReportExportService::getFinancialYear($from),
+            'invoice_count' => (int)($revRow['cnt'] ?? 0),
+            'revenue' => $revenue,
+            'credit_notes' => $creditNotes,
+            'net_revenue' => $netRevenue,
+            'cogs' => $cogs,
+            'gross_profit' => $grossProfit,
+            'exp_rows' => $expRows,
+            'total_expenses' => $totalExpenses,
+            'net_profit' => $netProfit,
+        ];
+    }
+
+    /**
+     * Unified CA Business Reports Hub (Sales, Purchase, Accounting, Inventory).
+     * Route: GET /reports/hub
+     */
+    public function caHub(Request $req): Response
+    {
+        $companyId = (int)(Session::getCompanyId() ?? 1);
+        $type = trim((string)($req->query('type') ?? 'sales_register'));
+        $filters = [
+            'from' => (string)($req->query('from') ?? date('Y-m-01')),
+            'to' => (string)($req->query('to') ?? date('Y-m-d')),
+            'branch_id' => (int)($req->query('branch_id') ?? 0),
+            'search' => (string)($req->query('search') ?? ''),
+        ];
+
+        $report = CaBusinessReportsService::getReport($type, $companyId, $filters);
+        $branches = Database::select("SELECT id, name FROM branches WHERE company_id = ? AND deleted_at IS NULL ORDER BY name ASC", [$companyId]);
+
+        $html = View::renderWithLayout('reports/ca_hub', [
+            'title' => $report['title'] ?? 'CA Business Reports',
+            'currentUri' => '/reports/hub',
+            'report' => $report,
+            'catalog' => CaBusinessReportsService::getCatalog(),
+            'branches' => $branches,
+        ], 'layouts/app');
+
+        return Response::html($html);
+    }
+
+    /**
+     * Export any CA Business Report (PDF, Excel, CSV).
+     * Route: GET /reports/hub/export
+     */
+    public function caHubExport(Request $req): Response
+    {
+        $companyId = (int)(Session::getCompanyId() ?? 1);
+        $type = trim((string)($req->query('type') ?? 'sales_register'));
+        $format = strtolower(trim((string)($req->query('format') ?? 'pdf')));
+        $filters = [
+            'from' => (string)($req->query('from') ?? date('Y-m-01')),
+            'to' => (string)($req->query('to') ?? date('Y-m-d')),
+            'branch_id' => (int)($req->query('branch_id') ?? 0),
+            'search' => (string)($req->query('search') ?? ''),
+        ];
+
+        $report = CaBusinessReportsService::getReport($type, $companyId, $filters);
+
+        if ($format === 'excel' || $format === 'xls' || $format === 'xlsx') {
+            return CaReportExportService::exportExcel($report);
+        }
+        if ($format === 'csv') {
+            return CaReportExportService::exportCsv($report);
+        }
+        return CaReportExportService::exportPdf($report);
     }
 }

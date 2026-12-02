@@ -65,6 +65,9 @@ class Response
      */
     public static function redirect(string $url, int $statusCode = 302): self
     {
+        if (function_exists('app_url')) {
+            $url = app_url($url);
+        }
         return new self('', $statusCode, ['Location' => $url]);
     }
 
@@ -86,6 +89,25 @@ class Response
      */
     public static function html(string $html, int $statusCode = 200, array $headers = []): self
     {
+        if (function_exists('app_base_path')) {
+            $base = app_base_path();
+            if ($base !== '') {
+                $quotedBase = preg_quote($base, '#');
+                // Rewrite root-relative HTML href/src/action attributes (avoiding // protocol-relative and already-prefixed paths)
+                $html = preg_replace(
+                    '#\b(href|src|action)=([\'"])/(?!/' . '|' . ltrim($quotedBase, '/') . '(?:/|\?|[\'"]|$))#i',
+                    '$1=$2' . $base . '/',
+                    $html
+                ) ?? $html;
+
+                // Inject client-side fetch/XHR base-path prefixer & window.WTS_BASE_URL
+                $baseJson = json_encode($base, JSON_UNESCAPED_SLASHES);
+                $script = "<script>(function(){var B={$baseJson};window.WTS_BASE_URL=B;if(!B)return;function p(u){return(typeof u==='string'&&u.charAt(0)==='/'&&u.charAt(1)!=='/'&&u.indexOf(B+'/')!==0&&u.indexOf(B+'?')!==0&&u!==B)?B+u:u;}var _f=window.fetch;if(_f){window.fetch=function(i,n){if(typeof i==='string')i=p(i);else if(i&&i.url)i=new Request(p(i.url),i);return _f.call(this,i,n);};}var _o=XMLHttpRequest.prototype.open;XMLHttpRequest.prototype.open=function(m,u){arguments[1]=p(u);return _o.apply(this,arguments);};})();</script>";
+                if (stripos($html, '<head>') !== false) {
+                    $html = preg_replace('/<head>/i', "<head>\n    " . $script, $html, 1) ?? $html;
+                }
+            }
+        }
         $headers['Content-Type'] = 'text/html; charset=utf-8';
         return new self($html, $statusCode, $headers);
     }

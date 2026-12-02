@@ -56,24 +56,15 @@ $exportUrl = '/reports/invoice-payment-status/export' . ($exportQuery ? '?' . $e
             <p style="font-size: 13px; color: #64748b; margin: 4px 0 0 0;">Comprehensive breakdown of unpaid, fully paid, and partially paid sales invoices with real-time outstanding balances.</p>
         </div>
 
-        <div style="display: flex; gap: 12px; flex-wrap: wrap; align-items: center;">
+        <div style="display: flex; gap: 10px; flex-wrap: wrap; align-items: center;" class="no-print">
+            <a href="<?= e($exportUrl . ($exportQuery ? '&' : '?') . 'format=pdf') ?>" class="ca-btn ca-btn-primary" id="btn-download-pdf">
+                <span>Export PDF</span>
+            </a>
             <!-- PROMINENT DOWNLOAD EXCEL BUTTON -->
-            <a href="<?= e($exportUrl) ?>" class="btn-download-excel" id="btn-download-excel" style="display: inline-flex; align-items: center; gap: 8px; padding: 10px 20px; border-radius: 8px; font-weight: 600; font-size: 13px; background: #355872; color: #FFFFFF; border: 1px solid #2A485E; text-decoration: none; box-shadow: 0 2px 4px rgba(53, 88, 114, 0.25); transition: all 0.2s ease;">
-                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                    <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
-                    <polyline points="14 2 14 8 20 8"></polyline>
-                    <line x1="8" y1="13" x2="16" y2="13"></line>
-                    <line x1="8" y1="17" x2="16" y2="17"></line>
-                    <polyline points="10 9 9 9 8 9"></polyline>
-                </svg>
+            <a href="<?= e($exportUrl) ?>" class="btn-download-excel ca-btn ca-btn-secondary" id="btn-download-excel">
                 <span>Download Excel (.xlsx)</span>
             </a>
-
-            <!-- PRINT BUTTON -->
-            <button type="button" onclick="window.print()" style="display: inline-flex; align-items: center; gap: 8px; padding: 10px 16px; border-radius: 8px; font-weight: 600; font-size: 13px; background: #FFFFFF; color: #334155; border: 1px solid #CBD5E1; cursor: pointer; transition: all 0.2s ease;">
-                <svg width="16" height="16" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2">
-                    <path stroke-linecap="round" stroke-linejoin="round" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z"/>
-                </svg>
+            <button type="button" onclick="window.print()" class="ca-btn ca-btn-outline">
                 <span>Print</span>
             </button>
         </div>

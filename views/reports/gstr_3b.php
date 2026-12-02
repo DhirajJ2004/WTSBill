@@ -34,15 +34,13 @@ $excessItc = $t6['excess_itc_cforward'] ?? [];
             <p style="font-size: 13px; color: #64748b; margin: 4px 0 0 0;">Summary return of outward supplies, input tax credit (ITC) claims, and net tax payable computation.</p>
         </div>
 
-        <div style="display: flex; gap: 12px; flex-wrap: wrap;">
-            <a href="/reports/gstr-3b/export?format=json&from_date=<?= urlencode($fromDate) ?>&to_date=<?= urlencode($toDate) ?>&branch_id=<?= (int)$selectedBranch ?>" style="display: inline-flex; align-items: center; gap: 8px; padding: 10px 18px; border-radius: 8px; font-weight: 600; background: #0284c7; color: #fff; text-decoration: none;">
-                <svg width="18" height="18" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/></svg>
-                Portal JSON
-            </a>
-            <a href="/reports/gstr-3b/export?format=csv&from_date=<?= urlencode($fromDate) ?>&to_date=<?= urlencode($toDate) ?>&branch_id=<?= (int)$selectedBranch ?>" style="display: inline-flex; align-items: center; gap: 8px; padding: 10px 18px; border-radius: 8px; font-weight: 600; background: #fff; color: #334155; border: 1px solid #cbd5e1; text-decoration: none;">
-                Export CSV
-            </a>
-            <button type="button" onclick="window.print()" style="display: inline-flex; align-items: center; gap: 8px; padding: 10px 18px; border-radius: 8px; font-weight: 600; background: #334155; color: #fff; border: none; cursor: pointer;">
+        <div style="display: flex; gap: 10px; flex-wrap: wrap;" class="no-print">
+            <a href="/reports/gstr-3b/export?format=pdf&from_date=<?= urlencode($fromDate) ?>&to_date=<?= urlencode($toDate) ?>&branch_id=<?= (int)$selectedBranch ?>" class="ca-btn ca-btn-primary">Export PDF</a>
+            <a href="/reports/gstr-3b/export?format=excel&from_date=<?= urlencode($fromDate) ?>&to_date=<?= urlencode($toDate) ?>&branch_id=<?= (int)$selectedBranch ?>" class="ca-btn ca-btn-secondary">Export Excel</a>
+            <a href="/reports/gstr-3b/export?format=json&from_date=<?= urlencode($fromDate) ?>&to_date=<?= urlencode($toDate) ?>&branch_id=<?= (int)$selectedBranch ?>" class="ca-btn ca-btn-outline">Portal JSON</a>
+            <a href="/reports/gstr-3b/export?format=csv&from_date=<?= urlencode($fromDate) ?>&to_date=<?= urlencode($toDate) ?>&branch_id=<?= (int)$selectedBranch ?>" class="ca-btn ca-btn-outline">Export CSV</a>
+            <button type="button" onclick="window.print()" class="ca-btn ca-btn-outline">Print</button>
+        </div>
                 Print Form
             </button>
         </div>

@@ -420,6 +420,112 @@
         }
     };
 
+    // Standardized Inline Field Validation Helper
+    const FormValidation = {
+        clear: function (form, formAlertEl) {
+            if (form) {
+                form.querySelectorAll('.is-invalid').forEach(function (el) {
+                    el.classList.remove('is-invalid');
+                    el.removeAttribute('aria-invalid');
+                });
+                form.querySelectorAll('.field-error-wrap').forEach(function (el) {
+                    el.remove();
+                });
+            }
+            if (formAlertEl) {
+                formAlertEl.style.display = 'none';
+                formAlertEl.innerHTML = '';
+            }
+        },
+        showFieldError: function (form, fieldName, message, hint) {
+            if (!form || !fieldName) return false;
+            var input = form.querySelector('[name="' + fieldName + '"]');
+            if (!input) return false;
+
+            input.classList.add('is-invalid');
+            input.setAttribute('aria-invalid', 'true');
+
+            var group = input.closest('.form-group') || input.parentElement;
+            if (!group) return false;
+
+            var existing = group.querySelector('.field-error-wrap');
+            if (existing) existing.remove();
+
+            var wrap = document.createElement('div');
+            wrap.className = 'field-error-wrap';
+
+            var msgEl = document.createElement('div');
+            msgEl.className = 'field-error-msg';
+            msgEl.textContent = message;
+            wrap.appendChild(msgEl);
+
+            if (hint) {
+                var hintEl = document.createElement('div');
+                hintEl.className = 'field-error-hint';
+                hintEl.textContent = 'Hint: ' + hint;
+                wrap.appendChild(hintEl);
+            }
+
+            group.appendChild(wrap);
+
+            // Auto-clear error when user corrects the field
+            if (!input.dataset.validationBound) {
+                input.dataset.validationBound = '1';
+                var clearSelf = function () {
+                    input.classList.remove('is-invalid');
+                    input.removeAttribute('aria-invalid');
+                    var w = group.querySelector('.field-error-wrap');
+                    if (w) w.remove();
+                };
+                input.addEventListener('input', clearSelf);
+                input.addEventListener('change', clearSelf);
+            }
+            return true;
+        },
+        showErrors: function (form, errors, hints, formAlertEl, fallbackMsg) {
+            var self = this;
+            self.clear(form, formAlertEl);
+            hints = hints || {};
+            var unmapped = [];
+            var firstInvalid = null;
+
+            if (errors && typeof errors === 'object') {
+                Object.keys(errors).forEach(function (field) {
+                    var msg = errors[field];
+                    var hint = hints[field] || '';
+                    if (self.showFieldError(form, field, msg, hint)) {
+                        if (!firstInvalid) {
+                            firstInvalid = form.querySelector('[name="' + field + '"]');
+                        }
+                    } else {
+                        unmapped.push(msg);
+                    }
+                });
+            }
+
+            if (firstInvalid) {
+                try { firstInvalid.focus(); } catch (e) {}
+            }
+
+            if (unmapped.length > 0 || (!firstInvalid && fallbackMsg)) {
+                if (formAlertEl) {
+                    formAlertEl.className = 'form-session-alert';
+                    formAlertEl.style.display = 'block';
+                    formAlertEl.textContent = unmapped.length > 0 ? unmapped.join(' ') : fallbackMsg;
+                }
+            }
+        },
+        showSessionExpired: function (formAlertEl) {
+            if (!formAlertEl) return;
+            formAlertEl.className = 'form-session-alert';
+            formAlertEl.style.display = 'block';
+            formAlertEl.innerHTML =
+                '<strong>Your session has expired.</strong>' +
+                '<div class="hint-line">Hint: Refresh the page and submit your form again.</div>' +
+                '<div style="margin-top:0.5rem;"><button type="button" onclick="window.location.reload()" style="background:#355872;color:#fff;border:none;padding:0.35rem 0.85rem;border-radius:6px;font-size:0.78rem;font-weight:600;cursor:pointer;">Refresh Page</button></div>';
+        }
+    };
+
     document.addEventListener('DOMContentLoaded', function () {
         Theme.init();
     });
@@ -431,6 +537,7 @@
     WTSBill.Sidebar = Sidebar;
     WTSBill.Dropdown = Dropdown;
     WTSBill.Forms = Forms;
+    WTSBill.FormValidation = FormValidation;
     WTSBill.Tables = Tables;
     WTSBill.Charts = Charts;
     WTSBill.Branch = Branch;

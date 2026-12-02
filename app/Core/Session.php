@@ -35,11 +35,22 @@ class Session
 
             if (is_dir($savePath) && is_writable($savePath)) {
                 @session_save_path($savePath);
+            } else {
+                $tmpPath = sys_get_temp_dir();
+                if ($tmpPath && is_dir($tmpPath) && is_writable($tmpPath)) {
+                    @session_save_path($tmpPath);
+                }
             }
+
+            $isHttps = (!empty($_SERVER['HTTPS']) && strtolower((string)$_SERVER['HTTPS']) !== 'off')
+                || (($_SERVER['SERVER_PORT'] ?? null) == 443)
+                || (strtolower((string)($_SERVER['HTTP_X_FORWARDED_PROTO'] ?? '')) === 'https')
+                || (strtolower((string)($_SERVER['HTTP_X_FORWARDED_SSL'] ?? '')) === 'on')
+                || (str_contains(strtolower((string)($_SERVER['HTTP_CF_VISITOR'] ?? '')), '"https"'));
 
             $lifetime = (int) ($options['lifetime'] ?? 7200); // 2 hours
             $cookieName = $options['cookie_name'] ?? 'wtsbill_session';
-            $secure = (bool) ($options['secure'] ?? false);
+            $secure = (bool) ($options['secure'] ?? $isHttps);
             $samesite = $options['samesite'] ?? 'Lax';
 
             @ini_set('session.name', $cookieName);

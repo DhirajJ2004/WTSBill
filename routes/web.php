@@ -392,13 +392,10 @@ $router->delete('/accounts/{id}', [$accountingController, 'accountDelete'], [$au
 
 // 15. Financial & Compliance Reports (Admin Only)
 $reportController = new ReportController();
-$router->get('/reports/profit-loss', function (Request $req) {
-    $html = \WTSBill\Core\View::renderWithLayout('reports/profit-loss', [
-        'title' => 'Profit & Loss',
-        'currentUri' => '/reports/profit-loss',
-    ], 'layouts/app');
-    return Response::html($html);
-}, [$auth, $can('reports.view')]);
+$router->get('/reports/profit-loss', [$reportController, 'profitLoss'], [$auth, $can('reports.view')]);
+$router->get('/reports/profit-loss/export', [$reportController, 'profitLossExport'], [$auth, $can('reports.export')]);
+$router->get('/reports/hub', [$reportController, 'caHub'], [$auth, $can('reports.view')]);
+$router->get('/reports/hub/export', [$reportController, 'caHubExport'], [$auth, $can('reports.export')]);
 
 $router->get('/reports/balance-sheet', [$reportController, 'balanceSheet'], [$auth, $can('reports.view')]);
 $router->get('/api/reports/balance-sheet', [$reportController, 'balanceSheetApi'], [$auth, $can('reports.view')]);
@@ -469,6 +466,7 @@ $router->post('/users', [$userController, 'store'], [$auth, $csrf, $can('users.m
 $router->post('/users/update', [$userController, 'update'], [$auth, $csrf, $can('users.manage')]);
 $router->post('/users/toggle-status', [$userController, 'toggleStatus'], [$auth, $csrf, $can('users.manage')]);
 $router->post('/users/reset-password', [$userController, 'resetPassword'], [$auth, $csrf, $can('users.manage')]);
+$router->post('/users/delete', [$userController, 'delete'], [$auth, $csrf, $can('users.manage')]);
 $router->post('/api/user/theme', [$userController, 'updateTheme'], [$auth]);
 $router->post('/user/theme', [$userController, 'updateTheme'], [$auth]);
 

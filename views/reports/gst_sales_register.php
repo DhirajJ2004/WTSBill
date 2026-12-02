@@ -23,17 +23,12 @@ $selectedSupplyType = $selectedSupplyType ?? 'ALL';
             <p style="font-size: 13px; color: #64748b; margin: 4px 0 0 0;">Comprehensive outward tax invoice register with B2B/B2C classification and tax breakdowns.</p>
         </div>
 
-        <div style="display: flex; gap: 12px; flex-wrap: wrap;">
-            <a href="/reports/gst-sales-register/export?from_date=<?= urlencode($fromDate) ?>&to_date=<?= urlencode($toDate) ?>&branch_id=<?= (int)$selectedBranch ?>&supply_type=<?= urlencode($selectedSupplyType) ?>" style="display: inline-flex; align-items: center; gap: 8px; padding: 10px 18px; border-radius: 8px; font-weight: 600; background: #fff; color: #334155; border: 1px solid #cbd5e1; text-decoration: none;">
-                <svg width="18" height="18" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
-                Export CSV
-            </a>
-            <a href="/reports/gstr-3b" style="display: inline-flex; align-items: center; gap: 8px; padding: 10px 18px; border-radius: 8px; font-weight: 600; background: #f1f5f9; color: #334155; border: 1px solid #cbd5e1; text-decoration: none;">
-                GSTR-3B Summary
-            </a>
-            <button type="button" onclick="window.print()" style="display: inline-flex; align-items: center; gap: 8px; padding: 10px 18px; border-radius: 8px; font-weight: 600; background: #334155; color: #fff; border: none; cursor: pointer;">
-                Print Register
-            </button>
+        <div style="display: flex; gap: 10px; flex-wrap: wrap;" class="no-print">
+            <a href="/reports/gst-sales-register/export?format=pdf&from_date=<?= urlencode($fromDate) ?>&to_date=<?= urlencode($toDate) ?>&branch_id=<?= (int)$selectedBranch ?>&supply_type=<?= urlencode($selectedSupplyType) ?>" class="ca-btn ca-btn-primary">Export PDF</a>
+            <a href="/reports/gst-sales-register/export?format=excel&from_date=<?= urlencode($fromDate) ?>&to_date=<?= urlencode($toDate) ?>&branch_id=<?= (int)$selectedBranch ?>&supply_type=<?= urlencode($selectedSupplyType) ?>" class="ca-btn ca-btn-secondary">Export Excel</a>
+            <a href="/reports/gst-sales-register/export?format=csv&from_date=<?= urlencode($fromDate) ?>&to_date=<?= urlencode($toDate) ?>&branch_id=<?= (int)$selectedBranch ?>&supply_type=<?= urlencode($selectedSupplyType) ?>" class="ca-btn ca-btn-outline">Export CSV</a>
+            <a href="/reports/gstr-3b" class="ca-btn ca-btn-outline">GSTR-3B Summary</a>
+            <button type="button" onclick="window.print()" class="ca-btn ca-btn-outline">Print Register</button>
         </div>
     </div>
 

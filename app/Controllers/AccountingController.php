@@ -287,17 +287,7 @@ class AccountingController
             return Response::redirect('/accounting/accounts');
         }
 
-        // Safeguard 1: Core system accounts cannot be deleted
-        if ((int)$existing['is_system_account'] === 1) {
-            $msg = "System account '{$existing['account_name']}' is a core system ledger account and cannot be deleted.";
-            if ($this->expectsJson($req)) {
-                return Response::json(['success' => false, 'message' => $msg], 422);
-            }
-            Session::flash('error', $msg);
-            return Response::redirect('/accounting/accounts');
-        }
-
-        // Safeguard 2: Accounts with journal entries cannot be deleted
+        // Safeguard: Accounts with journal entries cannot be deleted
         $journalLines = Database::selectOne(
             "SELECT COUNT(*) as cnt FROM journal_entry_lines WHERE account_id = ? AND company_id = ?",
             [$accountId, $companyId]
@@ -568,6 +558,51 @@ class AccountingController
         ];
 
         $ledger = $this->ledgerService->getLedger($companyId, $filters);
+
+        if ($format === 'pdf' || $format === 'excel' || $format === 'xls' || $format === 'xlsx') {
+            $entries = $ledger['entries'] ?? [];
+            $rows = [];
+            foreach ($entries as $e) {
+                $rows[] = [
+                    \WTSBill\Services\CaReportExportService::formatDate((string)($e['entry_date'] ?? $e['date'] ?? '')),
+                    (string)($e['voucher_number'] ?? $e['reference'] ?? '-'),
+                    (string)($e['narration'] ?? $e['description'] ?? '-'),
+                    number_format((float)($e['debit'] ?? 0), 2, '.', ','),
+                    number_format((float)($e['credit'] ?? 0), 2, '.', ','),
+                    number_format((float)($e['running_balance'] ?? $e['balance'] ?? 0), 2, '.', ','),
+                ];
+            }
+            $totals = $ledger['totals'] ?? ['debit' => 0, 'credit' => 0];
+            $accName = $ledger['account']['name'] ?? 'All Accounts';
+            $config = [
+                'title' => 'General Ledger Statement — ' . $accName,
+                'subtitle' => 'Chronological Debit, Credit & Running Balance Register',
+                'filename' => 'General_Ledger_' . ($ledger['account']['code'] ?? 'all'),
+                'orientation' => 'landscape',
+                'company' => \WTSBill\Services\CaReportExportService::getCompanyContext($companyId, $branchId),
+                'period' => \WTSBill\Services\CaReportExportService::formatDate($filters['from_date']) . ' to ' . \WTSBill\Services\CaReportExportService::formatDate($filters['to_date']),
+                'financial_year' => \WTSBill\Services\CaReportExportService::getFinancialYear($filters['from_date']),
+                'summary' => [
+                    ['label' => 'Opening Balance', 'value' => '₹ ' . number_format((float)($ledger['opening_balance'] ?? 0), 2), 'raw' => (float)($ledger['opening_balance'] ?? 0)],
+                    ['label' => 'Total Debits', 'value' => '₹ ' . number_format((float)($totals['debit'] ?? 0), 2), 'raw' => (float)($totals['debit'] ?? 0)],
+                    ['label' => 'Total Credits', 'value' => '₹ ' . number_format((float)($totals['credit'] ?? 0), 2), 'raw' => (float)($totals['credit'] ?? 0)],
+                    ['label' => 'Closing Balance', 'value' => '₹ ' . number_format((float)($ledger['closing_balance'] ?? 0), 2), 'raw' => (float)($ledger['closing_balance'] ?? 0)],
+                ],
+                'columns' => [
+                    ['label' => 'Date', 'align' => 'left', 'width' => 85],
+                    ['label' => 'Voucher No', 'align' => 'left', 'width' => 110],
+                    ['label' => 'Particulars / Narration', 'align' => 'left', 'width' => 260],
+                    ['label' => 'Debit (INR)', 'align' => 'right', 'type' => 'number', 'width' => 105],
+                    ['label' => 'Credit (INR)', 'align' => 'right', 'type' => 'number', 'width' => 105],
+                    ['label' => 'Running Balance', 'align' => 'right', 'type' => 'number', 'width' => 115],
+                ],
+                'rows' => $rows,
+                'totals' => ['', 'TOTAL', count($rows) . ' Entries', number_format((float)($totals['debit'] ?? 0), 2, '.', ','), number_format((float)($totals['credit'] ?? 0), 2, '.', ','), number_format((float)($ledger['closing_balance'] ?? 0), 2, '.', ',')],
+            ];
+            return $format === 'pdf'
+                ? \WTSBill\Services\CaReportExportService::exportPdf($config)
+                : \WTSBill\Services\CaReportExportService::exportExcel($config);
+        }
 
         $csv = $this->ledgerService->exportCsv($ledger);
         $code = !empty($ledger['account']['code']) ? $ledger['account']['code'] : 'all';

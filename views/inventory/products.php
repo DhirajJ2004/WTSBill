@@ -105,7 +105,7 @@
             <h3 id="product-modal-title" class="modal-title">Register New Product</h3>
             <button type="button" class="modal-close" onclick="window.closeProductModal()" aria-label="Close dialog">&times;</button>
         </div>
-        <form id="product-form" onsubmit="window.saveProduct(event)">
+        <form id="product-form" onsubmit="window.saveProduct(event)" novalidate>
             <input type="hidden" id="prod-id" name="id" value="">
             <input type="hidden" name="_token" value="<?= e(\WTSBill\Core\Session::getCsrfToken()) ?>">
 
@@ -281,52 +281,77 @@
         const submitBtn = document.getElementById('product-submit-btn');
         const errBox = document.getElementById('product-modal-error');
         const prodId = document.getElementById('prod-id').value;
+        const fv = window.WTSBill && window.WTSBill.FormValidation;
 
-        errBox.style.display = 'none';
-        errBox.innerHTML = '';
+        if (fv) fv.clear(form, errBox);
+        else { errBox.style.display = 'none'; errBox.innerHTML = ''; }
 
         const formData = new FormData(form);
         const payload = {};
         formData.forEach((val, key) => { payload[key] = val; });
 
-        // Client validation
+        // Standardized Inline Client Validation
+        const clientErrors = {};
+        const clientHints = {};
+
         if (!payload.name || payload.name.trim().length < 2) {
-            errBox.innerText = 'Product name is required (minimum 2 characters).';
-            errBox.style.display = 'block';
-            document.getElementById('prod-name').focus();
-            return;
+            clientErrors.name = 'Please enter an item name (minimum 2 characters).';
+            clientHints.name = 'Item name cannot be empty.';
         }
-
         if (!payload.sku || payload.sku.trim().length < 2) {
-            errBox.innerText = 'SKU / Product Code is required (minimum 2 characters).';
-            errBox.style.display = 'block';
-            document.getElementById('prod-sku').focus();
+            clientErrors.sku = 'Please enter a SKU / Product Code (minimum 2 characters).';
+            clientHints.sku = 'SKU must be unique across your catalog.';
+        }
+        if (payload.sales_price === undefined || String(payload.sales_price).trim() === '' || isNaN(Number(payload.sales_price)) || Number(payload.sales_price) < 0) {
+            clientErrors.sales_price = 'Please enter a valid selling price.';
+            clientHints.sales_price = 'Selling price must be 0 or greater.';
+        }
+        if (payload.purchase_price !== undefined && String(payload.purchase_price).trim() !== '' && (isNaN(Number(payload.purchase_price)) || Number(payload.purchase_price) < 0)) {
+            clientErrors.purchase_price = 'Please enter a valid non-negative purchase price.';
+            clientHints.purchase_price = 'Leave blank if unknown or enter 0 or greater.';
+        }
+
+        if (Object.keys(clientErrors).length > 0) {
+            if (fv) fv.showErrors(form, clientErrors, clientHints, errBox);
+            else { errBox.innerText = Object.values(clientErrors).join(' '); errBox.style.display = 'block'; }
             return;
         }
 
+        if (submitBtn.disabled) return;
         submitBtn.disabled = true;
         submitBtn.innerText = 'Saving...';
 
         const endpoint = prodId ? ('/products/' + prodId + '/update') : '/products';
-        const csrfToken = document.querySelector('meta[name="csrf-token"]')?.getAttribute('content') || payload._token;
+        const csrfToken = document.querySelector('meta[name="csrf-token"]')?.getAttribute('content') || payload._token || '';
+        payload._csrf_token = csrfToken;
 
         fetch(endpoint, {
             method: 'POST',
+            credentials: 'same-origin',
             headers: {
                 'Content-Type': 'application/json',
                 'Accept': 'application/json',
-                'X-CSRF-Token': csrfToken
+                'X-Requested-With': 'XMLHttpRequest',
+                'X-CSRF-TOKEN': csrfToken
             },
             body: JSON.stringify(payload)
         })
         .then(async res => {
-            const data = await res.json();
+            const data = await res.json().catch(() => ({}));
+            if (res.status === 419 || data.csrf_expired) {
+                throw { csrf_expired: true };
+            }
             if (!res.ok || !data.success) {
-                let msg = data.message || 'Validation failed.';
-                if (data.errors) {
-                    msg += '<br>' + Object.values(data.errors).join('<br>');
-                }
-                throw new Error(msg);
+                throw {
+                    isValidation: true,
+                    message: data.message || 'Validation failed.',
+                    errors: data.errors || null,
+                    hints: data.hints || {
+                        name: 'Use a different item name or check the existing item list.',
+                        sku: 'Use a unique SKU / Product Code.',
+                        category_id: 'Create a category first if it is not available in the list.'
+                    }
+                };
             }
             return data;
         })
@@ -386,8 +411,17 @@
         .catch(err => {
             submitBtn.disabled = false;
             submitBtn.innerText = prodId ? 'Update Product' : 'Save Product';
-            errBox.innerHTML = err.message;
-            errBox.style.display = 'block';
+            const fvErr = window.WTSBill && window.WTSBill.FormValidation;
+            if (err && err.csrf_expired) {
+                if (fvErr) fvErr.showSessionExpired(errBox);
+                else { errBox.innerText = 'Your session has expired. Refresh the page and submit your form again.'; errBox.style.display = 'block'; }
+            } else if (err && err.isValidation && fvErr) {
+                fvErr.showErrors(form, err.errors, err.hints, errBox, err.message);
+            } else {
+                errBox.className = 'form-session-alert';
+                errBox.innerHTML = (err && err.message) ? err.message : 'Network or server error. Please try again.';
+                errBox.style.display = 'block';
+            }
         });
     };
 
@@ -462,6 +496,9 @@
     document.addEventListener('DOMContentLoaded', function() {
         if (window.WTSBill && window.WTSBill.Tables) {
             window.WTSBill.Tables.filter('product-search', 'products-table');
+        }
+        if (window.location.hash === '#create') {
+            window.openProductModal();
         }
     });
 </script>

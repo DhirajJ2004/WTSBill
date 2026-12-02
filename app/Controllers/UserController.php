@@ -296,6 +296,51 @@ class UserController
     }
 
     /**
+     * Soft-delete a user account (cannot delete self or last remaining Administrator).
+     */
+    public function delete(Request $req, mixed $id = null): Response
+    {
+        Gate::authorize('users.manage', $req);
+
+        $userId = (int)(is_array($id) ? ($id['id'] ?? 0) : ($id ?: ($req->post('id') ?? 0)));
+        $targetUser = Database::selectOne("SELECT * FROM users WHERE id = ? AND deleted_at IS NULL", [$userId]);
+        if (!$targetUser) {
+            return $this->errorResponse($req, 'User record not found.', 404);
+        }
+
+        if (!Gate::canDeleteUser($userId)) {
+            return $this->errorResponse($req, 'Action forbidden: Cannot delete yourself or the last remaining Administrator.', 403);
+        }
+
+        $now = date('Y-m-d H:i:s');
+        Database::update('users', [
+            'is_active'  => 0,
+            'status'     => 'INACTIVE',
+            'deleted_at' => $now,
+            'updated_at' => $now,
+        ], 'id = ?', [$userId]);
+
+        AuditLogger::log(
+            action: 'delete',
+            module: 'users',
+            entityType: 'USER',
+            entityId: $userId,
+            entityLabel: (string)$targetUser['email'],
+            oldValues: ['name' => $targetUser['name'], 'email' => $targetUser['email']],
+            status: 'success',
+            notes: "Deleted user '{$targetUser['name']}'"
+        );
+
+        $msg = "User '{$targetUser['name']}' deleted successfully.";
+        if ($this->expectsJson($req)) {
+            return Response::json(['success' => true, 'message' => $msg, 'user_id' => $userId]);
+        }
+
+        Session::flash('success', $msg);
+        return Response::redirect('/users');
+    }
+
+    /**
      * Reset user password by Administrator.
      */
     public function resetPassword(Request $req, mixed $id = null): Response

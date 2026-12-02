@@ -27,15 +27,11 @@ $isBalanced = (bool)($summary['is_balanced'] ?? true);
             <p style="font-size: 13px; color: #64748b; margin: 4px 0 0 0;">Comprehensive closing debit and credit ledger account verification statement.</p>
         </div>
 
-        <div style="display: flex; gap: 12px; flex-wrap: wrap;">
-            <a href="/reports/trial-balance/export?as_of_date=<?= urlencode($asOfDate) ?>&branch_id=<?= (int)$selectedBranch ?>" style="display: inline-flex; align-items: center; gap: 8px; padding: 10px 18px; border-radius: 8px; font-weight: 600; background: #fff; color: #334155; border: 1px solid #cbd5e1; text-decoration: none;">
-                <svg width="18" height="18" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
-                Export CSV
-            </a>
-            <button type="button" onclick="window.print()" style="display: inline-flex; align-items: center; gap: 8px; padding: 10px 18px; border-radius: 8px; font-weight: 600; background: #334155; color: #fff; border: none; cursor: pointer;">
-                <svg width="18" height="18" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z"/></svg>
-                Print Statement
-            </button>
+        <div style="display: flex; gap: 10px; flex-wrap: wrap;" class="no-print">
+            <a href="/reports/trial-balance/export?format=pdf&as_of_date=<?= urlencode($asOfDate) ?>&branch_id=<?= (int)$selectedBranch ?>" class="ca-btn ca-btn-primary">Export PDF</a>
+            <a href="/reports/trial-balance/export?format=excel&as_of_date=<?= urlencode($asOfDate) ?>&branch_id=<?= (int)$selectedBranch ?>" class="ca-btn ca-btn-secondary">Export Excel</a>
+            <a href="/reports/trial-balance/export?format=csv&as_of_date=<?= urlencode($asOfDate) ?>&branch_id=<?= (int)$selectedBranch ?>" class="ca-btn ca-btn-outline">Export CSV</a>
+            <button type="button" onclick="window.print()" class="ca-btn ca-btn-outline">Print Statement</button>
         </div>
     </div>
 

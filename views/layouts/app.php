@@ -22,6 +22,7 @@ $userTheme = \WTSBill\Core\Session::get('theme') ?? 'dark';
     <!-- Native Design System Stylesheet -->
     <link rel="stylesheet" href="/assets/css/app.css">
     <link rel="stylesheet" href="/assets/css/theme.css">
+    <link rel="stylesheet" href="/assets/css/ca-report.css">
     <script>
         (function() {
             try {
