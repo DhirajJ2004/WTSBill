@@ -170,7 +170,7 @@ class SupplierController
         $ledger = $profileData['ledger'];
 
         $output = fopen('php://temp', 'r+');
-        fputcsv($output, ['WTSBill ERP — Supplier Account Statement']);
+        fputcsv($output, ['BillPro — Supplier Account Statement']);
         fputcsv($output, ['Supplier:', $supplier['name'], 'Code:', $supplier['supplier_code']]);
         fputcsv($output, ['GSTIN:', $supplier['gstin'], 'Phone:', $supplier['phone']]);
         fputcsv($output, ['Generated At:', date('d-M-Y H:i:s'), 'Branch:', $supplier['assigned_branch']]);

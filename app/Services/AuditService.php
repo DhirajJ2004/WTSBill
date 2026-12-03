@@ -35,7 +35,7 @@ class AuditService
             $userName = (string)($user['name'] ?? (Session::get('user_name') ?? 'Super Administrator'));
 
             $ip = $_SERVER['REMOTE_ADDR'] ?? '127.0.0.1';
-            $userAgent = substr((string)($_SERVER['HTTP_USER_AGENT'] ?? 'WTSBill-Client/1.0'), 0, 250);
+            $userAgent = substr((string)($_SERVER['HTTP_USER_AGENT'] ?? 'BillPro-Client/1.0'), 0, 250);
             $correlationId = bin2hex(random_bytes(16));
 
             return (int)Database::insert('audit_logs', [

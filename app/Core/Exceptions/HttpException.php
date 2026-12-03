@@ -8,7 +8,7 @@ use RuntimeException;
 use Throwable;
 
 /**
- * Standard HTTP Exception for WTSBill ERP.
+ * Standard HTTP Exception for BillPro.
  */
 class HttpException extends RuntimeException
 {

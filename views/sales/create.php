@@ -1,6 +1,6 @@
 <?php
 /**
- * WTSBill ERP — Create Tax Invoice View
+ * BillPro — Create Tax Invoice View
  *
  * @var array $customers
  * @var array $categories
@@ -334,8 +334,8 @@ $errorMsg = \WTSBill\Core\Session::getFlash('error');
     window.removeLineItem = function(rowId) {
         const rows = document.querySelectorAll('.invoice-item-row');
         if (rows.length <= 1) {
-            if (window.WTSBill && window.WTSBill.Toast) {
-                window.WTSBill.Toast.show('An invoice must have at least one line item.', 'warning');
+            if (window.WTSBill && window.BillPro.Toast) {
+                window.BillPro.Toast.show('An invoice must have at least one line item.', 'warning');
             }
             return;
         }
@@ -410,8 +410,8 @@ $errorMsg = \WTSBill\Core\Session::getFlash('error');
             if (products.length === 0) {
                 prodSelect.innerHTML = '<option value="">No products available in this category</option>';
                 prodSelect.disabled = true;
-                if (isUserChange && window.WTSBill && window.WTSBill.Toast) {
-                    window.WTSBill.Toast.show('No active products found in this category.', 'info');
+                if (isUserChange && window.WTSBill && window.BillPro.Toast) {
+                    window.BillPro.Toast.show('No active products found in this category.', 'info');
                 }
             } else {
                 let optionsHtml = '<option value="">-- Choose Catalog Product --</option>';
@@ -446,8 +446,8 @@ $errorMsg = \WTSBill\Core\Session::getFlash('error');
             } else {
                 prodSelect.innerHTML = '<option value="">Failed to load products</option>';
                 prodSelect.disabled = false;
-                if (window.WTSBill && window.WTSBill.Toast) {
-                    window.WTSBill.Toast.show('Failed to fetch products for selected category.', 'danger');
+                if (window.WTSBill && window.BillPro.Toast) {
+                    window.BillPro.Toast.show('Failed to fetch products for selected category.', 'danger');
                 }
             }
         }
@@ -567,13 +567,13 @@ $errorMsg = \WTSBill\Core\Session::getFlash('error');
             const result = await resp.json();
 
             if (resp.ok && result.success) {
-                if (window.WTSBill && window.WTSBill.Toast) {
-                    window.WTSBill.Toast.show(result.message || 'Invoice generated successfully!', 'success');
+                if (window.WTSBill && window.BillPro.Toast) {
+                    window.BillPro.Toast.show(result.message || 'Invoice generated successfully!', 'success');
                 }
                 setTimeout(() => window.location.href = '/sales/invoices', 400);
             } else {
-                if (window.WTSBill && window.WTSBill.Toast) {
-                    window.WTSBill.Toast.show(result.message || 'Failed to generate invoice. Please check the form.', 'danger');
+                if (window.WTSBill && window.BillPro.Toast) {
+                    window.BillPro.Toast.show(result.message || 'Failed to generate invoice. Please check the form.', 'danger');
                 }
                 btn.disabled = false;
                 btn.textContent = 'Save & Generate Invoice →';

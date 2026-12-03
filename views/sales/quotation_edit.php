@@ -1,6 +1,6 @@
 <?php
 /**
- * WTSBill ERP — Edit Sales Quotation View
+ * BillPro — Edit Sales Quotation View
  *
  * @var array $quotation
  * @var array $items
@@ -393,8 +393,8 @@ $csrfToken = \WTSBill\Core\Session::getCsrfToken();
     window.removeLineItem = function(rowId) {
         const rows = document.querySelectorAll('.quote-item-row');
         if (rows.length <= 1) {
-            if (window.WTSBill && window.WTSBill.Toast) {
-                window.WTSBill.Toast.show('A quotation must have at least one line item.', 'warning');
+            if (window.WTSBill && window.BillPro.Toast) {
+                window.BillPro.Toast.show('A quotation must have at least one line item.', 'warning');
             }
             return;
         }
@@ -605,8 +605,8 @@ $csrfToken = \WTSBill\Core\Session::getCsrfToken();
         const custSelect = document.getElementById('quote-customer');
         if (!custSelect.value) {
             event.preventDefault();
-            if (window.WTSBill && window.WTSBill.Toast) {
-                window.WTSBill.Toast.show('Please select a customer.', 'warning');
+            if (window.WTSBill && window.BillPro.Toast) {
+                window.BillPro.Toast.show('Please select a customer.', 'warning');
             }
             custSelect.focus();
             return false;
@@ -615,8 +615,8 @@ $csrfToken = \WTSBill\Core\Session::getCsrfToken();
         const rows = document.querySelectorAll('.quote-item-row');
         if (rows.length === 0) {
             event.preventDefault();
-            if (window.WTSBill && window.WTSBill.Toast) {
-                window.WTSBill.Toast.show('Please add at least one line item to the quotation.', 'warning');
+            if (window.WTSBill && window.BillPro.Toast) {
+                window.BillPro.Toast.show('Please add at least one line item to the quotation.', 'warning');
             }
             return false;
         }

@@ -1,6 +1,6 @@
 <?php
 /**
- * WTSBill ERP — Sales Order Details View
+ * BillPro — Sales Order Details View
  *
  * @var array $order
  */

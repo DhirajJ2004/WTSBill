@@ -1,6 +1,6 @@
 <?php
 /**
- * WTSBill ERP — Journal Entries View & Double-Entry Posting Workflow
+ * BillPro — Journal Entries View & Double-Entry Posting Workflow
  *
  * @var array $journalEntries
  * @var array $accounts
@@ -124,8 +124,8 @@
 
 <script>
     document.addEventListener('DOMContentLoaded', function() {
-        if (window.WTSBill && window.WTSBill.Tables) {
-            window.WTSBill.Tables.filter('journal-search', 'journals-table');
+        if (window.WTSBill && window.BillPro.Tables) {
+            window.BillPro.Tables.filter('journal-search', 'journals-table');
         }
 
         document.addEventListener('keydown', function(e) {
@@ -146,16 +146,16 @@
         document.getElementById('journal-submit-btn').disabled = false;
         document.getElementById('journal-submit-btn').textContent = 'Post Balanced Journal';
 
-        if (window.WTSBill && window.WTSBill.Modal) {
-            window.WTSBill.Modal.open('journal-modal');
+        if (window.WTSBill && window.BillPro.Modal) {
+            window.BillPro.Modal.open('journal-modal');
         } else {
             document.getElementById('journal-modal').classList.add('active');
         }
     };
 
     window.closeJournalModal = function() {
-        if (window.WTSBill && window.WTSBill.Modal) {
-            window.WTSBill.Modal.close('journal-modal');
+        if (window.WTSBill && window.BillPro.Modal) {
+            window.BillPro.Modal.close('journal-modal');
         } else {
             document.getElementById('journal-modal').classList.remove('active');
         }
@@ -190,8 +190,8 @@
 
             if (resp.ok && result.success) {
                 window.closeJournalModal();
-                if (window.WTSBill && window.WTSBill.Toast) {
-                    window.WTSBill.Toast.show(result.message || 'Journal entry posted successfully!', 'success');
+                if (window.WTSBill && window.BillPro.Toast) {
+                    window.BillPro.Toast.show(result.message || 'Journal entry posted successfully!', 'success');
                 }
                 setTimeout(() => window.location.reload(), 300);
             } else {

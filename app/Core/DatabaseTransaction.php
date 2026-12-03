@@ -9,7 +9,7 @@ use Throwable;
 use WTSBill\Exceptions\DatabaseException;
 
 /**
- * ACID Transaction and Nested Savepoint Manager for WTSBill ERP.
+ * ACID Transaction and Nested Savepoint Manager for BillPro.
  * Guarantees atomic transaction boundaries, nested savepoints, and automatic rollback on failure.
  */
 class DatabaseTransaction

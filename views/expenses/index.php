@@ -1,6 +1,6 @@
 <?php
 /**
- * WTSBill ERP — Direct & Indirect Expenses View & Recording Workflow
+ * BillPro — Direct & Indirect Expenses View & Recording Workflow
  *
  * @var array $expenses
  */
@@ -131,8 +131,8 @@
 
 <script>
     document.addEventListener('DOMContentLoaded', function() {
-        if (window.WTSBill && window.WTSBill.Tables) {
-            window.WTSBill.Tables.filter('expense-search', 'expenses-table');
+        if (window.WTSBill && window.BillPro.Tables) {
+            window.BillPro.Tables.filter('expense-search', 'expenses-table');
         }
 
         document.addEventListener('keydown', function(e) {
@@ -162,16 +162,16 @@
         document.getElementById('expense-submit-btn').disabled = false;
         document.getElementById('expense-submit-btn').textContent = 'Save Expense';
 
-        if (window.WTSBill && window.WTSBill.Modal) {
-            window.WTSBill.Modal.open('expense-modal');
+        if (window.WTSBill && window.BillPro.Modal) {
+            window.BillPro.Modal.open('expense-modal');
         } else {
             document.getElementById('expense-modal').classList.add('active');
         }
     };
 
     window.closeExpenseModal = function() {
-        if (window.WTSBill && window.WTSBill.Modal) {
-            window.WTSBill.Modal.close('expense-modal');
+        if (window.WTSBill && window.BillPro.Modal) {
+            window.BillPro.Modal.close('expense-modal');
         } else {
             document.getElementById('expense-modal').classList.remove('active');
         }
@@ -206,8 +206,8 @@
 
             if (resp.ok && result.success) {
                 window.closeExpenseModal();
-                if (window.WTSBill && window.WTSBill.Toast) {
-                    window.WTSBill.Toast.show(result.message || 'Expense recorded successfully!', 'success');
+                if (window.WTSBill && window.BillPro.Toast) {
+                    window.BillPro.Toast.show(result.message || 'Expense recorded successfully!', 'success');
                 }
                 setTimeout(() => window.location.reload(), 300);
             } else {

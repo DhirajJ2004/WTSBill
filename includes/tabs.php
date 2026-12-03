@@ -1,6 +1,6 @@
 <?php
 /**
- * WTSBill ERP — Reusable Tab Component
+ * BillPro — Reusable Tab Component
  *
  * Switches tabs using the '?tab=' URL parameter so each tab is bookmarkable,
  * shareable, and fully functional without requiring client-side JavaScript.

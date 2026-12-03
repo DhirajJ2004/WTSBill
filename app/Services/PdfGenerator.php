@@ -106,7 +106,7 @@ class PdfGenerator
             }
 
             // Insert uncompressed reference comment line right after the header
-            $docComment = "% WTSBill ERP Document: " . ($docRef ?: $title) . "\n";
+            $docComment = "% BillPro Document: " . ($docRef ?: $title) . "\n";
             $firstNl = strpos($pdfOutput, "\n");
             if ($firstNl !== false) {
                 $pdfOutput = substr($pdfOutput, 0, $firstNl + 1) . $docComment . substr($pdfOutput, $firstNl + 1);
@@ -224,7 +224,7 @@ class PdfGenerator
         }
 
         $lines[] = "==========================================================";
-        $lines[] = "Computer Generated Invoice - Powered by WTSBill ERP";
+        $lines[] = "Computer Generated Invoice - Powered by BillPro";
 
         return self::buildPdfDocument("Tax Invoice - " . $docNumber, $lines);
     }
@@ -296,7 +296,7 @@ class PdfGenerator
         $lines[] = "----------------------------------------------------------";
         $lines[] = "ITC Reconciliation: Eligible for GSTR-2B Input Tax Credit";
         $lines[] = "==========================================================";
-        $lines[] = "Official Inward Purchase Record - Powered by WTSBill ERP";
+        $lines[] = "Official Inward Purchase Record - Powered by BillPro";
 
         return self::buildPdfDocument("Purchase Bill - " . $docNumber, $lines);
     }
@@ -398,7 +398,7 @@ class PdfGenerator
 
         $lines[] = "==========================================================";
         $lines[] = "Thank you for your business. Terms & Conditions apply.";
-        $lines[] = "Computer Generated Quotation - Powered by WTSBill ERP";
+        $lines[] = "Computer Generated Quotation - Powered by BillPro";
 
         return self::buildPdfDocument("Quotation - " . $docNumber, $lines);
     }
@@ -422,7 +422,7 @@ class PdfGenerator
         $objects[3] = "<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 842] /Contents 4 0 R /Resources << /Font << /F1 5 0 R >> >> >>";
         $objects[4] = "<< /Length {$streamLen} >>\nstream\n{$stream}\nendstream";
         $objects[5] = "<< /Type /Font /Subtype /Type1 /BaseFont /Courier >>";
-        $objects[6] = "<< /Title (" . str_replace(['\\', '(', ')'], ['\\\\', '\\(', '\\)'], $title) . ") /Producer (WTSBill ERP PDF Engine) >>";
+        $objects[6] = "<< /Title (" . str_replace(['\\', '(', ')'], ['\\\\', '\\(', '\\)'], $title) . ") /Producer (BillPro PDF Engine) >>";
 
         $pdf = "%PDF-1.4\n";
         $offsets = [];

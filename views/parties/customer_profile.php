@@ -1,6 +1,6 @@
 <?php
 /**
- * WTSBill ERP — Complete 360-Degree Customer Profile & Transaction History
+ * BillPro — Complete 360-Degree Customer Profile & Transaction History
  *
  * @var array $customer
  * @var array $stats
@@ -1000,7 +1000,7 @@ if (!in_array($initialFilter, ['ALL', 'UNPAID', 'PARTIAL', 'PAID'])) {
                 </a>
 
                 <!-- Email Option -->
-                <a href="mailto:<?= e($customer['email']) ?>?subject=<?= urlencode("Account Statement — {$customer['name']} — WTSBill") ?>&body=<?= urlencode("Hello {$customer['name']},\n\nPlease find your account statement summary below:\n\nTotal Invoiced: {$stats['total_invoiced_formatted']}\nTotal Received: {$stats['total_paid_formatted']}\nOutstanding Balance: {$stats['outstanding_balance_formatted']}\n\nThank you,\nWis Technosavvy Pvt Ltd") ?>" class="btn btn-primary" style="display: flex; align-items: center; justify-content: center; gap: 0.5rem; text-decoration: none;">
+                <a href="mailto:<?= e($customer['email']) ?>?subject=<?= urlencode("Account Statement — {$customer['name']} — BillPro") ?>&body=<?= urlencode("Hello {$customer['name']},\n\nPlease find your account statement summary below:\n\nTotal Invoiced: {$stats['total_invoiced_formatted']}\nTotal Received: {$stats['total_paid_formatted']}\nOutstanding Balance: {$stats['outstanding_balance_formatted']}\n\nThank you,\nWis Technosavvy Pvt Ltd") ?>" class="btn btn-primary" style="display: flex; align-items: center; justify-content: center; gap: 0.5rem; text-decoration: none;">
                     <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"></path><polyline points="22,6 12,13 2,6"></polyline></svg>
                     Send Statement via Email
                 </a>

@@ -135,7 +135,7 @@ class GstComplianceController
                     ['4(A) Eligible Input Tax Credit (ITC)', '0.00', number_format((float)($itc['igst'] ?? 0), 2, '.', ','), number_format((float)($itc['cgst'] ?? 0), 2, '.', ','), number_format((float)($itc['sgst'] ?? 0), 2, '.', ',')],
                     ['6.1 Net GST Payable (Output - ITC)', '0.00', number_format((float)($net['net_igst_payable'] ?? 0), 2, '.', ','), number_format((float)($net['net_cgst_payable'] ?? 0), 2, '.', ','), number_format((float)($net['net_sgst_payable'] ?? 0), 2, '.', ',')],
                 ],
-                'disclaimer' => 'Internal GSTR-3B supporting summary generated from WTSBill ERP. Verify with GSTR-2B and GST portal before filing.',
+                'disclaimer' => 'Internal GSTR-3B supporting summary generated from BillPro. Verify with GSTR-2B and GST portal before filing.',
             ];
             return $format === 'pdf'
                 ? CaReportExportService::exportPdf($config)
@@ -258,7 +258,7 @@ class GstComplianceController
                 ],
                 'rows' => $rows,
                 'totals' => ['', 'TOTAL', '', count($rows) . ' Invoices', '', number_format($sumTx, 2, '.', ','), number_format($sumCg, 2, '.', ','), number_format($sumSg, 2, '.', ','), number_format($sumIg, 2, '.', ','), number_format($sumGt, 2, '.', ',')],
-                'disclaimer' => 'Internal GST outward sales register generated from WTSBill ERP.',
+                'disclaimer' => 'Internal GST outward sales register generated from BillPro.',
             ];
             return $format === 'pdf' ? CaReportExportService::exportPdf($config) : CaReportExportService::exportExcel($config);
         }
@@ -381,7 +381,7 @@ class GstComplianceController
                 ],
                 'rows' => $rows,
                 'totals' => ['', 'TOTAL', '', count($rows) . ' Bills', '', number_format($sumTx, 2, '.', ','), number_format($sumCg, 2, '.', ','), number_format($sumSg, 2, '.', ','), number_format($sumIg, 2, '.', ','), number_format($sumGt, 2, '.', ',')],
-                'disclaimer' => 'Internal GST inward purchase & ITC register generated from WTSBill ERP.',
+                'disclaimer' => 'Internal GST inward purchase & ITC register generated from BillPro.',
             ];
             return $format === 'pdf' ? CaReportExportService::exportPdf($config) : CaReportExportService::exportExcel($config);
         }

@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace WTSBill\Core;
 
 /**
- * Zero-dependency Environment file loader and variable accessor for WTSBill ERP.
+ * Zero-dependency Environment file loader and variable accessor for BillPro.
  */
 class Env
 {

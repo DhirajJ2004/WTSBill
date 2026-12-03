@@ -8,7 +8,7 @@ use WTSBill\Core\Database;
 use WTSBill\Core\Session;
 
 /**
- * Customer Repository for WTSBill ERP.
+ * Customer Repository for BillPro.
  * Handles customer persistence, search, GSTIN uniqueness checks, and balances.
  */
 class CustomerRepository extends BaseRepository

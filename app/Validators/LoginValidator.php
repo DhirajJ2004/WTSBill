@@ -7,7 +7,7 @@ namespace WTSBill\Validators;
 use WTSBill\Core\Exceptions\ValidationException;
 
 /**
- * Login Request Validator for WTSBill ERP.
+ * Login Request Validator for BillPro.
  */
 class LoginValidator
 {

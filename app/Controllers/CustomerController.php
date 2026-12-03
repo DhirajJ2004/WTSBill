@@ -250,7 +250,7 @@ class CustomerController
 
         $cust = $profileData['customer'];
         $lines = [];
-        $lines[] = '"WTSBill ERP — Customer Account Statement"';
+        $lines[] = '"BillPro — Customer Account Statement"';
         $lines[] = '"Customer: ' . str_replace('"', '""', $cust['name']) . '","Code: ' . $cust['customer_code'] . '","GSTIN: ' . $cust['gstin'] . '"';
         $lines[] = '"Phone: ' . $cust['phone'] . '","Email: ' . $cust['email'] . '","As of: ' . date('d-M-Y') . '"';
         $lines[] = '"Total Invoiced: ' . $profileData['financial_summary']['total_invoiced_formatted'] . '","Total Paid: ' . $profileData['financial_summary']['total_paid_formatted'] . '","Outstanding: ' . $profileData['financial_summary']['outstanding_balance_formatted'] . '"';

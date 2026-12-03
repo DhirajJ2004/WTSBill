@@ -722,7 +722,7 @@ class InventoryService
 
         if ($format === 'csv') {
             $lines = [];
-            $lines[] = '"WTSBill ERP — Warehouse Stock Inventory Report"';
+            $lines[] = '"BillPro — Warehouse Stock Inventory Report"';
             $lines[] = '"Generated on: ' . date('d-M-Y H:i:s T') . '","Total Valuation: ' . $data['totals']['total_valuation_formatted'] . '"';
             $lines[] = '""';
             $lines[] = '"#","Product Name","SKU","Category","Warehouse","On Hand","Reserved","Available","Reorder Level","Unit Price","Stock Value","Status","Last Movement"';
@@ -784,7 +784,7 @@ class InventoryService
                         <Column ss:Width="110"/>
                         <Column ss:Width="90"/>
 
-                        <Row><Cell ss:StyleID="Title"><Data ss:Type="String">WTSBill ERP — Stock &amp; Warehouse Balances</Data></Cell></Row>
+                        <Row><Cell ss:StyleID="Title"><Data ss:Type="String">BillPro — Stock &amp; Warehouse Balances</Data></Cell></Row>
                         <Row><Cell><Data ss:Type="String">Valuation: <?= htmlspecialchars($data['totals']['total_valuation_formatted']) ?> | Units: <?= htmlspecialchars($data['totals']['total_units_formatted']) ?></Data></Cell></Row>
                         <Row></Row>
                         <Row>

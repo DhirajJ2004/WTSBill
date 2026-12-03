@@ -1,6 +1,6 @@
 <?php
 /**
- * WTSBill ERP — Standardized Module Workspace View (for upcoming/pending chunks)
+ * BillPro — Standardized Module Workspace View (for upcoming/pending chunks)
  */
 ?>
 <div class="page-header">

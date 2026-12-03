@@ -65,6 +65,9 @@ class Response
      */
     public static function redirect(string $url, int $statusCode = 302): self
     {
+        if (str_starts_with($url, '//')) {
+            $url = '/' . ltrim($url, '/');
+        }
         if (function_exists('app_url')) {
             $url = app_url($url);
         }

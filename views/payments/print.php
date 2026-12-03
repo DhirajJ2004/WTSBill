@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
     <meta charset="UTF-8">
-    <title>Voucher <?= e($payment['payment_number']) ?> &mdash; WTSBill ERP</title>
+    <title>Voucher <?= e($payment['payment_number']) ?> &mdash; BillPro</title>
     <style>
         body {
             font-family: Arial, sans-serif;

@@ -1,6 +1,6 @@
 <?php
 /**
- * WTSBill ERP — CA-Friendly GSTR-1 Outward Supplies Report View (Real DB Data)
+ * BillPro — CA-Friendly GSTR-1 Outward Supplies Report View (Real DB Data)
  */
 use WTSBill\Core\View;
 use WTSBill\Services\CaReportExportService;
@@ -227,7 +227,7 @@ $caSummaryCards = [
     </div>
 
     <?php
-    $caDisclaimer = 'This is an internal GSTR-1 supporting summary generated from WTSBill ERP records and is NOT an officially filed or validated GST return. Reconcile with portal data before filing.';
+    $caDisclaimer = 'This is an internal GSTR-1 supporting summary generated from BillPro records and is NOT an officially filed or validated GST return. Reconcile with portal data before filing.';
     include View::resolvePath('partials/ca_report_footer');
     ?>
 </div>

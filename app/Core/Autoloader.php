@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace WTSBill\Core;
 
 /**
- * Native PSR-4 Autoloader for WTSBill ERP.
+ * Native PSR-4 Autoloader for BillPro.
  * Provides resilient, standalone class loading without external framework dependencies.
  */
 class Autoloader

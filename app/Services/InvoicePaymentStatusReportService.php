@@ -563,7 +563,7 @@ class InvoicePaymentStatusReportService
 
         // Row 1: Title
         $rowsXml[] = '<row r="1" ht="28" customHeight="1">';
-        $rowsXml[] = '<c r="A1" t="inlineStr" s="5"><is><t>' . $this->sanitizeText('WTSBill ERP — Invoice Payment Status Report') . '</t></is></c>';
+        $rowsXml[] = '<c r="A1" t="inlineStr" s="5"><is><t>' . $this->sanitizeText('BillPro — Invoice Payment Status Report') . '</t></is></c>';
         $rowsXml[] = '</row>';
 
         // Row 2: Subtitle with Generated Timestamp

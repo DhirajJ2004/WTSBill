@@ -44,8 +44,8 @@ class CaReportExportService
         ], static fn($v) => trim((string)$v) !== '');
 
         return [
-            'name' => (string)(!empty($company['legal_name']) ? $company['legal_name'] : ($company['name'] ?? 'WTSBill ERP')),
-            'trade_name' => (string)($company['name'] ?? 'WTSBill ERP'),
+            'name' => (string)(!empty($company['legal_name']) ? $company['legal_name'] : ($company['name'] ?? 'BillPro')),
+            'trade_name' => (string)($company['name'] ?? 'BillPro'),
             'gstin' => (string)(!empty($branch['gstin']) ? $branch['gstin'] : ($company['gstin'] ?? 'Not Registered')),
             'pan' => (string)($company['pan'] ?? ''),
             'email' => (string)(!empty($branch['email']) ? $branch['email'] : ($company['email'] ?? '')),
@@ -188,25 +188,25 @@ class CaReportExportService
 <style>
     @page { size: A4 {$orientation}; margin: 14mm 11mm 16mm 11mm; }
     body { font-family: DejaVu Sans, Helvetica, Arial, sans-serif; font-size: 8.8pt; color: #0F172A; margin: 0; padding: 0; line-height: 1.35; }
-    .header-box { border-bottom: 2px solid #355872; padding-bottom: 8px; margin-bottom: 10px; }
+    .header-box { border-bottom: 2px solid #104E6F; padding-bottom: 8px; margin-bottom: 10px; }
     .header-top { width: 100%; border-collapse: collapse; }
-    .company-name { font-size: 13pt; font-weight: bold; color: #355872; text-transform: uppercase; }
+    .company-name { font-size: 13pt; font-weight: bold; color: #104E6F; text-transform: uppercase; }
     .company-meta { font-size: 7.8pt; color: #475569; margin-top: 2px; }
-    .report-title-bar { background: #EBF5FC; border-left: 4px solid #355872; padding: 6px 10px; margin-bottom: 10px; }
-    .report-title { font-size: 11.5pt; font-weight: bold; color: #355872; margin: 0; }
+    .report-title-bar { background: #E6F8FF; border-left: 4px solid #104E6F; padding: 6px 10px; margin-bottom: 10px; }
+    .report-title { font-size: 11.5pt; font-weight: bold; color: #104E6F; margin: 0; }
     .report-sub { font-size: 8pt; color: #334155; margin-top: 2px; }
     .summary-grid { width: 100%; border-collapse: separate; border-spacing: 6px 0; margin-bottom: 10px; }
-    .summary-cell { background: #F7F8F0; border: 1px solid #7AAACE; border-top: 3px solid #355872; padding: 6px 8px; }
+    .summary-cell { background: #E6F8FF; border: 1px solid #A9E4F7; border-top: 3px solid #104E6F; padding: 6px 8px; }
     .sum-lbl { font-size: 7pt; text-transform: uppercase; color: #475569; font-weight: bold; }
     .sum-val { font-size: 10pt; font-weight: bold; color: #0F172A; margin-top: 2px; }
     table.data-table { width: 100%; border-collapse: collapse; margin-bottom: 12px; }
     table.data-table thead { display: table-header-group; }
     table.data-table tr { page-break-inside: avoid; }
-    table.data-table th { background: #355872; color: #FFFFFF; font-size: 7.6pt; font-weight: bold; text-transform: uppercase; padding: 6px 6px; border: 1px solid #2A485E; }
+    table.data-table th { background: #104E6F; color: #FFFFFF; font-size: 7.6pt; font-weight: bold; text-transform: uppercase; padding: 6px 6px; border: 1px solid #0B2A3D; }
     table.data-table td { padding: 5px 6px; border: 1px solid #E2E8F0; font-size: 8pt; }
     table.data-table tbody tr:nth-child(even) { background: #F8FAFC; }
     table.data-table td.num { font-family: DejaVu Sans, monospace; }
-    table.data-table tr.totals-row td { background: #EBF5FC; color: #355872; font-weight: bold; border-top: 2px solid #355872; border-bottom: 2px solid #355872; }
+    table.data-table tr.totals-row td { background: #E6F8FF; color: #104E6F; font-weight: bold; border-top: 2px solid #104E6F; border-bottom: 2px solid #104E6F; }
     .disclaimer { background: #FEFCE8; border: 1px solid #EAB308; color: #713F12; font-size: 7.5pt; padding: 5px 8px; margin-bottom: 10px; }
     .auth-table { width: 100%; border-collapse: separate; border-spacing: 14px 0; margin-top: 24px; page-break-inside: avoid; }
     .auth-table td { width: 25%; text-align: center; vertical-align: bottom; padding-top: 26px; }
@@ -267,7 +267,7 @@ HTML;
         $font = $dompdf->getFontMetrics()->getFont('DejaVu Sans', 'normal');
         $w = $canvas->get_width();
         $h = $canvas->get_height();
-        $canvas->page_text(32, $h - 24, "WTSBill ERP | {$title} | Generated: {$generatedAt}", $font, 7.5, [0.39, 0.45, 0.55]);
+        $canvas->page_text(32, $h - 24, "BillPro | {$title} | Generated: {$generatedAt}", $font, 7.5, [0.39, 0.45, 0.55]);
         $canvas->page_text($w - 95, $h - 24, "Page {PAGE_NUM} of {PAGE_COUNT}", $font, 7.5, [0.21, 0.35, 0.45]);
 
         $pdfBytes = $dompdf->output();
@@ -302,12 +302,12 @@ HTML;
         $xml .= '<Workbook xmlns="urn:schemas-microsoft-com:office:spreadsheet" xmlns:ss="urn:schemas-microsoft-com:office:spreadsheet">' . "\n";
         $xml .= '<Styles>'
             . '<Style ss:ID="Default" ss:Name="Normal"><Font ss:FontName="Calibri" ss:Size="10" ss:Color="#0F172A"/></Style>'
-            . '<Style ss:ID="Title"><Font ss:FontName="Calibri" ss:Size="13" ss:Bold="1" ss:Color="#355872"/></Style>'
+            . '<Style ss:ID="Title"><Font ss:FontName="Calibri" ss:Size="13" ss:Bold="1" ss:Color="#104E6F"/></Style>'
             . '<Style ss:ID="Meta"><Font ss:FontName="Calibri" ss:Size="9" ss:Color="#475569"/></Style>'
-            . '<Style ss:ID="Header"><Font ss:FontName="Calibri" ss:Size="10" ss:Bold="1" ss:Color="#FFFFFF"/><Interior ss:Color="#355872" ss:Pattern="Solid"/></Style>'
+            . '<Style ss:ID="Header"><Font ss:FontName="Calibri" ss:Size="10" ss:Bold="1" ss:Color="#FFFFFF"/><Interior ss:Color="#104E6F" ss:Pattern="Solid"/></Style>'
             . '<Style ss:ID="Num"><NumberFormat ss:Format="#,##0.00"/></Style>'
-            . '<Style ss:ID="Total"><Font ss:FontName="Calibri" ss:Size="10" ss:Bold="1" ss:Color="#355872"/><Interior ss:Color="#EBF5FC" ss:Pattern="Solid"/></Style>'
-            . '<Style ss:ID="TotalNum"><Font ss:FontName="Calibri" ss:Size="10" ss:Bold="1" ss:Color="#355872"/><Interior ss:Color="#EBF5FC" ss:Pattern="Solid"/><NumberFormat ss:Format="#,##0.00"/></Style>'
+            . '<Style ss:ID="Total"><Font ss:FontName="Calibri" ss:Size="10" ss:Bold="1" ss:Color="#104E6F"/><Interior ss:Color="#E6F8FF" ss:Pattern="Solid"/></Style>'
+            . '<Style ss:ID="TotalNum"><Font ss:FontName="Calibri" ss:Size="10" ss:Bold="1" ss:Color="#104E6F"/><Interior ss:Color="#E6F8FF" ss:Pattern="Solid"/><NumberFormat ss:Format="#,##0.00"/></Style>'
             . '</Styles>' . "\n";
 
         // Sheet 1: Summary

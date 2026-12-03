@@ -8,7 +8,7 @@ use WTSBill\Core\Database;
 use WTSBill\Core\Session;
 
 /**
- * Unified Party Repository for WTSBill ERP.
+ * Unified Party Repository for BillPro.
  * Handles unified persistence, multi-role querying, server-side filtering, and pagination.
  */
 class PartyRepository extends BaseRepository

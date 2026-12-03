@@ -73,7 +73,7 @@ class CaBusinessReportsService
             'columns' => [],
             'rows' => [],
             'totals' => null,
-            'disclaimer' => 'Generated directly from WTSBill ERP transactional records.',
+            'disclaimer' => 'Generated directly from BillPro transactional records.',
         ];
 
         return match ($type) {

@@ -10,7 +10,7 @@ use RuntimeException;
 use WTSBill\Exceptions\DatabaseException;
 
 /**
- * Native PHP 8+ PDO Database Manager for WTSBill ERP.
+ * Native PHP 8+ PDO Database Manager for BillPro.
  * Provides strict prepared statements, ACID transaction encapsulation, connection pooling, and credential redaction.
  */
 class Database

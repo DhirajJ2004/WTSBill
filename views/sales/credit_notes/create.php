@@ -9,22 +9,22 @@ $basePath = function_exists('app_base_path') ? app_base_path() : '';
 <div class="content-wrapper" style="padding: 1.5rem;">
     <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.5rem; flex-wrap: wrap; gap: 1rem;">
         <div>
-            <div style="display: flex; align-items: center; gap: 0.5rem; font-size: 0.8rem; color: #2A485E; margin-bottom: 0.25rem;">
-                <a href="<?= app_url('/sales/credit-notes') ?>" style="color: #355872; text-decoration: none;">Credit Notes</a>
+            <div style="display: flex; align-items: center; gap: 0.5rem; font-size: 0.8rem; color: #0B2A3D; margin-bottom: 0.25rem;">
+                <a href="<?= app_url('/sales/credit-notes') ?>" style="color: #104E6F; text-decoration: none;">Credit Notes</a>
                 <span>/</span>
                 <span style="color: #1E293B; font-weight: 600;">Create</span>
             </div>
             <h1 style="font-size: 1.5rem; font-weight: 700; color: #1E293B; margin: 0;">Create Credit Note (Sales Return / Adjustment)</h1>
-            <p style="font-size: 0.85rem; color: #2A485E; margin: 0.25rem 0 0 0;">Link to original Sales Invoice, return stock or apply post-invoice discount/price adjustment, and adjust receivables or issue refund.</p>
+            <p style="font-size: 0.85rem; color: #0B2A3D; margin: 0.25rem 0 0 0;">Link to original Sales Invoice, return stock or apply post-invoice discount/price adjustment, and adjust receivables or issue refund.</p>
         </div>
         <div>
-            <a href="<?= app_url('/sales/credit-notes') ?>" class="btn btn-secondary" style="background: #EBF5FC; border: 1.5px solid #7AAACE; color: #2A485E; padding: 0.55rem 1rem; border-radius: 8px; font-weight: 600; text-decoration: none; font-size: 0.85rem;">
+            <a href="<?= app_url('/sales/credit-notes') ?>" class="btn btn-secondary" style="background: #E6F8FF; border: 1.5px solid #A9E4F7; color: #0B2A3D; padding: 0.55rem 1rem; border-radius: 8px; font-weight: 600; text-decoration: none; font-size: 0.85rem;">
                 &larr; Back to Credit Notes
             </a>
         </div>
     </div>
 
-    <div class="card" style="background: #FFFFFF; border: 1.5px solid #7AAACE; border-radius: 12px; padding: 1.5rem; max-width: 1100px;">
+    <div class="card" style="background: #FFFFFF; border: 1.5px solid #A9E4F7; border-radius: 12px; padding: 1.5rem; max-width: 1100px;">
         <form method="POST" action="<?= app_url('/sales/credit-notes') ?>" id="creditNoteForm">
             <input type="hidden" name="_csrf_token" value="<?= \WTSBill\Core\Session::csrfToken() ?>">
             <input type="hidden" name="status" id="cn_status_input" value="<?= $canApprove ? 'ISSUED' : 'DRAFT' ?>">
@@ -32,7 +32,7 @@ $basePath = function_exists('app_base_path') ? app_base_path() : '';
             <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 1rem; margin-bottom: 1.25rem;">
                 <div>
                     <label style="display: block; font-size: 0.82rem; font-weight: 600; color: #1E293B; margin-bottom: 0.35rem;">Original Sales Invoice *</label>
-                    <select name="invoice_id" id="invoice_id_select" required style="width: 100%; padding: 0.55rem 0.75rem; border: 1.5px solid #7AAACE; border-radius: 6px; font-size: 0.85rem; background: #FFFFFF; color: #1E293B;">
+                    <select name="invoice_id" id="invoice_id_select" required style="width: 100%; padding: 0.55rem 0.75rem; border: 1.5px solid #A9E4F7; border-radius: 6px; font-size: 0.85rem; background: #FFFFFF; color: #1E293B;">
                         <option value="">-- Select Sales Invoice --</option>
                         <?php foreach ($invoices as $inv): ?>
                             <?php $rem = max(0, (float)$inv['grand_total'] - (float)$inv['already_credited']); ?>
@@ -45,17 +45,17 @@ $basePath = function_exists('app_base_path') ? app_base_path() : '';
 
                 <div>
                     <label style="display: block; font-size: 0.82rem; font-weight: 600; color: #1E293B; margin-bottom: 0.35rem;">Credit Note Number</label>
-                    <input type="text" name="credit_note_number" value="CN-<?= date('Y') ?>-<?= str_pad((string)rand(100, 9999), 4, '0', STR_PAD_LEFT) ?>" style="width: 100%; padding: 0.55rem 0.75rem; border: 1.5px solid #7AAACE; border-radius: 6px; font-size: 0.85rem; background: #EBF5FC; color: #1E293B; font-weight: 600;">
+                    <input type="text" name="credit_note_number" value="CN-<?= date('Y') ?>-<?= str_pad((string)rand(100, 9999), 4, '0', STR_PAD_LEFT) ?>" style="width: 100%; padding: 0.55rem 0.75rem; border: 1.5px solid #A9E4F7; border-radius: 6px; font-size: 0.85rem; background: #E6F8FF; color: #1E293B; font-weight: 600;">
                 </div>
 
                 <div>
                     <label style="display: block; font-size: 0.82rem; font-weight: 600; color: #1E293B; margin-bottom: 0.35rem;">Credit Note Date *</label>
-                    <input type="date" name="credit_note_date" required value="<?= date('Y-m-d') ?>" style="width: 100%; padding: 0.55rem 0.75rem; border: 1.5px solid #7AAACE; border-radius: 6px; font-size: 0.85rem; background: #FFFFFF; color: #1E293B;">
+                    <input type="date" name="credit_note_date" required value="<?= date('Y-m-d') ?>" style="width: 100%; padding: 0.55rem 0.75rem; border: 1.5px solid #A9E4F7; border-radius: 6px; font-size: 0.85rem; background: #FFFFFF; color: #1E293B;">
                 </div>
 
                 <div>
                     <label style="display: block; font-size: 0.82rem; font-weight: 600; color: #1E293B; margin-bottom: 0.35rem;">Note Type *</label>
-                    <select name="note_type" id="note_type_select" style="width: 100%; padding: 0.55rem 0.75rem; border: 1.5px solid #7AAACE; border-radius: 6px; font-size: 0.85rem; background: #FFFFFF; color: #1E293B;">
+                    <select name="note_type" id="note_type_select" style="width: 100%; padding: 0.55rem 0.75rem; border: 1.5px solid #A9E4F7; border-radius: 6px; font-size: 0.85rem; background: #FFFFFF; color: #1E293B;">
                         <option value="RETURN">Product Return (Full / Partial + Stock)</option>
                         <option value="DISCOUNT">Post-Invoice Discount</option>
                         <option value="PRICE_ADJUSTMENT">Price / Rate Correction</option>
@@ -64,7 +64,7 @@ $basePath = function_exists('app_base_path') ? app_base_path() : '';
             </div>
 
             <!-- Invoice Summary Banner -->
-            <div id="invoiceMetaBanner" style="display: none; background: #EBF5FC; border: 1px solid #7AAACE; border-radius: 8px; padding: 0.9rem 1rem; margin-bottom: 1.25rem; font-size: 0.82rem; color: #1E293B;">
+            <div id="invoiceMetaBanner" style="display: none; background: #E6F8FF; border: 1px solid #A9E4F7; border-radius: 8px; padding: 0.9rem 1rem; margin-bottom: 1.25rem; font-size: 0.82rem; color: #1E293B;">
                 <div style="display: flex; flex-wrap: wrap; gap: 1.5rem; justify-content: space-between;">
                     <div><strong>Customer:</strong> <span id="meta_customer">-</span></div>
                     <div><strong>Tax Mode:</strong> <span id="meta_tax_mode">-</span></div>
@@ -81,7 +81,7 @@ $basePath = function_exists('app_base_path') ? app_base_path() : '';
                 <div style="overflow-x: auto; border: 1px solid #CBD5E1; border-radius: 8px;">
                     <table style="width: 100%; border-collapse: collapse; font-size: 0.82rem;">
                         <thead>
-                            <tr style="background: #F7F8F0; border-bottom: 1px solid #CBD5E1;">
+                            <tr style="background: #E6F8FF; border-bottom: 1px solid #CBD5E1;">
                                 <th style="padding: 0.6rem; text-align: left;">Item</th>
                                 <th style="padding: 0.6rem; text-align: right;">Orig Qty</th>
                                 <th style="padding: 0.6rem; text-align: right;">Avail Qty</th>
@@ -100,14 +100,14 @@ $basePath = function_exists('app_base_path') ? app_base_path() : '';
             </div>
 
             <!-- Flat Adjustment Section (for Post-Invoice Discount / Price Adj) -->
-            <div id="flatAdjSection" style="display: none; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 1rem; margin-bottom: 1.25rem; background: #F7F8F0; padding: 1rem; border-radius: 8px; border: 1px solid #7AAACE;">
+            <div id="flatAdjSection" style="display: none; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 1rem; margin-bottom: 1.25rem; background: #E6F8FF; padding: 1rem; border-radius: 8px; border: 1px solid #A9E4F7;">
                 <div>
                     <label style="display: block; font-size: 0.82rem; font-weight: 600; color: #1E293B; margin-bottom: 0.35rem;">Adjustment Taxable Value (₹) *</label>
-                    <input type="number" step="0.01" min="0" name="taxable_amount" id="flat_taxable" value="0.00" style="width: 100%; padding: 0.5rem 0.75rem; border: 1px solid #7AAACE; border-radius: 6px;">
+                    <input type="number" step="0.01" min="0" name="taxable_amount" id="flat_taxable" value="0.00" style="width: 100%; padding: 0.5rem 0.75rem; border: 1px solid #A9E4F7; border-radius: 6px;">
                 </div>
                 <div>
                     <label style="display: block; font-size: 0.82rem; font-weight: 600; color: #1E293B; margin-bottom: 0.35rem;">GST Rate (%)</label>
-                    <select name="gst_rate" id="flat_gst_rate" style="width: 100%; padding: 0.5rem 0.75rem; border: 1px solid #7AAACE; border-radius: 6px;">
+                    <select name="gst_rate" id="flat_gst_rate" style="width: 100%; padding: 0.5rem 0.75rem; border: 1px solid #A9E4F7; border-radius: 6px;">
                         <option value="0">0%</option>
                         <option value="5">5%</option>
                         <option value="12">12%</option>
@@ -121,7 +121,7 @@ $basePath = function_exists('app_base_path') ? app_base_path() : '';
             <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 1rem; margin-bottom: 1.25rem; background: #F8FAFC; padding: 1rem; border-radius: 8px; border: 1px solid #CBD5E1;">
                 <div>
                     <label style="display: block; font-size: 0.82rem; font-weight: 600; color: #1E293B; margin-bottom: 0.35rem;">Settlement / Credit Treatment *</label>
-                    <select name="settlement_type" id="settlement_type_select" style="width: 100%; padding: 0.5rem 0.75rem; border: 1px solid #7AAACE; border-radius: 6px; font-size: 0.84rem;">
+                    <select name="settlement_type" id="settlement_type_select" style="width: 100%; padding: 0.5rem 0.75rem; border: 1px solid #A9E4F7; border-radius: 6px; font-size: 0.84rem;">
                         <option value="RECEIVABLE_ADJUSTMENT">Adjust Customer Receivables (Open Due)</option>
                         <option value="CUSTOMER_CREDIT">Keep Excess as Customer Credit Note Balance</option>
                         <option value="REFUND">Issue Cash / Bank Refund for Excess / Paid</option>
@@ -129,7 +129,7 @@ $basePath = function_exists('app_base_path') ? app_base_path() : '';
                 </div>
                 <div id="refundModeWrap" style="display: none;">
                     <label style="display: block; font-size: 0.82rem; font-weight: 600; color: #1E293B; margin-bottom: 0.35rem;">Refund Mode</label>
-                    <select name="refund_mode" style="width: 100%; padding: 0.5rem 0.75rem; border: 1px solid #7AAACE; border-radius: 6px; font-size: 0.84rem;">
+                    <select name="refund_mode" style="width: 100%; padding: 0.5rem 0.75rem; border: 1px solid #A9E4F7; border-radius: 6px; font-size: 0.84rem;">
                         <option value="BANK_TRANSFER">Bank Transfer / NEFT / IMPS</option>
                         <option value="UPI">UPI</option>
                         <option value="CASH">Cash</option>
@@ -138,11 +138,11 @@ $basePath = function_exists('app_base_path') ? app_base_path() : '';
                 </div>
                 <div id="refundRefWrap" style="display: none;">
                     <label style="display: block; font-size: 0.82rem; font-weight: 600; color: #1E293B; margin-bottom: 0.35rem;">Refund Reference / UTR</label>
-                    <input type="text" name="refund_reference" placeholder="UTR / Cheque #" style="width: 100%; padding: 0.5rem 0.75rem; border: 1px solid #7AAACE; border-radius: 6px; font-size: 0.84rem;">
+                    <input type="text" name="refund_reference" placeholder="UTR / Cheque #" style="width: 100%; padding: 0.5rem 0.75rem; border: 1px solid #A9E4F7; border-radius: 6px; font-size: 0.84rem;">
                 </div>
                 <div>
                     <label style="display: block; font-size: 0.82rem; font-weight: 600; color: #1E293B; margin-bottom: 0.35rem;">Reason *</label>
-                    <select name="reason" required style="width: 100%; padding: 0.5rem 0.75rem; border: 1px solid #7AAACE; border-radius: 6px; font-size: 0.84rem;">
+                    <select name="reason" required style="width: 100%; padding: 0.5rem 0.75rem; border: 1px solid #A9E4F7; border-radius: 6px; font-size: 0.84rem;">
                         <option value="Goods Return / Defective Material">Goods Return / Defective Material</option>
                         <option value="Post-Sale Discount / Volume Rebate">Post-Sale Discount / Volume Rebate</option>
                         <option value="Correction in Invoice / Pricing Error">Correction in Invoice / Pricing Error</option>
@@ -153,23 +153,23 @@ $basePath = function_exists('app_base_path') ? app_base_path() : '';
 
             <div style="margin-bottom: 1.25rem;">
                 <label style="display: block; font-size: 0.82rem; font-weight: 600; color: #1E293B; margin-bottom: 0.35rem;">Notes / Justification</label>
-                <textarea name="notes" rows="2" placeholder="Additional remarks..." style="width: 100%; padding: 0.55rem 0.75rem; border: 1px solid #7AAACE; border-radius: 6px; font-size: 0.85rem;"></textarea>
+                <textarea name="notes" rows="2" placeholder="Additional remarks..." style="width: 100%; padding: 0.55rem 0.75rem; border: 1px solid #A9E4F7; border-radius: 6px; font-size: 0.85rem;"></textarea>
             </div>
 
             <!-- Totals Summary -->
-            <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 0.75rem; margin-bottom: 1.5rem; background: #EBF5FC; padding: 1rem; border-radius: 8px; border: 1px solid #7AAACE;">
-                <div><div style="font-size: 0.72rem; color: #2A485E;">Taxable Value</div><div style="font-weight: 700; font-size: 1rem;">₹<span id="sum_taxable">0.00</span></div></div>
-                <div><div style="font-size: 0.72rem; color: #2A485E;">CGST</div><div style="font-weight: 700; font-size: 1rem;">₹<span id="sum_cgst">0.00</span></div></div>
-                <div><div style="font-size: 0.72rem; color: #2A485E;">SGST</div><div style="font-weight: 700; font-size: 1rem;">₹<span id="sum_sgst">0.00</span></div></div>
-                <div><div style="font-size: 0.72rem; color: #2A485E;">IGST</div><div style="font-weight: 700; font-size: 1rem;">₹<span id="sum_igst">0.00</span></div></div>
-                <div><div style="font-size: 0.72rem; color: #355872; font-weight: 700;">Total Credit Value</div><div style="font-weight: 800; font-size: 1.15rem; color: #355872;">₹<span id="sum_total">0.00</span></div></div>
+            <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 0.75rem; margin-bottom: 1.5rem; background: #E6F8FF; padding: 1rem; border-radius: 8px; border: 1px solid #A9E4F7;">
+                <div><div style="font-size: 0.72rem; color: #0B2A3D;">Taxable Value</div><div style="font-weight: 700; font-size: 1rem;">₹<span id="sum_taxable">0.00</span></div></div>
+                <div><div style="font-size: 0.72rem; color: #0B2A3D;">CGST</div><div style="font-weight: 700; font-size: 1rem;">₹<span id="sum_cgst">0.00</span></div></div>
+                <div><div style="font-size: 0.72rem; color: #0B2A3D;">SGST</div><div style="font-weight: 700; font-size: 1rem;">₹<span id="sum_sgst">0.00</span></div></div>
+                <div><div style="font-size: 0.72rem; color: #0B2A3D;">IGST</div><div style="font-weight: 700; font-size: 1rem;">₹<span id="sum_igst">0.00</span></div></div>
+                <div><div style="font-size: 0.72rem; color: #104E6F; font-weight: 700;">Total Credit Value</div><div style="font-weight: 800; font-size: 1.15rem; color: #104E6F;">₹<span id="sum_total">0.00</span></div></div>
             </div>
 
             <div style="display: flex; justify-content: flex-end; gap: 0.75rem;">
-                <a href="<?= app_url('/sales/credit-notes') ?>" class="btn btn-secondary" style="padding: 0.6rem 1.25rem; border-radius: 6px; background: #FFFFFF; border: 1px solid #7AAACE; color: #2A485E; text-decoration: none; font-size: 0.85rem;">Cancel</a>
-                <button type="submit" onclick="document.getElementById('cn_status_input').value='DRAFT'" style="padding: 0.6rem 1.25rem; border-radius: 6px; background: #EBF5FC; border: 1.5px solid #355872; color: #355872; font-weight: 600; font-size: 0.85rem; cursor: pointer;">Save as Draft</button>
+                <a href="<?= app_url('/sales/credit-notes') ?>" class="btn btn-secondary" style="padding: 0.6rem 1.25rem; border-radius: 6px; background: #FFFFFF; border: 1px solid #A9E4F7; color: #0B2A3D; text-decoration: none; font-size: 0.85rem;">Cancel</a>
+                <button type="submit" onclick="document.getElementById('cn_status_input').value='DRAFT'" style="padding: 0.6rem 1.25rem; border-radius: 6px; background: #E6F8FF; border: 1.5px solid #104E6F; color: #104E6F; font-weight: 600; font-size: 0.85rem; cursor: pointer;">Save as Draft</button>
                 <?php if ($canApprove): ?>
-                <button type="submit" onclick="document.getElementById('cn_status_input').value='ISSUED'" style="padding: 0.6rem 1.75rem; border-radius: 6px; background: #355872; color: #FFFFFF; border: none; font-weight: 600; font-size: 0.85rem; cursor: pointer;">Issue & Post Credit Note &rarr;</button>
+                <button type="submit" onclick="document.getElementById('cn_status_input').value='ISSUED'" style="padding: 0.6rem 1.75rem; border-radius: 6px; background: #104E6F; color: #FFFFFF; border: none; font-weight: 600; font-size: 0.85rem; cursor: pointer;">Issue & Post Credit Note &rarr;</button>
                 <?php endif; ?>
             </div>
         </form>
@@ -231,12 +231,12 @@ document.getElementById('invoice_id_select').addEventListener('change', function
                         <input type="hidden" name="items[${idx}][gst_rate]" value="${item.gst_rate}">
                     </td>
                     <td style="padding: 0.55rem; text-align: right;">${Number(item.quantity).toFixed(3)}</td>
-                    <td style="padding: 0.55rem; text-align: right; font-weight: 600; color: #355872;">${Number(item.remaining_qty).toFixed(3)}</td>
+                    <td style="padding: 0.55rem; text-align: right; font-weight: 600; color: #104E6F;">${Number(item.remaining_qty).toFixed(3)}</td>
                     <td style="padding: 0.55rem; text-align: right;">
                         <input type="number" step="0.001" min="0" max="${item.remaining_qty}" value="0"
                                name="items[${idx}][quantity]" class="cn-qty-input"
                                data-idx="${idx}" data-price="${item.unit_price}" data-disc="${item.discount_rate || 0}" data-gst="${item.gst_rate}"
-                               style="width: 85px; padding: 0.35rem; border: 1px solid #7AAACE; border-radius: 4px; text-align: right;">
+                               style="width: 85px; padding: 0.35rem; border: 1px solid #A9E4F7; border-radius: 4px; text-align: right;">
                     </td>
                     <td style="padding: 0.55rem; text-align: right;">
                         <input type="number" step="0.01" min="0" max="${item.unit_price}" value="${Number(item.unit_price).toFixed(2)}"

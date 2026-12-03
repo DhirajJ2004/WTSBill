@@ -1,6 +1,6 @@
 <?php
 /**
- * WTSBill ERP — Centralized Navigation Menu Configuration
+ * BillPro — Centralized Navigation Menu Configuration
  *
  * Single source of truth for the left sidebar menu items.
  * Each item contains:

@@ -1,6 +1,6 @@
 <?php
 /**
- * WTSBill ERP — CA-Friendly Profit & Loss Statement View (Database-Driven)
+ * BillPro — CA-Friendly Profit & Loss Statement View (Database-Driven)
  */
 use WTSBill\Core\View;
 
@@ -156,7 +156,7 @@ $caSummaryCards = [
     </div>
 
     <?php
-    $caDisclaimer = 'Generated directly from WTSBill ERP sales, purchase, credit note, and expense records. Subject to statutory year-end adjustments by your Chartered Accountant.';
+    $caDisclaimer = 'Generated directly from BillPro sales, purchase, credit note, and expense records. Subject to statutory year-end adjustments by your Chartered Accountant.';
     include View::resolvePath('partials/ca_report_footer');
     ?>
 </div>

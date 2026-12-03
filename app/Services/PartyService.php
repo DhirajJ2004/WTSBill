@@ -9,7 +9,7 @@ use WTSBill\Core\Session;
 use WTSBill\Repositories\PartyRepository;
 
 /**
- * Unified Party Service for WTSBill ERP.
+ * Unified Party Service for BillPro.
  * Manages unified business logic for Customers, Suppliers, and Both-role parties,
  * ensuring complete transaction integrity, bi-directional role synchronization, and 360-degree profiles.
  */

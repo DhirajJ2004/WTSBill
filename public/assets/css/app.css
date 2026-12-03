@@ -6,20 +6,20 @@
 
 :root {
     /* Global Forest-Green Design Token Palette */
-    --color-background: #EBF5FC;
-    --color-secondary: #7AAACE;
-    --color-primary: #355872;
-    --color-primary-dark: #2A485E;
-    --color-dark-surface: #253E52;
+    --color-background: #E6F8FF;
+    --color-secondary: #1E7EA0;
+    --color-primary: #104E6F;
+    --color-primary-dark: #0B2A3D;
+    --color-dark-surface: #0B2A3D;
     --color-deepest: #1E293B;
 
-    --color-primary-hover: #2A485E;
-    --color-primary-light: #EBF5FC;
+    --color-primary-hover: #0B2A3D;
+    --color-primary-light: #E6F8FF;
     --color-primary-contrast: #ffffff;
 
-    --color-success: #355872;
-    --color-success-bg: rgba(53, 88, 114, 0.12);
-    --color-success-border: #7AAACE;
+    --color-success: #104E6F;
+    --color-success-bg: rgba(16, 78, 111, 0.12);
+    --color-success-border: #A9E4F7;
 
     --color-danger: #B91C1C;
     --color-danger-bg: rgba(185, 28, 28, 0.12);
@@ -29,23 +29,23 @@
     --color-warning-bg: rgba(180, 83, 9, 0.12);
     --color-warning-border: #F59E0B;
 
-    --color-info: #2A485E;
-    --color-info-bg: #EEF4F8;
-    --color-info-border: #7AAACE;
+    --color-info: #0B2A3D;
+    --color-info-bg: #E6F8FF;
+    --color-info-border: #A9E4F7;
 
     /* Theme - Default Dark Mode Baseline */
     --bg-body: #0b1120;
     --bg-surface: #ffffff;
-    --bg-surface-elevated: #F7F8F0;
+    --bg-surface-elevated: #E6F8FF;
     --bg-sidebar: #1E293B;
-    --bg-sidebar-active: #355872;
-    --border-color: #7AAACE;
-    --border-subtle: #EBF5FC;
+    --bg-sidebar-active: #104E6F;
+    --border-color: #A9E4F7;
+    --border-subtle: #E6F8FF;
 
     /* Text Colors */
     --text-primary: #1E293B;
-    --text-secondary: #2A485E;
-    --text-muted: #355872;
+    --text-secondary: #0B2A3D;
+    --text-muted: #104E6F;
     --text-inverse: #ffffff;
 
     /* Layout Metrics */
@@ -915,7 +915,7 @@ a:hover {
     max-width: 100%;
     overflow-x: auto !important;
     scrollbar-width: thin;
-    scrollbar-color: #355872 #E2E8F0;
+    scrollbar-color: #104E6F #E2E8F0;
     -webkit-overflow-scrolling: touch;
 }
 
@@ -941,7 +941,7 @@ div[style*="overflow-x: auto"]::-webkit-scrollbar-track {
 .table-responsive::-webkit-scrollbar-thumb,
 .party-table-responsive::-webkit-scrollbar-thumb,
 div[style*="overflow-x: auto"]::-webkit-scrollbar-thumb {
-    background: #355872 !important;
+    background: #104E6F !important;
     border-radius: 6px !important;
     border: 2px solid #E2E8F0 !important;
 }
@@ -950,7 +950,7 @@ div[style*="overflow-x: auto"]::-webkit-scrollbar-thumb {
 .table-responsive::-webkit-scrollbar-thumb:hover,
 .party-table-responsive::-webkit-scrollbar-thumb:hover,
 div[style*="overflow-x: auto"]::-webkit-scrollbar-thumb:hover {
-    background: #253E52 !important;
+    background: #0B2A3D !important;
 }
 
 .table {

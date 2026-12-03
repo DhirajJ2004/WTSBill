@@ -58,7 +58,7 @@ class ExpenseController
         );
 
         $html = View::renderWithLayout('expenses/index', [
-            'title' => 'Record Expense Voucher — WTSBill ERP',
+            'title' => 'Record Expense Voucher — BillPro',
             'currentUri' => '/expenses',
             'expenses' => $expenses,
             'autoOpenCreateModal' => true,

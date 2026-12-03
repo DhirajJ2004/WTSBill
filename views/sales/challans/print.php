@@ -1,6 +1,6 @@
 <?php
 /**
- * WTSBill ERP — Delivery Challan Printable Template
+ * BillPro — Delivery Challan Printable Template
  *
  * @var array $challan
  * @var array $items
@@ -71,14 +71,14 @@ $stampUrl = $b['stamp_url'] ?? null;
         .challan-title h1 {
             margin: 0;
             font-size: 22px;
-            color: #355872;
+            color: #104E6F;
             text-transform: uppercase;
             letter-spacing: 0.05em;
         }
         .challan-meta-pill {
             display: inline-block;
-            background: #EBF5FC;
-            color: #253E52;
+            background: #E6F8FF;
+            color: #0B2A3D;
             font-weight: 700;
             font-size: 12px;
             padding: 4px 10px;
@@ -90,8 +90,8 @@ $stampUrl = $b['stamp_url'] ?? null;
             grid-template-columns: 1fr 1fr;
             gap: 20px;
             margin-bottom: 25px;
-            border-top: 2px solid #EBF5FC;
-            border-bottom: 2px solid #EBF5FC;
+            border-top: 2px solid #E6F8FF;
+            border-bottom: 2px solid #E6F8FF;
             padding: 15px 0;
         }
         .info-box h4 {
@@ -111,7 +111,7 @@ $stampUrl = $b['stamp_url'] ?? null;
             margin-bottom: 25px;
         }
         .items-table th {
-            background: #253E52;
+            background: #0B2A3D;
             color: #ffffff;
             text-align: left;
             padding: 9px 12px;
@@ -168,7 +168,7 @@ $stampUrl = $b['stamp_url'] ?? null;
             cursor: pointer;
             text-decoration: none;
         }
-        .btn-print { background: #355872; color: #ffffff; border: none; }
+        .btn-print { background: #104E6F; color: #ffffff; border: none; }
         .btn-back { background: #ffffff; color: #1E293B; border: 1px solid #CBD5E1; }
         @media print {
             body { background: #ffffff; padding: 0; }
@@ -208,7 +208,7 @@ $stampUrl = $b['stamp_url'] ?? null;
                     <div style="margin-top: 6px; font-size: 12px; color: #4B5563;">
                         Date: <strong><?= date('d M Y', strtotime($ch['challan_date'] ?? 'now')) ?></strong><br>
                         <?php if (!empty($ch['invoice_number'])): ?>
-                            Linked Invoice: <strong style="color: #355872;"><?= e($ch['invoice_number']) ?></strong><br>
+                            Linked Invoice: <strong style="color: #104E6F;"><?= e($ch['invoice_number']) ?></strong><br>
                         <?php endif; ?>
                         Status: <strong style="color: #10B981;"><?= e($ch['status'] ?? 'DELIVERED') ?></strong>
                     </div>
@@ -277,10 +277,10 @@ $stampUrl = $b['stamp_url'] ?? null;
                     <?php endforeach; ?>
                     <tr style="background: #F1F5F9; font-weight: 700;">
                         <td colspan="2" style="text-align: right; text-transform: uppercase; font-size: 11px;">Total Dispatched Quantity:</td>
-                        <td style="text-align: right; font-size: 13px; color: #355872;"><?= number_format($totalQty, 2) ?></td>
+                        <td style="text-align: right; font-size: 13px; color: #104E6F;"><?= number_format($totalQty, 2) ?></td>
                         <td></td>
                         <td style="text-align: right; text-transform: uppercase; font-size: 11px;">Total Value:</td>
-                        <td style="text-align: right; font-size: 13px; color: #355872;">₹<?= number_format($grandTotal, 2) ?></td>
+                        <td style="text-align: right; font-size: 13px; color: #104E6F;">₹<?= number_format($grandTotal, 2) ?></td>
                     </tr>
                 <?php else: ?>
                     <tr>

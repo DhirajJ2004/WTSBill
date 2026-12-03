@@ -4,7 +4,7 @@ use WTSBill\Core\Config;
 use WTSBill\Core\Session;
 use WTSBill\Core\View;
 
-$pageTitle = isset($title) && $title !== '' ? $title . ' — ' . Config::get('app.name', 'WTSBill ERP') : Config::get('app.name', 'WTSBill ERP');
+$pageTitle = isset($title) && $title !== '' ? $title . ' — ' . Config::get('app.name', 'BillPro') : Config::get('app.name', 'BillPro');
 $csrfToken = Session::csrfToken();
 ?>
 <?php

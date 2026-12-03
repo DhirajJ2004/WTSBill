@@ -1,6 +1,6 @@
 <?php
 /**
- * WTSBill ERP — Debit Note Printable Template
+ * BillPro — Debit Note Printable Template
  * Official GST Tax Debit Note format with Company Branding, Line Items, and ITC Reversal Breakdown.
  */
 $dn = $debitNote ?? [];
@@ -8,7 +8,7 @@ $items = $items ?? [];
 $comp = $company ?? [];
 $b = $branding ?? [];
 
-$compName = $comp['legal_name'] ?? ($comp['name'] ?? 'WTSBill Enterprise');
+$compName = $comp['legal_name'] ?? ($comp['name'] ?? 'BillPro Enterprise');
 $compGstin = $comp['gstin'] ?? '';
 $compPhone = $comp['phone'] ?? '';
 $compEmail = $comp['email'] ?? '';
@@ -37,14 +37,14 @@ $grandTotal = (float)($dn['amount'] ?? ($subTotal + $totalTax));
         * { box-sizing: border-box; }
         body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif; font-size: 12px; color: #1E293B; background: #F1F5F9; margin: 0; padding: 20px; }
         .no-print { text-align: center; margin-bottom: 16px; }
-        .btn-print { background: #355872; color: #fff; border: none; padding: 8px 18px; border-radius: 6px; font-weight: 600; cursor: pointer; font-size: 13px; }
+        .btn-print { background: #104E6F; color: #fff; border: none; padding: 8px 18px; border-radius: 6px; font-weight: 600; cursor: pointer; font-size: 13px; }
         .sheet { max-width: 820px; margin: 0 auto; background: #fff; border: 1.5px solid #1E293B; padding: 20px; }
         .hdr { display: flex; justify-content: space-between; border-bottom: 2px solid #1E293B; padding-bottom: 12px; margin-bottom: 14px; }
-        .title { font-size: 20px; font-weight: 800; color: #355872; text-align: right; }
+        .title { font-size: 20px; font-weight: 800; color: #104E6F; text-align: right; }
         .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-bottom: 14px; border-bottom: 1px solid #CBD5E1; padding-bottom: 12px; }
         table { width: 100%; border-collapse: collapse; margin-bottom: 14px; }
         th, td { border: 1px solid #CBD5E1; padding: 6px 8px; }
-        th { background: #EBF5FC; font-size: 11px; text-transform: uppercase; }
+        th { background: #E6F8FF; font-size: 11px; text-transform: uppercase; }
         .right { text-align: right; }
         .totals { width: 320px; margin-left: auto; }
         .sig-box { display: flex; justify-content: space-between; align-items: flex-end; margin-top: 28px; }
@@ -138,7 +138,7 @@ $grandTotal = (float)($dn['amount'] ?? ($subTotal + $totalTax));
             <?php if ($cgstRev > 0): ?><tr><td>CGST (ITC Reversal)</td><td class="right">₹<?= number_format($cgstRev, 2) ?></td></tr><?php endif; ?>
             <?php if ($sgstRev > 0): ?><tr><td>SGST (ITC Reversal)</td><td class="right">₹<?= number_format($sgstRev, 2) ?></td></tr><?php endif; ?>
             <?php if ($igstRev > 0): ?><tr><td>IGST (ITC Reversal)</td><td class="right">₹<?= number_format($igstRev, 2) ?></td></tr><?php endif; ?>
-            <tr style="background: #EBF5FC; font-weight: 800; font-size: 13px;"><td>Total Debit Note</td><td class="right">₹<?= number_format($grandTotal, 2) ?></td></tr>
+            <tr style="background: #E6F8FF; font-weight: 800; font-size: 13px;"><td>Total Debit Note</td><td class="right">₹<?= number_format($grandTotal, 2) ?></td></tr>
         </table>
 
         <div style="margin-top: 8px; font-size: 11px;"><strong>Amount in Words:</strong> <?= htmlspecialchars(function_exists('amount_to_words_inr') ? amount_to_words_inr($grandTotal) : '') ?></div>

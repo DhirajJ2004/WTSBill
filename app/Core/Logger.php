@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace WTSBill\Core;
 
 /**
- * Zero-dependency Secure Logger for WTSBill ERP.
+ * Zero-dependency Secure Logger for BillPro.
  * Automatically sanitizes and redacts secrets, credentials, and sensitive tokens.
  */
 class Logger

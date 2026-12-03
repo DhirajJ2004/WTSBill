@@ -1,6 +1,6 @@
 <?php
 /**
- * WTSBill ERP — Create Customer Master View
+ * BillPro — Create Customer Master View
  */
 $errors = \WTSBill\Core\Session::getFlash('validation_errors') ?? [];
 $errorMsg = \WTSBill\Core\Session::getFlash('error');

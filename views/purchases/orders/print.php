@@ -114,7 +114,7 @@ $poStampUrl = $branding['stamp_url'];
                 <td style="vertical-align: top; width: 60%;">
                     <div style="display: flex; align-items: center; gap: 12px; margin-bottom: 6px;">
                         <img src="<?= htmlspecialchars($companyLogoUrl) ?>" alt="Logo" style="max-height: 48px; max-width: 140px; object-fit: contain;">
-                        <div class="company-name"><?= htmlspecialchars($company['name'] ?? 'WTSBill Enterprise') ?></div>
+                        <div class="company-name"><?= htmlspecialchars($company['name'] ?? 'BillPro Enterprise') ?></div>
                     </div>
                     <div style="font-size: 10px; color: #475569; margin-top: 3px;">
                         <?= htmlspecialchars($company['address'] ?? '') ?><br>
@@ -150,7 +150,7 @@ $poStampUrl = $branding['stamp_url'];
                 </td>
                 <td class="meta-box" style="width: 50%;">
                     <h4>DELIVERY ADDRESS / SHIP TO</h4>
-                    <strong><?= htmlspecialchars($company['name'] ?? 'WTSBill Enterprise') ?> (<?= htmlspecialchars($order['branch_name'] ?? 'Main Branch') ?>)</strong><br>
+                    <strong><?= htmlspecialchars($company['name'] ?? 'BillPro Enterprise') ?> (<?= htmlspecialchars($order['branch_name'] ?? 'Main Branch') ?>)</strong><br>
                     <?= htmlspecialchars($company['address'] ?? '') ?><br>
                     <?= htmlspecialchars($company['city'] ?? '') ?>, <?= htmlspecialchars($company['state'] ?? '') ?><br>
                     Contact: Purchase Department
@@ -231,7 +231,7 @@ $poStampUrl = $branding['stamp_url'];
                         </div>
                         <div style="border-top: 1px solid #94a3b8; padding-top: 5px;">
                             <strong>Authorized Signatory</strong><br>
-                            <?= htmlspecialchars($company['name'] ?? 'WTSBill Enterprise') ?>
+                            <?= htmlspecialchars($company['name'] ?? 'BillPro Enterprise') ?>
                         </div>
                     </div>
                 </td>

@@ -1,6 +1,6 @@
 <?php
 /**
- * WTSBill ERP — Inventory Dashboard (Inventory Manager View)
+ * BillPro — Inventory Dashboard (Inventory Manager View)
  * Exclusively displays warehouse stock levels, low stock, out of stock, and physical adjustments.
  * Zero financial amounts (P&L/Balance sheet/Tax) or admin widgets.
  *

@@ -4,7 +4,7 @@ use WTSBill\Core\Config;
 use WTSBill\Core\Session;
 use WTSBill\Core\View;
 
-$pageTitle = isset($title) && $title !== '' ? $title . ' — ' . Config::get('app.name', 'WTSBill ERP') : Config::get('app.name', 'WTSBill ERP');
+$pageTitle = isset($title) && $title !== '' ? $title . ' — ' . Config::get('app.name', 'BillPro') : Config::get('app.name', 'BillPro');
 $csrfToken = Session::csrfToken();
 ?>
 <!DOCTYPE html>
@@ -26,8 +26,8 @@ $csrfToken = Session::csrfToken();
             justify-content: center;
             min-height: 100vh;
             padding: 1.5rem;
-            background-color: #EBF5FC;
-            background: radial-gradient(circle at top, #EBF5FC 0%, #7AAACE 100%);
+            background-color: #E6F8FF;
+            background: radial-gradient(circle at top, #E6F8FF 0%, #1E7EA0 100%);
             color: #1E293B;
         }
         .auth-container {

@@ -514,7 +514,7 @@
             formAlertEl.innerHTML =
                 '<strong>Your session has expired.</strong>' +
                 '<div class="hint-line">Hint: Refresh the page and submit your form again.</div>' +
-                '<div style="margin-top:0.5rem;"><button type="button" onclick="window.location.reload()" style="background:#355872;color:#fff;border:none;padding:0.35rem 0.85rem;border-radius:6px;font-size:0.78rem;font-weight:600;cursor:pointer;">Refresh Page</button></div>';
+                '<div style="margin-top:0.5rem;"><button type="button" onclick="window.location.reload()" style="background:#104E6F;color:#fff;border:none;padding:0.35rem 0.85rem;border-radius:6px;font-size:0.78rem;font-weight:600;cursor:pointer;">Refresh Page</button></div>';
         }
     };
 

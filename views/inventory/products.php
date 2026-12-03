@@ -1,6 +1,6 @@
 <?php
 /**
- * WTSBill ERP — Product Catalog List View & Registration Workflow
+ * BillPro — Product Catalog List View & Registration Workflow
  *
  * @var array $products
  * @var array $categories
@@ -229,16 +229,16 @@
         const delBtn = document.getElementById('modal-product-delete-btn');
         if (delBtn) delBtn.style.display = 'none';
         
-        if (window.WTSBill && window.WTSBill.Modal) {
-            window.WTSBill.Modal.open('product-modal');
+        if (window.WTSBill && window.BillPro.Modal) {
+            window.BillPro.Modal.open('product-modal');
         } else {
             document.getElementById('product-modal').classList.add('open');
         }
     };
 
     window.closeProductModal = function() {
-        if (window.WTSBill && window.WTSBill.Modal) {
-            window.WTSBill.Modal.close('product-modal');
+        if (window.WTSBill && window.BillPro.Modal) {
+            window.BillPro.Modal.close('product-modal');
         } else {
             document.getElementById('product-modal').classList.remove('open');
         }
@@ -284,7 +284,7 @@
         const submitBtn = document.getElementById('product-submit-btn');
         const errBox = document.getElementById('product-modal-error');
         const prodId = document.getElementById('prod-id').value;
-        const fv = window.WTSBill && window.WTSBill.FormValidation;
+        const fv = window.WTSBill && window.BillPro.FormValidation;
 
         if (fv) fv.clear(form, errBox);
         else { errBox.style.display = 'none'; errBox.innerHTML = ''; }
@@ -363,8 +363,8 @@
             submitBtn.innerText = 'Save Product';
             window.closeProductModal();
 
-            if (window.WTSBill && window.WTSBill.Toast) {
-                window.WTSBill.Toast.show(data.message, 'success');
+            if (window.WTSBill && window.BillPro.Toast) {
+                window.BillPro.Toast.show(data.message, 'success');
             }
 
             // Dynamically update UI table
@@ -414,7 +414,7 @@
         .catch(err => {
             submitBtn.disabled = false;
             submitBtn.innerText = prodId ? 'Update Product' : 'Save Product';
-            const fvErr = window.WTSBill && window.WTSBill.FormValidation;
+            const fvErr = window.WTSBill && window.BillPro.FormValidation;
             if (err && err.csrf_expired) {
                 if (fvErr) fvErr.showSessionExpired(errBox);
                 else { errBox.innerText = 'Your session has expired. Refresh the page and submit your form again.'; errBox.style.display = 'block'; }
@@ -463,8 +463,8 @@
             return data;
         })
         .then(data => {
-            if (window.WTSBill && window.WTSBill.Toast) {
-                window.WTSBill.Toast.show(data.message || 'Product deleted successfully.', 'success');
+            if (window.WTSBill && window.BillPro.Toast) {
+                window.BillPro.Toast.show(data.message || 'Product deleted successfully.', 'success');
             }
 
             const row = document.getElementById('product-row-' + id);
@@ -484,8 +484,8 @@
         })
         .catch(err => {
             console.error('Delete product error:', err);
-            if (window.WTSBill && window.WTSBill.Toast) {
-                window.WTSBill.Toast.show(err.message || 'Network or server error while deleting product.', 'danger');
+            if (window.WTSBill && window.BillPro.Toast) {
+                window.BillPro.Toast.show(err.message || 'Network or server error while deleting product.', 'danger');
             }
         });
     };
@@ -497,8 +497,8 @@
     }
 
     document.addEventListener('DOMContentLoaded', function() {
-        if (window.WTSBill && window.WTSBill.Tables) {
-            window.WTSBill.Tables.filter('product-search', 'products-table');
+        if (window.WTSBill && window.BillPro.Tables) {
+            window.BillPro.Tables.filter('product-search', 'products-table');
         }
         if (window.location.hash === '#create') {
             window.openProductModal();

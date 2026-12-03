@@ -1,6 +1,6 @@
 <?php
 /**
- * WTSBill ERP — General Ledger View
+ * BillPro — General Ledger View
  *
  * @var array $ledger
  * @var array $filters

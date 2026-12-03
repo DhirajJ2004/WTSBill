@@ -1,6 +1,6 @@
 <?php
 /**
- * WTSBill ERP — CA Financial & Business Reports Hub View
+ * BillPro — CA Financial & Business Reports Hub View
  */
 use WTSBill\Core\View;
 use WTSBill\Services\CaBusinessReportsService;

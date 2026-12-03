@@ -1,6 +1,6 @@
 <?php
 /**
- * WTSBill ERP — Create Sales Order Form
+ * BillPro — Create Sales Order Form
  *
  * @var string $orderNumber
  * @var array $customers

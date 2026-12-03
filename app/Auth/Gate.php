@@ -12,7 +12,7 @@ use WTSBill\Core\Session;
 use WTSBill\Services\AuditLogger;
 
 /**
- * Enterprise Central Authorization Gate for WTSBill ERP.
+ * Enterprise Central Authorization Gate for BillPro.
  * Enforces Role-Based Access Control (RBAC), database permission caching per request,
  * default DENY policy, direct object access controls, and privilege escalation prevention.
  */
@@ -373,7 +373,7 @@ class Gate
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>403 Forbidden &mdash; WTSBill ERP</title>
+    <title>403 Forbidden &mdash; BillPro</title>
     <style>
         :root {
             --bg-base: #0b1120;

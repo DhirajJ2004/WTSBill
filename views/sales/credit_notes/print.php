@@ -1,6 +1,6 @@
 <?php
 /**
- * WTSBill ERP — Credit Note Printable Template
+ * BillPro — Credit Note Printable Template
  * Official GST Tax Credit Note format with Company Branding, Line Items, and GST Tax Breakdown.
  *
  * @var array $creditNote
@@ -87,14 +87,14 @@ if ($subTotal <= 0 && $grandTotal > 0) {
         .cn-title-block h1 {
             margin: 0;
             font-size: 22px;
-            color: #355872;
+            color: #104E6F;
             text-transform: uppercase;
             letter-spacing: 0.05em;
         }
         .cn-number-pill {
             display: inline-block;
-            background: #EBF5FC;
-            color: #253E52;
+            background: #E6F8FF;
+            color: #0B2A3D;
             font-weight: 700;
             font-size: 13px;
             padding: 4px 10px;
@@ -106,8 +106,8 @@ if ($subTotal <= 0 && $grandTotal > 0) {
             grid-template-columns: 1fr 1fr;
             gap: 20px;
             margin-bottom: 22px;
-            border-top: 2px solid #EBF5FC;
-            border-bottom: 2px solid #EBF5FC;
+            border-top: 2px solid #E6F8FF;
+            border-bottom: 2px solid #E6F8FF;
             padding: 14px 0;
         }
         .info-col h4 {
@@ -123,7 +123,7 @@ if ($subTotal <= 0 && $grandTotal > 0) {
             margin-bottom: 20px;
         }
         .items-table th {
-            background: #253E52;
+            background: #0B2A3D;
             color: #ffffff;
             text-align: left;
             padding: 8px 10px;
@@ -170,12 +170,12 @@ if ($subTotal <= 0 && $grandTotal > 0) {
             padding: 6px 10px;
         }
         .totals-table tr.grand-total-row td {
-            background: #EBF5FC;
+            background: #E6F8FF;
             color: #1E293B;
             font-size: 14px;
             font-weight: 700;
-            border-top: 2px solid #355872;
-            border-bottom: 2px solid #355872;
+            border-top: 2px solid #104E6F;
+            border-bottom: 2px solid #104E6F;
         }
         .signatory-section {
             display: flex;
@@ -217,7 +217,7 @@ if ($subTotal <= 0 && $grandTotal > 0) {
             cursor: pointer;
             text-decoration: none;
         }
-        .btn-print { background: #355872; color: #ffffff; border: none; }
+        .btn-print { background: #104E6F; color: #ffffff; border: none; }
         .btn-back { background: #ffffff; color: #1E293B; border: 1px solid #CBD5E1; }
         @media print {
             body { background: #ffffff; padding: 0; }
@@ -257,7 +257,7 @@ if ($subTotal <= 0 && $grandTotal > 0) {
                     <div class="cn-number-pill"><?= htmlspecialchars($cn['credit_note_number'] ?? 'CN') ?></div>
                     <div style="margin-top: 6px; font-size: 12px; color: #4B5563;">
                         Credit Note Date: <strong><?= date('d M Y', strtotime($cn['credit_note_date'] ?? 'now')) ?></strong><br>
-                        Original Invoice: <strong style="color: #355872;"><?= htmlspecialchars($cn['invoice_number'] ?? 'N/A') ?></strong><br>
+                        Original Invoice: <strong style="color: #104E6F;"><?= htmlspecialchars($cn['invoice_number'] ?? 'N/A') ?></strong><br>
                         Status: <strong style="color: #10B981;"><?= htmlspecialchars(strtoupper($cn['status'] ?? 'APPROVED')) ?></strong>
                     </div>
                 </td>
@@ -388,7 +388,7 @@ if ($subTotal <= 0 && $grandTotal > 0) {
                         <tr style="background: #F8FAFC; font-weight: 700;">
                             <td>Total Reversible Tax</td>
                             <td></td>
-                            <td style="text-align: right; color: #355872;">₹<?= number_format($totalTax, 2) ?></td>
+                            <td style="text-align: right; color: #104E6F;">₹<?= number_format($totalTax, 2) ?></td>
                         </tr>
                     </tbody>
                 </table>

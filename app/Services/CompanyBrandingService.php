@@ -8,7 +8,7 @@ use WTSBill\Core\Database;
 use WTSBill\Core\Session;
 
 /**
- * Centralized Company Branding Service for WTSBill ERP.
+ * Centralized Company Branding Service for BillPro.
  * 
  * Single source of truth for Company Logo, Authorized Signature, and Company Stamp assets,
  * dimensions, document visibility, and multi-tenant / multi-branch isolation.

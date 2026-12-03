@@ -22,19 +22,19 @@ $tabs = [
     <!-- Page Header -->
     <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.25rem; flex-wrap: wrap; gap: 1rem;">
         <div>
-            <div style="display: flex; align-items: center; gap: 0.5rem; font-size: 0.8rem; color: #2A485E; margin-bottom: 0.25rem;">
-                <span style="color: #355872; font-weight: 500;">Money & Liquidity</span>
+            <div style="display: flex; align-items: center; gap: 0.5rem; font-size: 0.8rem; color: #0B2A3D; margin-bottom: 0.25rem;">
+                <span style="color: #104E6F; font-weight: 500;">Money & Liquidity</span>
                 <span>/</span>
                 <span style="color: #1E293B; font-weight: 600;">Cash & Bank</span>
             </div>
             <h1 style="font-size: 1.5rem; font-weight: 700; color: #1E293B; margin: 0;">Cash & Bank Books</h1>
-            <p style="font-size: 0.85rem; color: #2A485E; margin: 0.25rem 0 0 0;">Unified treasury registers for counter cash collections, petty cash, bank ledger accounts, and deposits.</p>
+            <p style="font-size: 0.85rem; color: #0B2A3D; margin: 0.25rem 0 0 0;">Unified treasury registers for counter cash collections, petty cash, bank ledger accounts, and deposits.</p>
         </div>
         <div style="display: flex; gap: 0.65rem;">
-            <button type="button" onclick="window.print()" class="btn btn-secondary" style="background: #EBF5FC; border: 1.5px solid #7AAACE; color: #355872; padding: 0.55rem 1rem; border-radius: 8px; font-weight: 600; font-size: 0.85rem; cursor: pointer;">
+            <button type="button" onclick="window.print()" class="btn btn-secondary" style="background: #E6F8FF; border: 1.5px solid #A9E4F7; color: #104E6F; padding: 0.55rem 1rem; border-radius: 8px; font-weight: 600; font-size: 0.85rem; cursor: pointer;">
                 Print Register
             </button>
-            <a href="/payments" class="btn btn-primary" style="display: inline-flex; align-items: center; gap: 0.4rem; padding: 0.55rem 1.15rem; border-radius: 8px; font-weight: 600; background: #355872; color: #FFFFFF; text-decoration: none; font-size: 0.85rem;">
+            <a href="/payments" class="btn btn-primary" style="display: inline-flex; align-items: center; gap: 0.4rem; padding: 0.55rem 1.15rem; border-radius: 8px; font-weight: 600; background: #104E6F; color: #FFFFFF; text-decoration: none; font-size: 0.85rem;">
                 + Record Payment / Receipt
             </a>
         </div>

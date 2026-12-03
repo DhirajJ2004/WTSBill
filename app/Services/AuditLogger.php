@@ -8,7 +8,7 @@ use WTSBill\Core\Database;
 use WTSBill\Core\Session;
 
 /**
- * Enterprise Audit Logger for WTSBill ERP.
+ * Enterprise Audit Logger for BillPro.
  * Implements immutable audit trail tracking with sensitive field masking,
  * session hashing, and suspicious security event monitoring.
  */

@@ -108,7 +108,7 @@
         <table class="header-table">
             <tr>
                 <td style="width: 55%; vertical-align: top;">
-                    <div class="company-name"><?= e($company['name'] ?? 'WTSBill Enterprise') ?></div>
+                    <div class="company-name"><?= e($company['name'] ?? 'BillPro Enterprise') ?></div>
                     <div style="font-size: 10px; color: #475569; margin-top: 3px; line-height: 1.4;">
                         <?= e($branch['address'] ?? ($company['address'] ?? '')) ?><br>
                         <?= e($branch['city'] ?? ($company['city'] ?? '')) ?>, <?= e($branch['state'] ?? ($company['state'] ?? '')) ?> - <?= e($branch['pincode'] ?? ($company['pincode'] ?? '')) ?><br>
@@ -223,14 +223,14 @@
                     Customer Acceptance Signature
                 </td>
                 <td style="text-align: right;">
-                    For <strong><?= e($company['name'] ?? 'WTSBill Enterprise') ?></strong><br><br><br>
+                    For <strong><?= e($company['name'] ?? 'BillPro Enterprise') ?></strong><br><br><br>
                     Authorized Signatory
                 </td>
             </tr>
         </table>
 
         <div class="footer-note">
-            Generated on <?= date('d-M-Y H:i') ?> &bull; WTSBill ERP Sales Order Fulfillment Engine
+            Generated on <?= date('d-M-Y H:i') ?> &bull; BillPro Sales Order Fulfillment Engine
         </div>
     </div>
 </body>

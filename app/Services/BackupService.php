@@ -79,7 +79,7 @@ class BackupService
 
             // 3. Sanitized Config Summary
             $configSummary = [
-                'app_name' => Config::get('app.name', 'WTSBill ERP'),
+                'app_name' => Config::get('app.name', 'BillPro'),
                 'app_env' => Config::get('app.env', 'production'),
                 'backup_timestamp' => date('Y-m-d H:i:s'),
                 'timezone' => date_default_timezone_get(),
@@ -556,7 +556,7 @@ class BackupService
             $tables[] = $row[0];
         }
 
-        $dump = "-- WTSBill ERP Database Dump\n";
+        $dump = "-- BillPro Database Dump\n";
         $dump .= "-- Generated on " . date('Y-m-d H:i:s') . "\n";
         $dump .= "-- Host: localhost\n";
         $dump .= "SET FOREIGN_KEY_CHECKS=0;\n\n";

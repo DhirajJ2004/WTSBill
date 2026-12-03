@@ -138,7 +138,7 @@ class Router
         }
 
         $safePath = htmlspecialchars($path, ENT_QUOTES, 'UTF-8');
-        $html = '<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><title>404 Not Found &mdash; WTSBill ERP</title>'
+        $html = '<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><title>404 Not Found &mdash; BillPro</title>'
             . '<style>body{font-family:system-ui,-apple-system,sans-serif;background:#0f172a;color:#f8fafc;display:flex;align-items:center;justify-content:center;height:100vh;margin:0;}'
             . '.card{background:#1e293b;padding:2.5rem;border-radius:1rem;box-shadow:0 10px 25px rgba(0,0,0,0.5);text-align:center;max-width:480px;border:1px solid #334155;}'
             . 'h1{color:#ef4444;margin-bottom:0.5rem;font-size:1.75rem;}p{color:#94a3b8;line-height:1.6;font-size:0.95rem;word-break:break-all;}'

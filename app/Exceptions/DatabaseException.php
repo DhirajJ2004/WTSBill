@@ -10,7 +10,7 @@ use Throwable;
 use WTSBill\Core\Logger;
 
 /**
- * Database Exception for WTSBill ERP.
+ * Database Exception for BillPro.
  * Intercepts PDO errors, redacts credentials/sensitive tokens, and prevents internal SQL leaks in client responses.
  */
 class DatabaseException extends RuntimeException

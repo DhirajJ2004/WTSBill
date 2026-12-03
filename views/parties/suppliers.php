@@ -1,6 +1,6 @@
 <?php
 /**
- * WTSBill ERP — Suppliers Master List View & Registration Workflow
+ * BillPro — Suppliers Master List View & Registration Workflow
  *
  * @var array $suppliers
  * @var string $search
@@ -184,8 +184,8 @@
 
 <script>
     document.addEventListener('DOMContentLoaded', function() {
-        if (window.WTSBill && window.WTSBill.Tables) {
-            window.WTSBill.Tables.filter('supplier-search', 'suppliers-table');
+        if (window.WTSBill && window.BillPro.Tables) {
+            window.BillPro.Tables.filter('supplier-search', 'suppliers-table');
         }
 
         // Close on escape key
@@ -212,8 +212,8 @@
         const modalDeleteBtn = document.getElementById('sup-modal-delete-btn');
         if (modalDeleteBtn) modalDeleteBtn.style.display = 'none';
 
-        if (window.WTSBill && window.WTSBill.Modal) {
-            window.WTSBill.Modal.open('supplier-modal');
+        if (window.WTSBill && window.BillPro.Modal) {
+            window.BillPro.Modal.open('supplier-modal');
         } else {
             document.getElementById('supplier-modal').classList.add('active');
         }
@@ -221,8 +221,8 @@
     };
 
     window.closeSupplierModal = function() {
-        if (window.WTSBill && window.WTSBill.Modal) {
-            window.WTSBill.Modal.close('supplier-modal');
+        if (window.WTSBill && window.BillPro.Modal) {
+            window.BillPro.Modal.close('supplier-modal');
         } else {
             document.getElementById('supplier-modal').classList.remove('active');
         }
@@ -257,8 +257,8 @@
                 document.getElementById('sup-payment-terms').value = s.payment_terms_days || '30';
                 document.getElementById('sup-status').value = s.is_active ? '1' : '0';
             } else {
-                if (window.WTSBill && window.WTSBill.Toast) {
-                    window.WTSBill.Toast.show(data.message || 'Failed to load supplier details.', 'danger');
+                if (window.WTSBill && window.BillPro.Toast) {
+                    window.BillPro.Toast.show(data.message || 'Failed to load supplier details.', 'danger');
                 }
             }
         } catch (err) {
@@ -297,8 +297,8 @@
 
             if (resp.ok && result.success) {
                 window.closeSupplierModal();
-                if (window.WTSBill && window.WTSBill.Toast) {
-                    window.WTSBill.Toast.show(result.message || 'Supplier saved successfully!', 'success');
+                if (window.WTSBill && window.BillPro.Toast) {
+                    window.BillPro.Toast.show(result.message || 'Supplier saved successfully!', 'success');
                 }
                 setTimeout(() => window.location.reload(), 300);
             } else {
@@ -353,8 +353,8 @@
             const data = await resp.json();
 
             if (resp.ok && data.success) {
-                if (window.WTSBill && window.WTSBill.Toast) {
-                    window.WTSBill.Toast.show(data.message || 'Supplier deleted successfully.', 'success');
+                if (window.WTSBill && window.BillPro.Toast) {
+                    window.BillPro.Toast.show(data.message || 'Supplier deleted successfully.', 'success');
                 }
                 const row = document.getElementById('supplier-row-' + id);
                 if (row) {
@@ -374,8 +374,8 @@
                     tbody.innerHTML = '<tr id="no-suppliers-row"><td colspan="8" style="text-align: center; color: var(--text-muted); padding: 2rem;">No supplier records found.</td></tr>';
                 }
             } else {
-                if (window.WTSBill && window.WTSBill.Toast) {
-                    window.WTSBill.Toast.show(data.message || 'Failed to delete supplier.', 'danger');
+                if (window.WTSBill && window.BillPro.Toast) {
+                    window.BillPro.Toast.show(data.message || 'Failed to delete supplier.', 'danger');
                 }
             }
         } catch (err) {

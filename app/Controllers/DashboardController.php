@@ -411,14 +411,14 @@ class DashboardController
     protected function renderPublicLanding(): Response
     {
         return Response::html(
-            '<!DOCTYPE html><html><head><title>' . e(Config::get('app.name', 'WTSBill ERP')) . '</title>' .
+            '<!DOCTYPE html><html><head><title>' . e(Config::get('app.name', 'BillPro')) . '</title>' .
             '<style>body{font-family:system-ui,-apple-system,sans-serif;background:#0f172a;color:#f8fafc;display:flex;align-items:center;justify-content:center;height:100vh;margin:0;}' .
             '.card{background:#1e293b;padding:2.5rem;border-radius:1rem;box-shadow:0 10px 25px rgba(0,0,0,0.5);text-align:center;max-width:480px;border:1px solid #334155;}' .
             'h1{color:#38bdf8;margin-bottom:0.5rem;font-size:1.75rem;}p{color:#94a3b8;line-height:1.6;font-size:0.95rem;}' .
             '.badge{display:inline-block;padding:0.25rem 0.75rem;background:#0369a1;color:#e0f2fe;border-radius:9999px;font-size:0.75rem;font-weight:600;margin-bottom:1rem;}' .
             'a{color:#38bdf8;text-decoration:none;font-weight:500;margin:0 0.5rem;}</style></head><body>' .
             '<div class="card"><span class="badge">NATIVE PHP 8+ ENGINE</span>' .
-            '<h1>' . e(Config::get('app.name', 'WTSBill ERP')) . '</h1>' .
+            '<h1>' . e(Config::get('app.name', 'BillPro')) . '</h1>' .
             '<p>High-performance Enterprise Billing, GST Accounting & Multi-Tenant Inventory Rebuild.</p>' .
             '<p style="margin-top:1.25rem;"><a href="/login">Login Portal &rarr;</a> | <a href="/api/health">Check /api/health &rarr;</a></p>' .
             '</div></body></html>'

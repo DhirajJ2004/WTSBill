@@ -8,7 +8,7 @@ use WTSBill\Core\Exceptions\HttpException;
 use RuntimeException;
 
 /**
- * Safe Template View Renderer for WTSBill ERP.
+ * Safe Template View Renderer for BillPro.
  * Prevents path traversal vulnerabilities and provides layout rendering support.
  */
 class View

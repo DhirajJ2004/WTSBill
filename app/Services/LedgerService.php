@@ -391,7 +391,7 @@ class LedgerService
     public function exportCsv(array $data): string
     {
         $lines = [];
-        $lines[] = '"WTSBill ERP — General Ledger Statement"';
+        $lines[] = '"BillPro — General Ledger Statement"';
         $lines[] = '"Account: ' . $data['account']['code'] . ' - ' . str_replace('"', '""', $data['account']['name']) . '","Branch: ' . str_replace('"', '""', $data['branch']['name']) . '"';
         $lines[] = '"Period: ' . $data['filters']['from_date'] . ' to ' . $data['filters']['to_date'] . '","Opening Balance: ' . $data['opening_balance_formatted'] . '"';
         $lines[] = '"Total Debits: ' . $data['total_debits_formatted'] . '","Total Credits: ' . $data['total_credits_formatted'] . '","Closing Balance: ' . $data['closing_balance_formatted'] . '"';

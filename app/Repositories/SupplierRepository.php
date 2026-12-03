@@ -8,7 +8,7 @@ use WTSBill\Core\Database;
 use WTSBill\Core\Session;
 
 /**
- * Supplier Repository for WTSBill ERP.
+ * Supplier Repository for BillPro.
  * Handles supplier persistence, search, GSTIN uniqueness checks, and balances.
  */
 class SupplierRepository extends BaseRepository

@@ -1,6 +1,6 @@
 <?php
 /**
- * WTSBill ERP — Create Sales Quotation View
+ * BillPro — Create Sales Quotation View
  *
  * @var array $customers
  * @var array $categories
@@ -421,8 +421,8 @@ $errorMsg = \WTSBill\Core\Session::getFlash('error');
     window.removeLineItem = function(rowId) {
         const rows = document.querySelectorAll('.quote-item-row');
         if (rows.length <= 1) {
-            if (window.WTSBill && window.WTSBill.Toast) {
-                window.WTSBill.Toast.show('A quotation must have at least one line item.', 'warning');
+            if (window.WTSBill && window.BillPro.Toast) {
+                window.BillPro.Toast.show('A quotation must have at least one line item.', 'warning');
             }
             return;
         }
@@ -639,8 +639,8 @@ $errorMsg = \WTSBill\Core\Session::getFlash('error');
         const custSelect = document.getElementById('quote-customer');
         if (!custSelect.value) {
             event.preventDefault();
-            if (window.WTSBill && window.WTSBill.Toast) {
-                window.WTSBill.Toast.show('Please select a customer.', 'warning');
+            if (window.WTSBill && window.BillPro.Toast) {
+                window.BillPro.Toast.show('Please select a customer.', 'warning');
             }
             custSelect.focus();
             return false;
@@ -649,8 +649,8 @@ $errorMsg = \WTSBill\Core\Session::getFlash('error');
         const rows = document.querySelectorAll('.quote-item-row');
         if (rows.length === 0) {
             event.preventDefault();
-            if (window.WTSBill && window.WTSBill.Toast) {
-                window.WTSBill.Toast.show('Please add at least one line item to the quotation.', 'warning');
+            if (window.WTSBill && window.BillPro.Toast) {
+                window.BillPro.Toast.show('Please add at least one line item to the quotation.', 'warning');
             }
             return false;
         }
@@ -740,8 +740,8 @@ $errorMsg = \WTSBill\Core\Session::getFlash('error');
                 window.onCustomerChange();
                 window.closeNewCustomerModal();
 
-                if (window.WTSBill && window.WTSBill.Toast) {
-                    window.WTSBill.Toast.show(`Customer '${c.name}' created and selected successfully!`, 'success');
+                if (window.WTSBill && window.BillPro.Toast) {
+                    window.BillPro.Toast.show(`Customer '${c.name}' created and selected successfully!`, 'success');
                 }
             } else {
                 errAlert.textContent = data.message || 'Failed to create customer.';

@@ -1,6 +1,6 @@
 <?php
 /**
- * WTSBill ERP — Enterprise Roles & Permissions Matrix View
+ * BillPro — Enterprise Roles & Permissions Matrix View
  *
  * @var array $roles
  * @var array $permissions
@@ -90,7 +90,7 @@ $currentPerms = $rolePermissionsMap[$selectedRoleId] ?? [];
         <?php if ($isAdminRole): ?>
             <div style="padding: 1rem 1.25rem; background: rgba(59, 130, 246, 0.1); border-bottom: 1px solid var(--border-color); color: #93c5fd; font-size: 0.85rem; display: flex; align-items: center; gap: 0.5rem;">
                 <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"></circle><line x1="12" y1="16" x2="12" y2="12"></line><line x1="12" y1="8" x2="12.01" y2="8"></line></svg>
-                <span>The <strong>Administrator</strong> role has unrestricted full access to every module, setting, and transaction in WTSBill ERP.</span>
+                <span>The <strong>Administrator</strong> role has unrestricted full access to every module, setting, and transaction in BillPro.</span>
             </div>
         <?php endif; ?>
 
@@ -195,16 +195,16 @@ function toggleModuleCheckboxes(modKey) {
 
 function openCreateRoleModal() {
     document.getElementById('create-role-form').reset();
-    if (window.WTSBill && window.WTSBill.Modal) {
-        window.WTSBill.Modal.open('create-role-modal');
+    if (window.WTSBill && window.BillPro.Modal) {
+        window.BillPro.Modal.open('create-role-modal');
     } else {
         document.getElementById('create-role-modal').classList.add('active');
     }
 }
 
 function closeCreateRoleModal() {
-    if (window.WTSBill && window.WTSBill.Modal) {
-        window.WTSBill.Modal.close('create-role-modal');
+    if (window.WTSBill && window.BillPro.Modal) {
+        window.BillPro.Modal.close('create-role-modal');
     } else {
         document.getElementById('create-role-modal').classList.remove('active');
     }
@@ -230,11 +230,11 @@ async function submitCreateRole(e) {
             closeCreateRoleModal();
             window.location.href = (window.WTS_BASE_URL || '') + '/roles?role_id=' + res.role_id;
         } else {
-            if (window.WTSBill && window.WTSBill.Toast) window.WTSBill.Toast.show(res.message || 'Failed to create role', 'error');
+            if (window.WTSBill && window.BillPro.Toast) window.BillPro.Toast.show(res.message || 'Failed to create role', 'error');
         }
     } catch (err) {
         console.error(err);
-        if (window.WTSBill && window.WTSBill.Toast) window.WTSBill.Toast.show('Server error creating role', 'error');
+        if (window.WTSBill && window.BillPro.Toast) window.BillPro.Toast.show('Server error creating role', 'error');
     }
 }
 
@@ -259,18 +259,18 @@ async function saveRolePermissions(e) {
         });
         const res = await resp.json();
         if (resp.ok && res.success) {
-            if (window.WTSBill && window.WTSBill.Toast) {
-                window.WTSBill.Toast.show(res.message || 'Permissions updated successfully!', 'success');
+            if (window.WTSBill && window.BillPro.Toast) {
+                window.BillPro.Toast.show(res.message || 'Permissions updated successfully!', 'success');
             }
             setTimeout(() => window.location.reload(), 300);
         } else {
-            if (window.WTSBill && window.WTSBill.Toast) window.WTSBill.Toast.show(res.message || 'Failed to update permissions', 'error');
+            if (window.WTSBill && window.BillPro.Toast) window.BillPro.Toast.show(res.message || 'Failed to update permissions', 'error');
             btn.disabled = false;
             btn.textContent = 'Save Permissions';
         }
     } catch (err) {
         console.error(err);
-        if (window.WTSBill && window.WTSBill.Toast) window.WTSBill.Toast.show('Server error saving permissions', 'error');
+        if (window.WTSBill && window.BillPro.Toast) window.BillPro.Toast.show('Server error saving permissions', 'error');
         btn.disabled = false;
         btn.textContent = 'Save Permissions';
     }
@@ -292,11 +292,11 @@ async function duplicateCurrentRole() {
         if (resp.ok && res.success) {
             window.location.href = (window.WTS_BASE_URL || '') + '/roles?role_id=' + res.role_id;
         } else {
-            if (window.WTSBill && window.WTSBill.Toast) window.WTSBill.Toast.show(res.message || 'Failed to duplicate role', 'error');
+            if (window.WTSBill && window.BillPro.Toast) window.BillPro.Toast.show(res.message || 'Failed to duplicate role', 'error');
         }
     } catch (err) {
         console.error(err);
-        if (window.WTSBill && window.WTSBill.Toast) window.WTSBill.Toast.show('Server error duplicating role', 'error');
+        if (window.WTSBill && window.BillPro.Toast) window.BillPro.Toast.show('Server error duplicating role', 'error');
     }
 }
 
@@ -316,11 +316,11 @@ async function deleteCurrentRole() {
         if (resp.ok && res.success) {
             window.location.href = (window.WTS_BASE_URL || '') + '/roles';
         } else {
-            if (window.WTSBill && window.WTSBill.Toast) window.WTSBill.Toast.show(res.message || 'Failed to delete role', 'error');
+            if (window.WTSBill && window.BillPro.Toast) window.BillPro.Toast.show(res.message || 'Failed to delete role', 'error');
         }
     } catch (err) {
         console.error(err);
-        if (window.WTSBill && window.WTSBill.Toast) window.WTSBill.Toast.show('Server error deleting role', 'error');
+        if (window.WTSBill && window.BillPro.Toast) window.BillPro.Toast.show('Server error deleting role', 'error');
     }
 }
 </script>

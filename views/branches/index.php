@@ -1,6 +1,6 @@
 <?php
 /**
- * WTSBill ERP — Branch & Location Management View
+ * BillPro — Branch & Location Management View
  * Administrative view for creating, configuring, and assigning branches.
  */
 use WTSBill\Core\Session;
@@ -101,7 +101,7 @@ $currentBranchId = (int)($activeBranchId ?? Session::getBranchId() ?? 1);
                             <td style="text-align: right;">
                                 <div style="display: flex; gap: 0.35rem; justify-content: flex-end; align-items: center;">
                                     <?php if ($isActive && !$isCurrent): ?>
-                                        <button type="button" class="btn btn-sm btn-secondary" onclick="WTSBill.Branch.switch(<?= $bId ?>, '<?= e(addslashes($branch['name'])) ?>')" title="Switch to this branch">
+                                        <button type="button" class="btn btn-sm btn-secondary" onclick="BillPro.Branch.switch(<?= $bId ?>, '<?= e(addslashes($branch['name'])) ?>')" title="Switch to this branch">
                                             Switch
                                         </button>
                                     <?php endif; ?>
@@ -131,7 +131,7 @@ $currentBranchId = (int)($activeBranchId ?? Session::getBranchId() ?? 1);
     <div class="modal-dialog" style="max-width: 640px;">
         <div class="modal-header">
             <h3 id="branch-modal-title" class="modal-title">Register Operating Branch</h3>
-            <button type="button" class="modal-close" onclick="WTSBill.Modal.close('branch-modal')">&times;</button>
+            <button type="button" class="modal-close" onclick="BillPro.Modal.close('branch-modal')">&times;</button>
         </div>
         <form id="branch-form" onsubmit="handleBranchFormSubmit(event)">
             <input type="hidden" name="_csrf_token" value="<?= e($csrfToken) ?>">
@@ -210,7 +210,7 @@ $currentBranchId = (int)($activeBranchId ?? Session::getBranchId() ?? 1);
             </div>
 
             <div class="modal-footer">
-                <button type="button" class="btn btn-secondary" onclick="WTSBill.Modal.close('branch-modal')">Cancel</button>
+                <button type="button" class="btn btn-secondary" onclick="BillPro.Modal.close('branch-modal')">Cancel</button>
                 <button type="submit" id="branch-submit-btn" class="btn btn-primary">Save Branch</button>
             </div>
         </form>
@@ -222,7 +222,7 @@ $currentBranchId = (int)($activeBranchId ?? Session::getBranchId() ?? 1);
     <div class="modal-dialog" style="max-width: 540px;">
         <div class="modal-header">
             <h3 class="modal-title">Manage User Branch Access</h3>
-            <button type="button" class="modal-close" onclick="WTSBill.Modal.close('branch-users-modal')">&times;</button>
+            <button type="button" class="modal-close" onclick="BillPro.Modal.close('branch-users-modal')">&times;</button>
         </div>
         <form id="branch-users-form" onsubmit="handleAssignUsersSubmit(event)">
             <input type="hidden" name="_csrf_token" value="<?= e($csrfToken) ?>">
@@ -250,7 +250,7 @@ $currentBranchId = (int)($activeBranchId ?? Session::getBranchId() ?? 1);
             </div>
 
             <div class="modal-footer">
-                <button type="button" class="btn btn-secondary" onclick="WTSBill.Modal.close('branch-users-modal')">Cancel</button>
+                <button type="button" class="btn btn-secondary" onclick="BillPro.Modal.close('branch-users-modal')">Cancel</button>
                 <button type="submit" id="assign-submit-btn" class="btn btn-primary">Save Assignments</button>
             </div>
         </form>
@@ -265,14 +265,14 @@ function openCreateBranchModal() {
     document.getElementById('branch-is-active').checked = true;
     document.getElementById('branch-is-main').checked = false;
     document.getElementById('branch-form-error').style.display = 'none';
-    WTSBill.Modal.open('branch-modal');
+    BillPro.Modal.open('branch-modal');
 }
 
 function openEditBranchModal(branchId) {
     document.getElementById('branch-modal-title').textContent = 'Edit Branch Details';
     document.getElementById('branch-form-error').style.display = 'none';
 
-    WTSBill.Http.fetchWithCsrf('/branches/' + branchId)
+    BillPro.Http.fetchWithCsrf('/branches/' + branchId)
         .then(res => res.json())
         .then(data => {
             if (data.success && data.branch) {
@@ -292,13 +292,13 @@ function openEditBranchModal(branchId) {
                 document.getElementById('branch-is-main').checked = (parseInt(b.is_main_branch) === 1);
                 document.getElementById('branch-is-active').checked = (parseInt(b.is_active) === 1);
 
-                WTSBill.Modal.open('branch-modal');
+                BillPro.Modal.open('branch-modal');
             } else {
-                WTSBill.Toast.show(data.message || 'Failed to load branch details', 'danger');
+                BillPro.Toast.show(data.message || 'Failed to load branch details', 'danger');
             }
         })
         .catch(err => {
-            WTSBill.Toast.show('Error loading branch: ' + err.message, 'danger');
+            BillPro.Toast.show('Error loading branch: ' + err.message, 'danger');
         });
 }
 
@@ -320,7 +320,7 @@ function handleBranchFormSubmit(e) {
     payload['is_main_branch'] = document.getElementById('branch-is-main').checked ? 1 : 0;
     payload['is_active'] = document.getElementById('branch-is-active').checked ? 1 : 0;
 
-    WTSBill.Http.fetchWithCsrf(url, {
+    BillPro.Http.fetchWithCsrf(url, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
         body: JSON.stringify(payload)
@@ -331,8 +331,8 @@ function handleBranchFormSubmit(e) {
         btn.textContent = 'Save Branch';
 
         if (result.ok && result.data.success) {
-            WTSBill.Modal.close('branch-modal');
-            WTSBill.Toast.show(result.data.message || 'Branch saved successfully.', 'success');
+            BillPro.Modal.close('branch-modal');
+            BillPro.Toast.show(result.data.message || 'Branch saved successfully.', 'success');
             setTimeout(() => { window.location.reload(); }, 400);
         } else {
             errBox.textContent = result.data.message || 'Failed to save branch.';
@@ -354,7 +354,7 @@ function openAssignUsersModal(branchId, branchName) {
     // Reset all checkboxes
     document.querySelectorAll('.user-branch-checkbox').forEach(cb => { cb.checked = false; });
 
-    WTSBill.Http.fetchWithCsrf('/branches/' + branchId)
+    BillPro.Http.fetchWithCsrf('/branches/' + branchId)
         .then(res => res.json())
         .then(data => {
             if (data.success && data.branch) {
@@ -363,13 +363,13 @@ function openAssignUsersModal(branchId, branchName) {
                     const cb = document.getElementById('user-chk-' + uid);
                     if (cb) cb.checked = true;
                 });
-                WTSBill.Modal.open('branch-users-modal');
+                BillPro.Modal.open('branch-users-modal');
             } else {
-                WTSBill.Toast.show('Failed to fetch user assignments.', 'danger');
+                BillPro.Toast.show('Failed to fetch user assignments.', 'danger');
             }
         })
         .catch(err => {
-            WTSBill.Toast.show('Error: ' + err.message, 'danger');
+            BillPro.Toast.show('Error: ' + err.message, 'danger');
         });
 }
 
@@ -385,7 +385,7 @@ function handleAssignUsersSubmit(e) {
         selectedUsers.push(parseInt(cb.value));
     });
 
-    WTSBill.Http.fetchWithCsrf('/branches/' + branchId + '/assign-users', {
+    BillPro.Http.fetchWithCsrf('/branches/' + branchId + '/assign-users', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
         body: JSON.stringify({ user_ids: selectedUsers })
@@ -396,17 +396,17 @@ function handleAssignUsersSubmit(e) {
         btn.textContent = 'Save Assignments';
 
         if (result.ok && result.data.success) {
-            WTSBill.Modal.close('branch-users-modal');
-            WTSBill.Toast.show(result.data.message || 'Assignments updated.', 'success');
+            BillPro.Modal.close('branch-users-modal');
+            BillPro.Toast.show(result.data.message || 'Assignments updated.', 'success');
             setTimeout(() => { window.location.reload(); }, 400);
         } else {
-            WTSBill.Toast.show(result.data.message || 'Failed to update assignments.', 'danger');
+            BillPro.Toast.show(result.data.message || 'Failed to update assignments.', 'danger');
         }
     })
     .catch(err => {
         btn.disabled = false;
         btn.textContent = 'Save Assignments';
-        WTSBill.Toast.show('Network error: ' + err.message, 'danger');
+        BillPro.Toast.show('Network error: ' + err.message, 'danger');
     });
 }
 
@@ -416,21 +416,21 @@ function toggleBranchStatus(branchId, branchName, newStatus) {
         return;
     }
 
-    WTSBill.Http.fetchWithCsrf('/branches/' + branchId + '/toggle-status', {
+    BillPro.Http.fetchWithCsrf('/branches/' + branchId + '/toggle-status', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' }
     })
     .then(res => res.json().then(data => ({ ok: res.ok, data })))
     .then(result => {
         if (result.ok && result.data.success) {
-            WTSBill.Toast.show(result.data.message, 'success');
+            BillPro.Toast.show(result.data.message, 'success');
             setTimeout(() => { window.location.reload(); }, 400);
         } else {
-            WTSBill.Toast.show(result.data.message || 'Operation failed.', 'danger');
+            BillPro.Toast.show(result.data.message || 'Operation failed.', 'danger');
         }
     })
     .catch(err => {
-        WTSBill.Toast.show('Network error: ' + err.message, 'danger');
+        BillPro.Toast.show('Network error: ' + err.message, 'danger');
     });
 }
 </script>

@@ -10,7 +10,7 @@ use WTSBill\Core\Session;
 use WTSBill\Services\AuthService;
 
 /**
- * Authentication Middleware for WTSBill ERP.
+ * Authentication Middleware for BillPro.
  * Enforces authenticated session boundaries and handles login redirection.
  */
 class AuthenticationMiddleware

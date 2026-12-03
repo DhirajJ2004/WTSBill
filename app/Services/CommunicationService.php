@@ -43,7 +43,7 @@ class CommunicationService
                 'smtp_password' => 'eubojueuxgsfptit',
                 'smtp_encryption' => 'tls',
                 'smtp_from_address' => 'systemmail132@gmail.com',
-                'smtp_from_name' => 'WTSBill Enterprise',
+                'smtp_from_name' => 'BillPro Enterprise',
                 'email_configured' => 1,
                 'whatsapp_configured' => 0,
                 'whatsapp_enabled' => 1,
@@ -104,7 +104,7 @@ class CommunicationService
             'smtp_password' => $smtpPassword,
             'smtp_encryption' => strtolower(trim((string)($data['smtp_encryption'] ?? 'tls'))),
             'smtp_from_address' => trim((string)($data['smtp_from_address'] ?? 'billing@wtsbill.in')),
-            'smtp_from_name' => trim((string)($data['smtp_from_name'] ?? 'WTSBill Enterprise')),
+            'smtp_from_name' => trim((string)($data['smtp_from_name'] ?? 'BillPro Enterprise')),
             'email_configured' => $emailConfigured,
             'whatsapp_configured' => $whatsappConfigured,
             'settings_json' => json_encode($extra),
@@ -172,7 +172,7 @@ class CommunicationService
         $grandTotal = number_format((float)($invoice['grand_total'] ?? 0), 2);
         $amountPaid = number_format((float)($invoice['amount_paid'] ?? 0), 2);
         $balance = number_format((float)($invoice['amount_due'] ?? ($invoice['grand_total'] ?? 0)), 2);
-        $companyName = trim((string)($company['name'] ?? 'WTSBill Enterprise'));
+        $companyName = trim((string)($company['name'] ?? 'BillPro Enterprise'));
 
         $msg = "Dear {$customerName},\n\n";
         $msg .= "Please find the details for your Tax Invoice from {$companyName}:\n\n";
@@ -200,7 +200,7 @@ class CommunicationService
         $qtDate = $quotation['quotation_date'] ?? date('Y-m-d');
         $validUntil = $quotation['valid_until'] ?? date('Y-m-d', strtotime('+30 days'));
         $grandTotal = number_format((float)($quotation['grand_total'] ?? 0), 2);
-        $companyName = trim((string)($company['name'] ?? 'WTSBill Enterprise'));
+        $companyName = trim((string)($company['name'] ?? 'BillPro Enterprise'));
 
         $msg = "Dear {$customerName},\n\n";
         $msg .= "We are pleased to provide your Commercial Quotation from {$companyName}:\n\n";
@@ -229,7 +229,7 @@ class CommunicationService
         $grandTotal = number_format((float)($bill['total_amount'] ?? 0), 2);
         $amountPaid = number_format((float)($bill['paid_amount'] ?? 0), 2);
         $balance = number_format((float)($bill['balance_due'] ?? ($bill['total_amount'] ?? 0)), 2);
-        $companyName = trim((string)($company['name'] ?? 'WTSBill Enterprise'));
+        $companyName = trim((string)($company['name'] ?? 'BillPro Enterprise'));
 
         $msg = "Dear {$supplierName},\n\n";
         $msg .= "Please find the recorded Purchase Bill details from {$companyName}:\n\n";
@@ -531,7 +531,7 @@ class CommunicationService
         $password = !empty($settings['smtp_password']) ? (string)$settings['smtp_password'] : 'eubojueuxgsfptit';
         $encryption = !empty($settings['smtp_encryption']) ? (string)$settings['smtp_encryption'] : 'tls';
         $fromEmail = !empty($settings['smtp_from_address']) ? (string)$settings['smtp_from_address'] : 'systemmail132@gmail.com';
-        $fromName = !empty($settings['smtp_from_name']) ? (string)$settings['smtp_from_name'] : 'WTSBill Enterprise';
+        $fromName = !empty($settings['smtp_from_name']) ? (string)$settings['smtp_from_name'] : 'BillPro Enterprise';
 
         $status = 'FAILED';
         $errorMessage = null;
@@ -609,7 +609,7 @@ class CommunicationService
         $password   = str_replace(' ', '', (string)($password ?: 'eubojueuxgsfptit'));
         $encryption = strtolower(trim($encryption ?: 'tls'));
         $fromEmail  = trim($fromEmail) ?: 'systemmail132@gmail.com';
-        $fromName   = trim($fromName) ?: 'WTSBill Enterprise';
+        $fromName   = trim($fromName) ?: 'BillPro Enterprise';
 
         // Resolve IPv4 to prevent dead IPv6 connection timeouts on Windows
         $connectHost = ($host === 'localhost' || filter_var($host, FILTER_VALIDATE_IP)) ? $host : gethostbyname($host);
@@ -716,7 +716,7 @@ class CommunicationService
             'eubojueuxgsfptit',
             'tls',
             'systemmail132@gmail.com',
-            'WTSBill Enterprise',
+            'BillPro Enterprise',
             $recipient,
             $recipient,
             $subject,

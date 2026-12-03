@@ -91,7 +91,7 @@ class AuthorizationMiddleware
         }
 
         return Response::html(
-            '<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><title>403 Forbidden &mdash; WTSBill ERP</title>' .
+            '<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><title>403 Forbidden &mdash; BillPro</title>' .
             '<style>body{font-family:system-ui,-apple-system,sans-serif;background:#0b1120;color:#f8fafc;display:flex;align-items:center;justify-content:center;height:100vh;margin:0;}' .
             '.card{background:#151f32;padding:2.5rem;border-radius:1rem;text-align:center;max-width:480px;border:1px solid #ef4444;box-shadow:0 20px 40px rgba(0,0,0,0.5);}' .
             'h1{color:#f87171;font-size:1.75rem;margin-bottom:0.5rem;}p{color:#94a3b8;font-size:0.95rem;line-height:1.5;margin-bottom:1.5rem;}' .

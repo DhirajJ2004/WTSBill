@@ -11,7 +11,7 @@ use WTSBill\Core\View;
 use WTSBill\Services\PartyService;
 
 /**
- * Unified Parties Controller for WTSBill ERP.
+ * Unified Parties Controller for BillPro.
  * Serves the single combined Parties table, real-time multi-criteria filtering,
  * server-side pagination, Add/Edit party modals, and 360-degree party profiles.
  */

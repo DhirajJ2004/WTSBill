@@ -73,7 +73,7 @@ class CommunicationController
             return Response::json(['success' => false, 'message' => 'Please provide a valid recipient email address.'], 422);
         }
 
-        $subject = 'WTSBill ERP — Test Email Delivery';
+        $subject = 'BillPro — Test Email Delivery';
         $body = '<h3>WTSBill Communication Engine</h3><p>This is a test email confirming that your SMTP email settings are working properly.</p><p>Sent on ' . date('Y-m-d H:i:s') . '</p>';
 
         $res = CommunicationService::sendEmail(
@@ -113,7 +113,7 @@ class CommunicationController
             return Response::json(['success' => false, 'message' => 'Please provide a test mobile phone number.'], 422);
         }
 
-        $message = "WTSBill ERP — Test Notification.\nYour communication settings are active.";
+        $message = "BillPro — Test Notification.\nYour communication settings are active.";
         $res = CommunicationService::sendWhatsApp($companyId, $branchId, $toPhone, $message, null, 'TEST', 0, (int)(Session::getUserId() ?? 1));
 
         return Response::json([
@@ -151,7 +151,7 @@ class CommunicationController
             [$id]
         );
 
-        $company = Database::selectOne("SELECT * FROM companies WHERE id = ?", [$companyId]) ?? ['name' => 'WTSBill Enterprise'];
+        $company = Database::selectOne("SELECT * FROM companies WHERE id = ?", [$companyId]) ?? ['name' => 'BillPro Enterprise'];
         $commSettings = CommunicationService::getSettings($companyId);
 
         $input = $req->isJson() ? $req->json() : $req->all();
@@ -330,7 +330,7 @@ class CommunicationController
             [$id]
         );
 
-        $company = Database::selectOne("SELECT * FROM companies WHERE id = ?", [$companyId]) ?? ['name' => 'WTSBill Enterprise'];
+        $company = Database::selectOne("SELECT * FROM companies WHERE id = ?", [$companyId]) ?? ['name' => 'BillPro Enterprise'];
         $commSettings = CommunicationService::getSettings($companyId);
 
         $input = $req->isJson() ? $req->json() : $req->all();
@@ -526,7 +526,7 @@ class CommunicationController
             "SELECT ii.*, p.name as product_name FROM invoice_items ii LEFT JOIN products p ON ii.product_id = p.id WHERE ii.invoice_id = ?",
             [$id]
         );
-        $company = Database::selectOne("SELECT * FROM companies WHERE id = ?", [$companyId]) ?? ['name' => 'WTSBill Enterprise'];
+        $company = Database::selectOne("SELECT * FROM companies WHERE id = ?", [$companyId]) ?? ['name' => 'BillPro Enterprise'];
 
         $pdf = PdfGenerator::generateInvoicePdf($invoice, $company, $items);
         $filename = 'Invoice_' . ($invoice['invoice_number'] ?? $id) . '.pdf';
@@ -560,7 +560,7 @@ class CommunicationController
             "SELECT qi.*, p.name as product_name FROM quotation_items qi LEFT JOIN products p ON qi.product_id = p.id WHERE qi.quotation_id = ?",
             [$id]
         );
-        $company = Database::selectOne("SELECT * FROM companies WHERE id = ?", [$companyId]) ?? ['name' => 'WTSBill Enterprise'];
+        $company = Database::selectOne("SELECT * FROM companies WHERE id = ?", [$companyId]) ?? ['name' => 'BillPro Enterprise'];
 
         $pdf = PdfGenerator::generateQuotationPdf($quotation, $company, $items);
         $filename = 'Quotation_' . ($quotation['quotation_number'] ?? $id) . '.pdf';
@@ -600,7 +600,7 @@ class CommunicationController
             "SELECT ii.*, p.name as product_name FROM invoice_items ii LEFT JOIN products p ON ii.product_id = p.id WHERE ii.invoice_id = ?",
             [$id]
         );
-        $company = Database::selectOne("SELECT * FROM companies WHERE id = ?", [(int)$invoice['company_id']]) ?? ['name' => 'WTSBill Enterprise'];
+        $company = Database::selectOne("SELECT * FROM companies WHERE id = ?", [(int)$invoice['company_id']]) ?? ['name' => 'BillPro Enterprise'];
 
         $pdf = PdfGenerator::generateInvoicePdf($invoice, $company, $items);
         $filename = 'Invoice_' . ($invoice['invoice_number'] ?? $id) . '.pdf';
@@ -641,7 +641,7 @@ class CommunicationController
             "SELECT qi.*, p.name as product_name FROM quotation_items qi LEFT JOIN products p ON qi.product_id = p.id WHERE qi.quotation_id = ?",
             [$id]
         );
-        $company = Database::selectOne("SELECT * FROM companies WHERE id = ?", [(int)$quotation['company_id']]) ?? ['name' => 'WTSBill Enterprise'];
+        $company = Database::selectOne("SELECT * FROM companies WHERE id = ?", [(int)$quotation['company_id']]) ?? ['name' => 'BillPro Enterprise'];
 
         $pdf = PdfGenerator::generateQuotationPdf($quotation, $company, $items);
         $filename = 'Quotation_' . ($quotation['quotation_number'] ?? $id) . '.pdf';
@@ -721,7 +721,7 @@ class CommunicationController
             [$id]
         );
 
-        $company = Database::selectOne("SELECT * FROM companies WHERE id = ?", [$companyId]) ?? ['name' => 'WTSBill Enterprise'];
+        $company = Database::selectOne("SELECT * FROM companies WHERE id = ?", [$companyId]) ?? ['name' => 'BillPro Enterprise'];
         $commSettings = CommunicationService::getSettings($companyId);
 
         $input = $req->isJson() ? $req->json() : $req->all();
@@ -871,7 +871,7 @@ class CommunicationController
             "SELECT pi.*, pr.name as product_name FROM purchase_items pi LEFT JOIN products pr ON pi.product_id = pr.id WHERE pi.purchase_id = ?",
             [$id]
         );
-        $company = Database::selectOne("SELECT * FROM companies WHERE id = ?", [$companyId]) ?? ['name' => 'WTSBill Enterprise'];
+        $company = Database::selectOne("SELECT * FROM companies WHERE id = ?", [$companyId]) ?? ['name' => 'BillPro Enterprise'];
 
         $pdf = PdfGenerator::generatePurchaseBillPdf($bill, $company, $items);
         $filename = 'PurchaseBill_' . ($bill['purchase_number'] ?? $id) . '.pdf';
@@ -911,7 +911,7 @@ class CommunicationController
             "SELECT pi.*, pr.name as product_name FROM purchase_items pi LEFT JOIN products pr ON pi.product_id = pr.id WHERE pi.purchase_id = ?",
             [$id]
         );
-        $company = Database::selectOne("SELECT * FROM companies WHERE id = ?", [(int)$bill['company_id']]) ?? ['name' => 'WTSBill Enterprise'];
+        $company = Database::selectOne("SELECT * FROM companies WHERE id = ?", [(int)$bill['company_id']]) ?? ['name' => 'BillPro Enterprise'];
 
         $pdf = PdfGenerator::generatePurchaseBillPdf($bill, $company, $items);
         $filename = 'PurchaseBill_' . ($bill['purchase_number'] ?? $id) . '.pdf';

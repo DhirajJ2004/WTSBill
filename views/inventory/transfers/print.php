@@ -101,7 +101,7 @@
         <table>
             <tr>
                 <td style="vertical-align: top; width: 60%;">
-                    <div class="company-name"><?= htmlspecialchars($company['name'] ?? 'WTSBill Enterprise') ?></div>
+                    <div class="company-name"><?= htmlspecialchars($company['name'] ?? 'BillPro Enterprise') ?></div>
                     <div style="font-size: 10px; color: #475569; margin-top: 3px;">
                         <?= htmlspecialchars($company['address'] ?? '') ?><br>
                         <?= htmlspecialchars($company['city'] ?? '') ?>, <?= htmlspecialchars($company['state'] ?? '') ?> - <?= htmlspecialchars($company['pincode'] ?? '') ?><br>

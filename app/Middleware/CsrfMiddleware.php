@@ -75,12 +75,12 @@ class CsrfMiddleware
 
             return Response::html(
                 '<!DOCTYPE html><html><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">' .
-                '<title>Session Expired — WTSBill ERP</title>' .
-                '<style>body{font-family:system-ui,-apple-system,sans-serif;background:#F7F8F0;color:#1E293B;display:flex;align-items:center;justify-content:center;min-height:100vh;margin:0;padding:1rem;}' .
-                '.card{background:#FFFFFF;padding:2.25rem;border-radius:1rem;text-align:center;max-width:440px;width:100%;border:1.5px solid #7AAACE;box-shadow:0 12px 30px rgba(53,88,114,0.12);}' .
-                'h1{color:#355872;font-size:1.5rem;margin:0 0 0.65rem 0;}p{color:#334155;font-size:0.95rem;line-height:1.5;margin:0 0 0.75rem 0;}' .
-                '.hint{font-size:0.85rem;color:#475569;background:#EBF5FC;padding:0.65rem 0.9rem;border-radius:8px;margin-bottom:1.25rem;}' .
-                '.btn{display:inline-block;background:#355872;color:#FFFFFF;text-decoration:none;font-weight:600;padding:0.6rem 1.25rem;border-radius:8px;}</style></head><body>' .
+                '<title>Session Expired — BillPro</title>' .
+                '<style>body{font-family:system-ui,-apple-system,sans-serif;background:#E6F8FF;color:#1E293B;display:flex;align-items:center;justify-content:center;min-height:100vh;margin:0;padding:1rem;}' .
+                '.card{background:#FFFFFF;padding:2.25rem;border-radius:1rem;text-align:center;max-width:440px;width:100%;border:1.5px solid #A9E4F7;box-shadow:0 12px 30px rgba(16, 78, 111,0.12);}' .
+                'h1{color:#104E6F;font-size:1.5rem;margin:0 0 0.65rem 0;}p{color:#334155;font-size:0.95rem;line-height:1.5;margin:0 0 0.75rem 0;}' .
+                '.hint{font-size:0.85rem;color:#475569;background:#E6F8FF;padding:0.65rem 0.9rem;border-radius:8px;margin-bottom:1.25rem;}' .
+                '.btn{display:inline-block;background:#104E6F;color:#FFFFFF;text-decoration:none;font-weight:600;padding:0.6rem 1.25rem;border-radius:8px;}</style></head><body>' .
                 '<div class="card"><h1>Your session has expired</h1>' .
                 '<p>For your security, this form submission could not be verified.</p>' .
                 '<div class="hint"><strong>Hint:</strong> Refresh the page and submit your form again.</div>' .

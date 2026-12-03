@@ -67,9 +67,13 @@ class AuthController
                 ], 'Authentication successful.');
             }
 
-            // Redirect to intended URL or default to dashboard
-            $intended = Session::get('url.intended', '/');
+            // Redirect to intended URL or default to dashboard (never redirect back to /login or protocol-relative URLs)
+            $intended = (string)Session::get('url.intended', '/');
             Session::remove('url.intended');
+            $intendedPath = (string)(parse_url($intended, PHP_URL_PATH) ?: '/');
+            if ($intended === '' || !str_starts_with($intended, '/') || str_starts_with($intended, '//') || preg_match('#/login/?$#i', $intendedPath)) {
+                $intended = '/';
+            }
 
             return Response::redirect($intended);
 

@@ -1,6 +1,6 @@
 <?php
 /**
- * WTSBill ERP — Payments & Collections Dashboard (Accountant View)
+ * BillPro — Payments & Collections Dashboard (Accountant View)
  * Exclusively displays financial flow, receivables, payables, recent collections and overdue items.
  *
  * @var array $metrics

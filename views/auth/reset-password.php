@@ -6,7 +6,7 @@ $companyLogoUrl = \WTSBill\Services\CompanyBrandingService::getCompanyLogo();
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Set New Password &mdash; WTSBill ERP</title>
+    <title>Set New Password &mdash; BillPro</title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -14,7 +14,7 @@ $companyLogoUrl = \WTSBill\Services\CompanyBrandingService::getCompanyLogo();
         *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
         body {
             font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
-            background-color: #EBF5FC;
+            background-color: #E6F8FF;
             color: #1E293B;
             min-height: 100vh;
             display: flex;
@@ -35,18 +35,18 @@ $companyLogoUrl = \WTSBill\Services\CompanyBrandingService::getCompanyLogo();
         .bg-blob-1 {
             width: 450px; height: 450px;
             top: -100px; left: -100px;
-            background: radial-gradient(circle, #7AAACE 0%, #EBF5FC 70%, rgba(156, 213, 255, 0) 100%);
+            background: radial-gradient(circle, #1E7EA0 0%, #E6F8FF 70%, rgba(169, 228, 247, 0) 100%);
         }
         .bg-blob-2 {
             width: 500px; height: 500px;
             bottom: -120px; right: -120px;
-            background: radial-gradient(circle, #7AAACE 0%, #EBF5FC 70%, rgba(156, 213, 255, 0) 100%);
+            background: radial-gradient(circle, #1E7EA0 0%, #E6F8FF 70%, rgba(169, 228, 247, 0) 100%);
         }
         .card {
             position: relative;
             z-index: 1;
             background: #FFFFFF;
-            border: 2px solid #7AAACE;
+            border: 2px solid #A9E4F7;
             border-radius: 24px;
             width: 100%;
             max-width: 460px;
@@ -65,7 +65,7 @@ $companyLogoUrl = \WTSBill\Services\CompanyBrandingService::getCompanyLogo();
             box-shadow: 0 4px 10px rgba(0, 0, 0, 0.12);
         }
         h1 { font-size: 1.75rem; font-weight: 800; color: #1E293B; margin-bottom: 0.45rem; letter-spacing: -0.02em; }
-        .subtitle { font-size: 0.9rem; color: #2A485E; line-height: 1.45; }
+        .subtitle { font-size: 0.9rem; color: #0B2A3D; line-height: 1.45; }
         .alert {
             padding: 0.8rem 1rem;
             border-radius: 10px;
@@ -73,15 +73,15 @@ $companyLogoUrl = \WTSBill\Services\CompanyBrandingService::getCompanyLogo();
             margin-bottom: 1.5rem;
             line-height: 1.4;
         }
-        .alert-error { background: #FFF5F5; border: 1.5px solid #7AAACE; color: #1E293B; }
-        .alert-success { background: #EBF5FC; border: 1.5px solid #355872; color: #1E293B; }
+        .alert-error { background: #FFF5F5; border: 1.5px solid #A9E4F7; color: #1E293B; }
+        .alert-success { background: #E6F8FF; border: 1.5px solid #104E6F; color: #1E293B; }
         .form-group { margin-bottom: 1.35rem; }
-        label { display: block; font-size: 0.78rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em; color: #2A485E; margin-bottom: 0.45rem; }
+        label { display: block; font-size: 0.78rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em; color: #0B2A3D; margin-bottom: 0.45rem; }
         input[type="email"], input[type="text"], input[type="password"] {
             width: 100%;
             padding: 0.75rem 0.95rem;
             background: #FFFFFF;
-            border: 1.5px solid #7AAACE;
+            border: 1.5px solid #A9E4F7;
             border-radius: 10px;
             color: #1E293B;
             font-family: inherit;
@@ -90,13 +90,13 @@ $companyLogoUrl = \WTSBill\Services\CompanyBrandingService::getCompanyLogo();
             transition: all 0.2s ease;
         }
         input:focus {
-            border-color: #355872;
-            box-shadow: 0 0 0 3px rgba(53, 88, 114, 0.15);
+            border-color: #104E6F;
+            box-shadow: 0 0 0 3px rgba(16, 78, 111, 0.15);
         }
         .btn-submit {
             width: 100%;
             padding: 0.9rem;
-            background: #355872;
+            background: #104E6F;
             color: #FFFFFF;
             border: none;
             border-radius: 10px;
@@ -106,12 +106,12 @@ $companyLogoUrl = \WTSBill\Services\CompanyBrandingService::getCompanyLogo();
             letter-spacing: 0.05em;
             text-transform: uppercase;
             cursor: pointer;
-            box-shadow: 0 8px 20px -4px rgba(53, 88, 114, 0.4);
+            box-shadow: 0 8px 20px -4px rgba(16, 78, 111, 0.4);
             transition: all 0.2s ease;
             margin-top: 0.5rem;
         }
         .btn-submit:hover {
-            background: #2A485E;
+            background: #0B2A3D;
             transform: translateY(-1px);
         }
         .links {
@@ -119,8 +119,8 @@ $companyLogoUrl = \WTSBill\Services\CompanyBrandingService::getCompanyLogo();
             text-align: center;
             font-size: 0.88rem;
         }
-        .links a { color: #355872; text-decoration: none; font-weight: 600; }
-        .links a:hover { color: #2A485E; text-decoration: underline; }
+        .links a { color: #104E6F; text-decoration: none; font-weight: 600; }
+        .links a:hover { color: #0B2A3D; text-decoration: underline; }
     </style>
 </head>
 <body>

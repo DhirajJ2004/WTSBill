@@ -1,6 +1,6 @@
 /* ============================================================================
    WTSBill ERP — CA-Friendly Financial & Compliance Report Stylesheet
-   Palette: Primary #355872 | Secondary #7AAACE | Accent #9CD5FF | Bg #F7F8F0
+   Palette: Primary #104E6F | Secondary #1E7EA0 | Accent #A9E4F7 | Bg #E6F8FF
    ============================================================================ */
 
 .ca-report-container {
@@ -28,7 +28,7 @@
 .ca-page-title {
     font-size: 1.45rem;
     font-weight: 700;
-    color: #355872;
+    color: #104E6F;
     margin: 0;
     letter-spacing: -0.01em;
 }
@@ -41,9 +41,9 @@
     font-weight: 600;
     padding: 0.2rem 0.65rem;
     border-radius: 999px;
-    background: #EBF5FC;
-    color: #355872;
-    border: 1px solid #9CD5FF;
+    background: #E6F8FF;
+    color: #104E6F;
+    border: 1px solid #A9E4F7;
 }
 
 .ca-badge-pill.is-success {
@@ -93,24 +93,24 @@
 }
 
 .ca-btn-primary {
-    background: #355872;
+    background: #104E6F;
     color: #FFFFFF;
-    border-color: #2A485E;
+    border-color: #0B2A3D;
 }
 
 .ca-btn-primary:hover {
-    background: #2A485E;
+    background: #0B2A3D;
     color: #FFFFFF;
 }
 
 .ca-btn-secondary {
-    background: #EBF5FC;
-    color: #355872;
-    border-color: #7AAACE;
+    background: #E6F8FF;
+    color: #104E6F;
+    border-color: #A9E4F7;
 }
 
 .ca-btn-secondary:hover {
-    background: #9CD5FF;
+    background: #A9E4F7;
     color: #1E293B;
 }
 
@@ -122,7 +122,7 @@
 
 .ca-btn-outline:hover {
     background: #F8FAFC;
-    border-color: #7AAACE;
+    border-color: #A9E4F7;
 }
 
 /* Filter Toolbar */
@@ -152,7 +152,7 @@
 .ca-filter-field label {
     font-size: 0.72rem;
     font-weight: 700;
-    color: #355872;
+    color: #104E6F;
     text-transform: uppercase;
     letter-spacing: 0.04em;
 }
@@ -169,14 +169,14 @@
 
 .ca-filter-field input:focus,
 .ca-filter-field select:focus {
-    outline: 2px solid #9CD5FF;
-    border-color: #355872;
+    outline: 2px solid #A9E4F7;
+    border-color: #104E6F;
 }
 
 /* Company & Report Meta Strip */
 .ca-doc-header-card {
     background: #FFFFFF;
-    border: 1.5px solid #7AAACE;
+    border: 1.5px solid #A9E4F7;
     border-radius: 10px;
     padding: 1rem 1.25rem;
     margin-bottom: 1.15rem;
@@ -206,7 +206,7 @@
 .ca-doc-company-name {
     font-size: 1.05rem;
     font-weight: 700;
-    color: #355872;
+    color: #104E6F;
     margin: 0;
 }
 
@@ -225,7 +225,7 @@
 }
 
 .ca-doc-meta-right strong {
-    color: #355872;
+    color: #104E6F;
 }
 
 /* Summary KPI Strip */
@@ -239,13 +239,13 @@
 .ca-summary-card {
     background: #FFFFFF;
     border: 1px solid #E2E8F0;
-    border-left: 4px solid #355872;
+    border-left: 4px solid #104E6F;
     border-radius: 8px;
     padding: 0.85rem 1rem;
     box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
 }
 
-.ca-summary-card.accent-secondary { border-left-color: #7AAACE; }
+.ca-summary-card.accent-secondary { border-left-color: #A9E4F7; }
 .ca-summary-card.accent-success { border-left-color: #16A34A; }
 .ca-summary-card.accent-warning { border-left-color: #D97706; }
 .ca-summary-card.accent-danger { border-left-color: #DC2626; }
@@ -283,8 +283,8 @@
 }
 
 .ca-statement-card-header {
-    background: #EBF5FC;
-    border-bottom: 1.5px solid #7AAACE;
+    background: #E6F8FF;
+    border-bottom: 1.5px solid #A9E4F7;
     padding: 0.75rem 1.15rem;
     display: flex;
     justify-content: space-between;
@@ -296,7 +296,7 @@
 .ca-statement-card-title {
     font-size: 0.95rem;
     font-weight: 700;
-    color: #355872;
+    color: #104E6F;
     margin: 0;
 }
 
@@ -313,14 +313,14 @@
 }
 
 .ca-table thead th {
-    background: #F7F8F0;
-    color: #355872;
+    background: #E6F8FF;
+    color: #104E6F;
     font-size: 0.73rem;
     font-weight: 700;
     text-transform: uppercase;
     letter-spacing: 0.04em;
     padding: 0.65rem 0.85rem;
-    border-bottom: 2px solid #7AAACE;
+    border-bottom: 2px solid #A9E4F7;
     text-align: left;
     white-space: nowrap;
 }
@@ -343,14 +343,14 @@
 }
 
 .ca-table tr.ca-group-row td {
-    background: #EBF5FC;
-    color: #355872;
+    background: #E6F8FF;
+    color: #104E6F;
     font-weight: 700;
     font-size: 0.8rem;
     text-transform: uppercase;
     letter-spacing: 0.03em;
-    border-top: 1px solid #7AAACE;
-    border-bottom: 1px solid #7AAACE;
+    border-top: 1px solid #A9E4F7;
+    border-bottom: 1px solid #A9E4F7;
 }
 
 .ca-table tr.ca-subtotal-row td {
@@ -363,12 +363,12 @@
 
 .ca-table tfoot tr.ca-grand-total-row td,
 .ca-table tr.ca-grand-total-row td {
-    background: #355872;
+    background: #104E6F;
     color: #FFFFFF;
     font-weight: 700;
     font-size: 0.88rem;
-    border-top: 2px solid #253E52;
-    border-bottom: 2px solid #253E52;
+    border-top: 2px solid #0B2A3D;
+    border-bottom: 2px solid #0B2A3D;
     padding: 0.72rem 0.85rem;
 }
 

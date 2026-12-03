@@ -647,7 +647,7 @@ class PurchaseService
         if ($format !== 'excel') {
             $html .= '<div class="print-btn-bar no-print"><button class="btn-print" onclick="window.print()">🖨️ Print Complete Register (' . count($rows) . ' Bills)</button></div>';
         }
-        $html .= '<h2 style="margin: 0 0 4px 0; color: #0f172a;">WTSBill ERP — Purchase Bills & Accounts Payable</h2>';
+        $html .= '<h2 style="margin: 0 0 4px 0; color: #0f172a;">BillPro — Purchase Bills & Accounts Payable</h2>';
         $html .= '<p style="margin: 0 0 10px 0; color: #64748b; font-size: 11px;">Generated on ' . date('d-m-Y H:i') . ' | Total Records: ' . count($rows) . '</p>';
         $html .= '<table><thead><tr><th>Bill #</th><th>Supplier</th><th>Vendor Invoice #</th><th>Bill Date</th><th>Due Date</th><th style="text-align: right;">Total Amount</th><th style="text-align: right;">Paid Amount</th><th style="text-align: right;">Balance Due</th><th>Status</th></tr></thead><tbody>';
         foreach ($rows as $r) {

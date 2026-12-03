@@ -1,6 +1,6 @@
 <?php
 /**
- * WTSBill ERP — Stock Adjustments & Warehouse Balances (Business-Grade Inventory Screen)
+ * BillPro — Stock Adjustments & Warehouse Balances (Business-Grade Inventory Screen)
  *
  * @var array $initialBalances
  * @var array $initialHistory
@@ -1940,16 +1940,16 @@ $ledgerList = $initialLedger['rows'] ?? $initialLedger['data'] ?? [];
 
             this.updateAdjustmentPreview();
 
-            if (window.WTSBill && window.WTSBill.Modal) {
-                window.WTSBill.Modal.open('stock-modal');
+            if (window.WTSBill && window.BillPro.Modal) {
+                window.BillPro.Modal.open('stock-modal');
             } else {
                 document.getElementById('stock-modal').classList.add('active');
             }
         },
 
         closeAdjustmentModal: function() {
-            if (window.WTSBill && window.WTSBill.Modal) {
-                window.WTSBill.Modal.close('stock-modal');
+            if (window.WTSBill && window.BillPro.Modal) {
+                window.BillPro.Modal.close('stock-modal');
             } else {
                 const m = document.getElementById('stock-modal');
                 if (m) m.classList.remove('active');
@@ -2058,8 +2058,8 @@ $ledgerList = $initialLedger['rows'] ?? $initialLedger['data'] ?? [];
 
                 if (resp.ok && res.success) {
                     this.closeAdjustmentModal();
-                    if (window.WTSBill && window.WTSBill.Toast) {
-                        window.WTSBill.Toast.show(res.message || 'Stock adjustment posted successfully!', 'success');
+                    if (window.WTSBill && window.BillPro.Toast) {
+                        window.BillPro.Toast.show(res.message || 'Stock adjustment posted successfully!', 'success');
                     }
                     this.fetchData();
                 } else {
@@ -2108,16 +2108,16 @@ $ledgerList = $initialLedger['rows'] ?? $initialLedger['data'] ?? [];
             const availSpan = document.getElementById('trans-avail-span');
             if (availSpan) availSpan.textContent = availQty || 0;
 
-            if (window.WTSBill && window.WTSBill.Modal) {
-                window.WTSBill.Modal.open('transfer-modal');
+            if (window.WTSBill && window.BillPro.Modal) {
+                window.BillPro.Modal.open('transfer-modal');
             } else {
                 document.getElementById('transfer-modal').classList.add('active');
             }
         },
 
         closeTransferModal: function() {
-            if (window.WTSBill && window.WTSBill.Modal) {
-                window.WTSBill.Modal.close('transfer-modal');
+            if (window.WTSBill && window.BillPro.Modal) {
+                window.BillPro.Modal.close('transfer-modal');
             } else {
                 const m = document.getElementById('transfer-modal');
                 if (m) m.classList.remove('active');
@@ -2144,8 +2144,8 @@ $ledgerList = $initialLedger['rows'] ?? $initialLedger['data'] ?? [];
                 const res = await resp.json();
                 if (resp.ok && res.success) {
                     this.closeTransferModal();
-                    if (window.WTSBill && window.WTSBill.Toast) {
-                        window.WTSBill.Toast.show('Inter-warehouse transfer executed successfully!', 'success');
+                    if (window.WTSBill && window.BillPro.Toast) {
+                        window.BillPro.Toast.show('Inter-warehouse transfer executed successfully!', 'success');
                     }
                     this.fetchData();
                 } else {
@@ -2207,16 +2207,16 @@ $ledgerList = $initialLedger['rows'] ?? $initialLedger['data'] ?? [];
                 </div>
             `;
 
-            if (window.WTSBill && window.WTSBill.Modal) {
-                window.WTSBill.Modal.open('item-details-modal');
+            if (window.WTSBill && window.BillPro.Modal) {
+                window.BillPro.Modal.open('item-details-modal');
             } else {
                 document.getElementById('item-details-modal').classList.add('active');
             }
         },
 
         closeItemDetails: function() {
-            if (window.WTSBill && window.WTSBill.Modal) {
-                window.WTSBill.Modal.close('item-details-modal');
+            if (window.WTSBill && window.BillPro.Modal) {
+                window.BillPro.Modal.close('item-details-modal');
             } else {
                 const m = document.getElementById('item-details-modal');
                 if (m) m.classList.remove('active');

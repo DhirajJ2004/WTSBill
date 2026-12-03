@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace WTSBill\Core;
 
 /**
- * Secure Native Session Manager for WTSBill ERP.
+ * Secure Native Session Manager for BillPro.
  * Handles HttpOnly cookies, SameSite enforcement, CSRF tokens, flash messages, and multi-tenant scoping.
  */
 class Session

@@ -9,7 +9,7 @@ use WTSBill\Core\Session;
 use WTSBill\Exceptions\DatabaseException;
 
 /**
- * Base Repository for WTSBill ERP Data Access Layer.
+ * Base Repository for BillPro Data Access Layer.
  * Provides parameterized CRUD, pagination, and transparent multi-tenant isolation.
  */
 abstract class BaseRepository

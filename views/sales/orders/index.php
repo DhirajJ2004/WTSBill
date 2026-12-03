@@ -1,6 +1,6 @@
 <?php
 /**
- * WTSBill ERP — Sales Orders Directory View
+ * BillPro — Sales Orders Directory View
  *
  * @var array $orders
  * @var array $counts

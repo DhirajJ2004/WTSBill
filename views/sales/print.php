@@ -1,6 +1,6 @@
 <?php
 /**
- * WTSBill ERP — Tax Invoice Printable Document Template (A4 Portrait)
+ * BillPro — Tax Invoice Printable Document Template (A4 Portrait)
  * Pixel-accurate implementation matching WIS TECHNOSAVVY PVT LTD reference format.
  * Dompdf 3.1 & Browser Print 100% Single-Page Compatible (Table-based layout).
  *
@@ -589,10 +589,10 @@ $fallbackStampSrc = $resolvePrintImage($seller['stamp_url'] ?? null, 'assets/ima
     <div class="screen-toolbar no-print">
         <div style="display: flex; align-items: center; gap: 12px;">
             <a href="<?= app_url($isQuotation ? '/sales/quotations' : '/sales/invoices') ?>">&larr; Back to <?= $isQuotation ? 'Quotations' : 'Invoices' ?></a>
-            <span style="font-weight: 600; font-size: 13px;">WTSBill ERP — <?= e($docTitleShort) ?> Preview</span>
+            <span style="font-weight: 600; font-size: 13px;">BillPro — <?= e($docTitleShort) ?> Preview</span>
         </div>
         <div style="display: flex; align-items: center; gap: 12px;">
-            <button type="button" class="btn-share" onclick="window.openShareModal('<?= $isQuotation ? 'QUOTATION' : 'INVOICE' ?>', <?= (int)$invoice['id'] ?>, '<?= e(addslashes($invoice['invoice_number'])) ?>', '<?= e(addslashes($buyer['name'] ?? '')) ?>', '<?= e(addslashes($buyer['phone'] ?? '')) ?>', '<?= e(addslashes($buyer['email'] ?? '')) ?>', <?= (float)$invoice['grand_total'] ?>)" style="background: #355872; border: 1px solid #253E52; color: #fff; padding: 6px 14px; border-radius: 6px; font-weight: 600; font-size: 13px; cursor: pointer; display: inline-flex; align-items: center; gap: 6px;">
+            <button type="button" class="btn-share" onclick="window.openShareModal('<?= $isQuotation ? 'QUOTATION' : 'INVOICE' ?>', <?= (int)$invoice['id'] ?>, '<?= e(addslashes($invoice['invoice_number'])) ?>', '<?= e(addslashes($buyer['name'] ?? '')) ?>', '<?= e(addslashes($buyer['phone'] ?? '')) ?>', '<?= e(addslashes($buyer['email'] ?? '')) ?>', <?= (float)$invoice['grand_total'] ?>)" style="background: #104E6F; border: 1px solid #0B2A3D; color: #fff; padding: 6px 14px; border-radius: 6px; font-weight: 600; font-size: 13px; cursor: pointer; display: inline-flex; align-items: center; gap: 6px;">
                 <span>📤</span> Share (WhatsApp / Email)
             </button>
             <a href="<?= app_url(($isQuotation ? '/sales/quotations/' : '/sales/invoices/') . (int)$invoice['id'] . '/pdf?download=1') ?>" download="<?= $isQuotation ? 'Quotation_' : 'Invoice_' ?><?= e($invoice['invoice_number']) ?>.pdf" style="background: #334155; border: 1px solid #475569; color: #fff; padding: 6px 12px; border-radius: 6px; font-weight: 600; font-size: 13px; text-decoration: none; display: inline-flex; align-items: center; gap: 6px;">

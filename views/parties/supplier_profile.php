@@ -1,6 +1,6 @@
 <?php
 /**
- * WTSBill ERP — Complete 360-Degree Supplier Profile & Vendor Ledger
+ * BillPro — Complete 360-Degree Supplier Profile & Vendor Ledger
  *
  * @var array $supplier
  * @var array $stats

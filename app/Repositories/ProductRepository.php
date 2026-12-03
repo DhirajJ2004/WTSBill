@@ -8,7 +8,7 @@ use WTSBill\Core\Database;
 use WTSBill\Core\Session;
 
 /**
- * Product Repository for WTSBill ERP.
+ * Product Repository for BillPro.
  * Handles entity persistence, SKU uniqueness checks, search, and catalog queries.
  */
 class ProductRepository extends BaseRepository
