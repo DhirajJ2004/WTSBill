@@ -663,8 +663,8 @@ window.submitInvoicePayment = async function(event) {
 
         const data = await resp.json();
         if (data.success) {
-            if (window.WTSBill && window.BillPro.Toast) {
-                window.BillPro.Toast.show(data.message || 'Payment recorded successfully!', 'success');
+            if (window.WTSBill && window.WTSBill.Toast) {
+                window.WTSBill.Toast.show(data.message || 'Payment recorded successfully!', 'success');
             }
             window.closeRecordInvoicePaymentModal();
             setTimeout(() => window.location.reload(), 400);

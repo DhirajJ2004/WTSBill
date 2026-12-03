@@ -277,8 +277,8 @@ window.deleteItem = function(id, name) {
         return data;
     })
     .then(data => {
-        if (window.WTSBill && window.BillPro.Toast) {
-            window.BillPro.Toast.show(data.message || 'Product deleted successfully.', 'success');
+        if (window.WTSBill && window.WTSBill.Toast) {
+            window.WTSBill.Toast.show(data.message || 'Product deleted successfully.', 'success');
         }
 
         const row = document.getElementById('item-row-' + id);

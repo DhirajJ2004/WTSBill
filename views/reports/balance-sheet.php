@@ -136,15 +136,15 @@ $hasComparison = ($activeCompare !== 'none');
                     </svg>
                 </button>
                 <div id="bs-export-menu" class="dropdown-menu export-menu" style="min-width: 170px;">
-                    <button type="button" class="dropdown-item" onclick="BillPro.BalanceSheet.export('pdf')">
+                    <button type="button" class="dropdown-item" onclick="WTSBill.BalanceSheet.export('pdf')">
                         <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#ef4444" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline><line x1="16" y1="13" x2="8" y2="13"></line><line x1="16" y1="17" x2="8" y2="17"></line><polyline points="10 9 9 9 8 9"></polyline></svg>
                         <span>PDF Document</span>
                     </button>
-                    <button type="button" class="dropdown-item" onclick="BillPro.BalanceSheet.export('xlsx')">
+                    <button type="button" class="dropdown-item" onclick="WTSBill.BalanceSheet.export('xlsx')">
                         <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#10b981" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline><line x1="8" y1="13" x2="16" y2="17"></line><line x1="16" y1="13" x2="8" y2="17"></line></svg>
                         <span>Excel Spreadsheet (.xlsx)</span>
                     </button>
-                    <button type="button" class="dropdown-item" onclick="BillPro.BalanceSheet.export('csv')">
+                    <button type="button" class="dropdown-item" onclick="WTSBill.BalanceSheet.export('csv')">
                         <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#0ea5e9" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline><line x1="16" y1="13" x2="8" y2="13"></line><line x1="16" y1="17" x2="8" y2="17"></line></svg>
                         <span>CSV Data Stream</span>
                     </button>
@@ -206,7 +206,7 @@ $hasComparison = ($activeCompare !== 'none');
                                     </td>
                                 </tr>
                                 <?php foreach ($grp['accounts'] as $acc): ?>
-                                    <tr class="statement-row clickable-account-row" data-account-id="<?= (int)$acc['id'] ?>" data-account-code="<?= e($acc['code']) ?>" data-account-name="<?= e($acc['name']) ?>" onclick="BillPro.BalanceSheet.openQuickLedger(<?= (int)$acc['id'] ?>, '<?= e(addslashes($acc['code'])) ?>', '<?= e(addslashes($acc['name'])) ?>')" style="cursor: pointer;" title="Click to view transaction ledger">
+                                    <tr class="statement-row clickable-account-row" data-account-id="<?= (int)$acc['id'] ?>" data-account-code="<?= e($acc['code']) ?>" data-account-name="<?= e($acc['name']) ?>" onclick="WTSBill.BalanceSheet.openQuickLedger(<?= (int)$acc['id'] ?>, '<?= e(addslashes($acc['code'])) ?>', '<?= e(addslashes($acc['name'])) ?>')" style="cursor: pointer;" title="Click to view transaction ledger">
                                         <td class="cell-name">
                                             <a href="/accounting/ledger?account_id=<?= (int)$acc['id'] ?>&as_of=<?= e($asOf) ?>&branch_id=<?= (int)($activeBranchId ?? 0) ?>" class="account-link" onclick="event.stopPropagation();" style="text-decoration: none; color: inherit; display: inline-flex; align-items: center; gap: 0.35rem;">
                                                 <span class="account-bullet">•</span>
@@ -295,7 +295,7 @@ $hasComparison = ($activeCompare !== 'none');
                                     </td>
                                 </tr>
                                 <?php foreach ($grp['accounts'] as $acc): ?>
-                                    <tr class="statement-row clickable-account-row" data-account-id="<?= (int)$acc['id'] ?>" data-account-code="<?= e($acc['code']) ?>" data-account-name="<?= e($acc['name']) ?>" <?php if ((int)$acc['id'] > 0): ?>onclick="BillPro.BalanceSheet.openQuickLedger(<?= (int)$acc['id'] ?>, '<?= e(addslashes($acc['code'])) ?>', '<?= e(addslashes($acc['name'])) ?>')" style="cursor: pointer;" title="Click to view transaction ledger"<?php endif; ?>>
+                                    <tr class="statement-row clickable-account-row" data-account-id="<?= (int)$acc['id'] ?>" data-account-code="<?= e($acc['code']) ?>" data-account-name="<?= e($acc['name']) ?>" <?php if ((int)$acc['id'] > 0): ?>onclick="WTSBill.BalanceSheet.openQuickLedger(<?= (int)$acc['id'] ?>, '<?= e(addslashes($acc['code'])) ?>', '<?= e(addslashes($acc['name'])) ?>')" style="cursor: pointer;" title="Click to view transaction ledger"<?php endif; ?>>
                                         <td class="cell-name">
                                             <?php if ((int)$acc['id'] > 0): ?>
                                                 <a href="/accounting/ledger?account_id=<?= (int)$acc['id'] ?>&as_of=<?= e($asOf) ?>&branch_id=<?= (int)($activeBranchId ?? 0) ?>" class="account-link" onclick="event.stopPropagation();" style="text-decoration: none; color: inherit; display: inline-flex; align-items: center; gap: 0.35rem;">
@@ -729,14 +729,14 @@ $hasComparison = ($activeCompare !== 'none');
 </style>
 
 <!-- Quick Transaction Ledger Modal (Feature 1.2) -->
-<div id="accountLedgerModal" style="display: none; position: fixed; inset: 0; background: rgba(0, 0, 0, 0.6); z-index: 9999; align-items: center; justify-content: center; padding: 1.5rem;" onclick="if(event.target === this) BillPro.BalanceSheet.closeQuickLedger()">
+<div id="accountLedgerModal" style="display: none; position: fixed; inset: 0; background: rgba(0, 0, 0, 0.6); z-index: 9999; align-items: center; justify-content: center; padding: 1.5rem;" onclick="if(event.target === this) WTSBill.BalanceSheet.closeQuickLedger()">
     <div class="card" style="width: 100%; max-width: 900px; max-height: 90vh; display: flex; flex-direction: column; overflow: hidden; box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.3);">
         <div class="card-header" style="display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid var(--border-color, #e2e8f0); padding: 1rem 1.25rem;">
             <div>
                 <h3 class="card-title" id="modalLedgerTitle" style="font-size: 1.15rem; margin: 0;">Account Ledger</h3>
                 <small style="color: var(--color-muted);">Underlying double-entry transactions &amp; audit trail</small>
             </div>
-            <button type="button" class="btn btn-secondary" onclick="BillPro.BalanceSheet.closeQuickLedger()" style="padding: 0.25rem 0.6rem; font-size: 1.1rem; line-height: 1;">&times;</button>
+            <button type="button" class="btn btn-secondary" onclick="WTSBill.BalanceSheet.closeQuickLedger()" style="padding: 0.25rem 0.6rem; font-size: 1.1rem; line-height: 1;">&times;</button>
         </div>
         <div class="card-body" style="overflow-y: auto; padding: 1rem 1.25rem; flex: 1;">
             <table class="table" style="width: 100%; font-size: 0.85rem;">
@@ -759,7 +759,7 @@ $hasComparison = ($activeCompare !== 'none');
         <div class="card-footer" style="display: flex; justify-content: space-between; align-items: center; padding: 0.85rem 1.25rem; border-top: 1px solid var(--border-color, #e2e8f0); background: var(--bg-surface, #f8fafc);">
             <div style="font-size: 0.8rem; color: var(--color-muted);">Showing recent 10 transactions. Click below for full ledger with filters &amp; exports.</div>
             <div style="display: flex; gap: 0.5rem;">
-                <button type="button" class="btn btn-secondary" onclick="BillPro.BalanceSheet.closeQuickLedger()">Close</button>
+                <button type="button" class="btn btn-secondary" onclick="WTSBill.BalanceSheet.closeQuickLedger()">Close</button>
                 <a href="#" id="modalLedgerFullLink" class="btn btn-primary" style="text-decoration: none;">View Full Ledger Page &rarr;</a>
             </div>
         </div>
@@ -962,8 +962,8 @@ $hasComparison = ($activeCompare !== 'none');
             })
             .catch(err => {
                 this.state.loading = false;
-                if (window.WTSBill && BillPro.Toast) {
-                    BillPro.Toast.show(`Failed to reload balance sheet: ${err.message}`, 'danger');
+                if (window.WTSBill && WTSBill.Toast) {
+                    WTSBill.Toast.show(`Failed to reload balance sheet: ${err.message}`, 'danger');
                 } else {
                     console.error('Balance sheet reload failed:', err);
                 }
@@ -1157,7 +1157,7 @@ $hasComparison = ($activeCompare !== 'none');
                            </a>`
                         : `<span class="account-bullet">•</span><span>${this.escape(acc.name)}</span>${codeHtml}`;
 
-                    const rowClick = (acc.id > 0) ? `onclick="BillPro.BalanceSheet.openQuickLedger(${acc.id}, '${this.escape(acc.code)}', '${this.escape(acc.name)}')" style="cursor:pointer;"` : '';
+                    const rowClick = (acc.id > 0) ? `onclick="WTSBill.BalanceSheet.openQuickLedger(${acc.id}, '${this.escape(acc.code)}', '${this.escape(acc.name)}')" style="cursor:pointer;"` : '';
 
                     html += `
                         <tr class="statement-row clickable-account-row" ${rowClick} title="Click to view transaction ledger">
@@ -1294,7 +1294,7 @@ $hasComparison = ($activeCompare !== 'none');
 
     // Expose on WTSBill global namespace
     window.WTSBill = window.BillPro || {};
-    window.BillPro.BalanceSheet = BalanceSheet;
+    window.WTSBill.BalanceSheet = BalanceSheet;
 
     // Auto-initialize when DOM is ready
     if (document.readyState === 'loading') {

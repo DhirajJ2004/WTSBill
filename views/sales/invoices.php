@@ -503,8 +503,8 @@ $buildQuery = function(array $overrides = []) use ($currentStatus, $searchVal, $
     let currentModalInvoiceNumber = '';
 
     document.addEventListener('DOMContentLoaded', function() {
-        if (window.WTSBill && window.BillPro.Tables) {
-            window.BillPro.Tables.filter('invoice-search', 'invoices-table');
+        if (window.WTSBill && window.WTSBill.Tables) {
+            window.WTSBill.Tables.filter('invoice-search', 'invoices-table');
         }
 
         document.addEventListener('keydown', function(e) {
@@ -522,8 +522,8 @@ $buildQuery = function(array $overrides = []) use ($currentStatus, $searchVal, $
         document.getElementById('inv-loading').style.display = 'block';
         document.getElementById('inv-details').style.display = 'none';
 
-        if (window.WTSBill && window.BillPro.Modal) {
-            window.BillPro.Modal.open('invoice-view-modal');
+        if (window.WTSBill && window.WTSBill.Modal) {
+            window.WTSBill.Modal.open('invoice-view-modal');
         } else {
             document.getElementById('invoice-view-modal').classList.add('active');
         }
@@ -706,8 +706,8 @@ $buildQuery = function(array $overrides = []) use ($currentStatus, $searchVal, $
     };
 
     window.closeInvoiceModal = function() {
-        if (window.WTSBill && window.BillPro.Modal) {
-            window.BillPro.Modal.close('invoice-view-modal');
+        if (window.WTSBill && window.WTSBill.Modal) {
+            window.WTSBill.Modal.close('invoice-view-modal');
         } else {
             document.getElementById('invoice-view-modal').classList.remove('active');
         }
@@ -740,15 +740,15 @@ $buildQuery = function(array $overrides = []) use ($currentStatus, $searchVal, $
         .then(res => res.json())
         .then(data => {
             if (data.success) {
-                if (window.WTSBill && window.BillPro.Toast) {
-                    window.BillPro.Toast.show(data.message || 'Invoice deleted successfully.', 'success');
+                if (window.WTSBill && window.WTSBill.Toast) {
+                    window.WTSBill.Toast.show(data.message || 'Invoice deleted successfully.', 'success');
                 }
                 const row = document.getElementById('invoice-row-' + id);
                 if (row) row.remove();
                 setTimeout(() => window.location.reload(), 400);
             } else {
-                if (window.WTSBill && window.BillPro.Toast) {
-                    window.BillPro.Toast.show(data.message || 'Failed to delete invoice.', 'danger');
+                if (window.WTSBill && window.WTSBill.Toast) {
+                    window.WTSBill.Toast.show(data.message || 'Failed to delete invoice.', 'danger');
                 }
             }
         })
@@ -851,8 +851,8 @@ $buildQuery = function(array $overrides = []) use ($currentStatus, $searchVal, $
 
             const data = await resp.json();
             if (data.success) {
-                if (window.WTSBill && window.BillPro.Toast) {
-                    window.BillPro.Toast.show(data.message || 'Payment recorded successfully!', 'success');
+                if (window.WTSBill && window.WTSBill.Toast) {
+                    window.WTSBill.Toast.show(data.message || 'Payment recorded successfully!', 'success');
                 }
                 window.closeRecordPaymentModal();
                 setTimeout(() => window.location.reload(), 400);

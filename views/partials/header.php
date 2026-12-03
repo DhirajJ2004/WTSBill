@@ -95,7 +95,7 @@ if (strlen($initials) === 1) {
                     <div class="branch-menu-list" id="header-branch-list" style="padding: 0.35rem; max-height: 280px; overflow-y: auto;">
                         <?php $isAllBranches = ((int)$activeBranchId === 0); ?>
                         <div class="branch-menu-item-wrap" id="branch-item-wrap-0" style="margin-bottom: 4px; border-bottom: 1px solid var(--border); padding-bottom: 4px;">
-                            <form action="/branches/switch" method="POST" onsubmit="if(window.WTSBill && BillPro.Branch){ BillPro.Branch.switch(0, 'All Branches (Overall Revenue)'); return false; }" style="margin: 0; padding: 0; width: 100%;">
+                            <form action="/branches/switch" method="POST" onsubmit="if(window.WTSBill && WTSBill.Branch){ WTSBill.Branch.switch(0, 'All Branches (Overall Revenue)'); return false; }" style="margin: 0; padding: 0; width: 100%;">
                                 <input type="hidden" name="_csrf_token" value="<?= e(Session::csrfToken()) ?>">
                                 <input type="hidden" name="branch_id" value="0">
                                 <button type="submit"
@@ -123,7 +123,7 @@ if (strlen($initials) === 1) {
                             ?>
                             <div class="branch-menu-item-wrap" id="branch-item-wrap-<?= $bId ?>" style="margin-bottom: 2px;">
                                 <?php if ($bActive): ?>
-                                    <form action="/branches/switch" method="POST" onsubmit="if(window.WTSBill && BillPro.Branch){ BillPro.Branch.switch(<?= $bId ?>, '<?= e(addslashes($branch['name'])) ?>'); return false; }" style="margin: 0; padding: 0; width: 100%;">
+                                    <form action="/branches/switch" method="POST" onsubmit="if(window.WTSBill && WTSBill.Branch){ WTSBill.Branch.switch(<?= $bId ?>, '<?= e(addslashes($branch['name'])) ?>'); return false; }" style="margin: 0; padding: 0; width: 100%;">
                                         <input type="hidden" name="_csrf_token" value="<?= e(Session::csrfToken()) ?>">
                                         <input type="hidden" name="branch_id" value="<?= $bId ?>">
                                         <button type="submit" 
@@ -569,7 +569,7 @@ window.handleAddBranchSubmit = function(e) {
         pincode: pinVal
     };
 
-    var fetchFn = (window.WTSBill && BillPro.Http && BillPro.Http.fetchWithCsrf) ? BillPro.Http.fetchWithCsrf : (window.fetchWithCsrf || fetch);
+    var fetchFn = (window.WTSBill && WTSBill.Http && WTSBill.Http.fetchWithCsrf) ? WTSBill.Http.fetchWithCsrf : (window.fetchWithCsrf || fetch);
 
     fetchFn('/branches', {
         method: 'POST',
@@ -597,8 +597,8 @@ window.handleAddBranchSubmit = function(e) {
             }
             if (window.Toast && window.Toast.show) {
                 window.Toast.show(result.data.message || 'Branch created successfully.', 'success');
-            } else if (window.WTSBill && BillPro.Toast && BillPro.Toast.show) {
-                BillPro.Toast.show(result.data.message || 'Branch created successfully.', 'success');
+            } else if (window.WTSBill && WTSBill.Toast && WTSBill.Toast.show) {
+                WTSBill.Toast.show(result.data.message || 'Branch created successfully.', 'success');
             }
 
             // Refresh branch list without page reload
@@ -651,7 +651,7 @@ window.handleAddBranchSubmit = function(e) {
 };
 
 window.refreshBranchDropdown = function(newBranch) {
-    var fetchFn = (window.WTSBill && BillPro.Http && BillPro.Http.fetchWithCsrf) ? BillPro.Http.fetchWithCsrf : (window.fetchWithCsrf || fetch);
+    var fetchFn = (window.WTSBill && WTSBill.Http && WTSBill.Http.fetchWithCsrf) ? WTSBill.Http.fetchWithCsrf : (window.fetchWithCsrf || fetch);
     
     fetchFn('/api/branches', {
         headers: { 'Accept': 'application/json' }
@@ -678,7 +678,7 @@ window.refreshBranchDropdown = function(newBranch) {
 
                 html += '<div class="branch-menu-item-wrap" id="branch-item-wrap-' + bId + '" style="margin-bottom: 2px;">';
                 if (isActive) {
-                    html += '<form action="/branches/switch" method="POST" onsubmit="if(window.WTSBill && BillPro.Branch){ BillPro.Branch.switch(' + bId + ', \'' + safeName + '\'); return false; }" style="margin: 0; padding: 0; width: 100%;">';
+                    html += '<form action="/branches/switch" method="POST" onsubmit="if(window.WTSBill && WTSBill.Branch){ WTSBill.Branch.switch(' + bId + ', \'' + safeName + '\'); return false; }" style="margin: 0; padding: 0; width: 100%;">';
                     html += '<input type="hidden" name="_csrf_token" value="<?= e(Session::csrfToken()) ?>">';
                     html += '<input type="hidden" name="branch_id" value="' + bId + '">';
                     html += '<button type="submit" class="branch-item ' + (isCurrent ? 'active' : '') + '" data-branch-id="' + bId + '" style="width: 100%; display: flex; align-items: center; justify-content: space-between; padding: 0.55rem 0.75rem; border-radius: 6px; border: none; background: ' + (isCurrent ? 'var(--primary-soft)' : 'transparent') + '; color: var(--text-main); cursor: pointer; text-align: left; transition: background 0.15s ease;" onmouseover="if(!this.classList.contains(\'active\')) this.style.background=\'var(--border-light)\';" onmouseout="if(!this.classList.contains(\'active\')) this.style.background=\'transparent\';">';

@@ -216,14 +216,14 @@
     let currentCategoryData = null;
 
     function notify(message, type) {
-        if (window.WTSBill && window.BillPro.Toast) {
-            window.BillPro.Toast.show(message, type || 'info');
+        if (window.WTSBill && window.WTSBill.Toast) {
+            window.WTSBill.Toast.show(message, type || 'info');
         }
     }
 
     function modalOpen(modalId) {
-        if (window.WTSBill && window.BillPro.Modal) {
-            window.BillPro.Modal.open(modalId);
+        if (window.WTSBill && window.WTSBill.Modal) {
+            window.WTSBill.Modal.open(modalId);
         } else {
             const el = document.getElementById(modalId);
             if (el) {
@@ -234,8 +234,8 @@
     }
 
     function modalClose(modalId) {
-        if (window.WTSBill && window.BillPro.Modal) {
-            window.BillPro.Modal.close(modalId);
+        if (window.WTSBill && window.WTSBill.Modal) {
+            window.WTSBill.Modal.close(modalId);
         } else {
             const el = document.getElementById(modalId);
             if (el) {
@@ -246,8 +246,8 @@
     }
 
     document.addEventListener('DOMContentLoaded', function() {
-        if (window.WTSBill && window.BillPro.Tables) {
-            window.BillPro.Tables.filter('category-search', 'categories-table');
+        if (window.WTSBill && window.WTSBill.Tables) {
+            window.WTSBill.Tables.filter('category-search', 'categories-table');
         }
 
         document.addEventListener('keydown', function(e) {
@@ -458,7 +458,7 @@
         const errBox = document.getElementById('category-modal-error');
         const submitBtn = document.getElementById('cat-submit-btn');
         const catId = document.getElementById('cat-id').value;
-        const fv = window.WTSBill && window.BillPro.FormValidation;
+        const fv = window.WTSBill && window.WTSBill.FormValidation;
 
         if (fv) fv.clear(form, errBox);
         else { errBox.style.display = 'none'; errBox.textContent = ''; }

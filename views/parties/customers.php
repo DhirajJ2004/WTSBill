@@ -178,8 +178,8 @@
 
 <script>
     document.addEventListener('DOMContentLoaded', function() {
-        if (window.WTSBill && window.BillPro.Tables) {
-            window.BillPro.Tables.filter('customer-search', 'customers-table');
+        if (window.WTSBill && window.WTSBill.Tables) {
+            window.WTSBill.Tables.filter('customer-search', 'customers-table');
         }
 
         // Close on escape key
@@ -206,8 +206,8 @@
         const modalDeleteBtn = document.getElementById('cust-modal-delete-btn');
         if (modalDeleteBtn) modalDeleteBtn.style.display = 'none';
 
-        if (window.WTSBill && window.BillPro.Modal) {
-            window.BillPro.Modal.open('customer-modal');
+        if (window.WTSBill && window.WTSBill.Modal) {
+            window.WTSBill.Modal.open('customer-modal');
         } else {
             document.getElementById('customer-modal').classList.add('active');
         }
@@ -215,8 +215,8 @@
     };
 
     window.closeCustomerModal = function() {
-        if (window.WTSBill && window.BillPro.Modal) {
-            window.BillPro.Modal.close('customer-modal');
+        if (window.WTSBill && window.WTSBill.Modal) {
+            window.WTSBill.Modal.close('customer-modal');
         } else {
             document.getElementById('customer-modal').classList.remove('active');
         }
@@ -251,8 +251,8 @@
                 document.getElementById('cust-credit-limit').value = c.credit_limit || '';
                 document.getElementById('cust-status').value = c.is_active ? '1' : '0';
             } else {
-                if (window.WTSBill && window.BillPro.Toast) {
-                    window.BillPro.Toast.show(data.message || 'Failed to load customer details.', 'danger');
+                if (window.WTSBill && window.WTSBill.Toast) {
+                    window.WTSBill.Toast.show(data.message || 'Failed to load customer details.', 'danger');
                 }
             }
         } catch (err) {
@@ -291,8 +291,8 @@
 
             if (resp.ok && result.success) {
                 window.closeCustomerModal();
-                if (window.WTSBill && window.BillPro.Toast) {
-                    window.BillPro.Toast.show(result.message || 'Customer saved successfully!', 'success');
+                if (window.WTSBill && window.WTSBill.Toast) {
+                    window.WTSBill.Toast.show(result.message || 'Customer saved successfully!', 'success');
                 }
                 setTimeout(() => window.location.reload(), 300);
             } else {
@@ -345,8 +345,8 @@
             const data = await resp.json();
 
             if (resp.ok && data.success) {
-                if (window.WTSBill && window.BillPro.Toast) {
-                    window.BillPro.Toast.show(data.message || 'Customer deleted successfully.', 'success');
+                if (window.WTSBill && window.WTSBill.Toast) {
+                    window.WTSBill.Toast.show(data.message || 'Customer deleted successfully.', 'success');
                 }
                 const row = document.getElementById('customer-row-' + id);
                 if (row) {
@@ -360,8 +360,8 @@
                     }
                 }
             } else {
-                if (window.WTSBill && window.BillPro.Toast) {
-                    window.BillPro.Toast.show(data.message || 'Failed to delete customer.', 'danger');
+                if (window.WTSBill && window.WTSBill.Toast) {
+                    window.WTSBill.Toast.show(data.message || 'Failed to delete customer.', 'danger');
                 }
             }
         } catch (err) {

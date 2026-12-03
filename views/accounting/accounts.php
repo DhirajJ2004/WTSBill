@@ -150,8 +150,8 @@
 
 <script>
     document.addEventListener('DOMContentLoaded', function() {
-        if (window.WTSBill && window.BillPro.Tables) {
-            window.BillPro.Tables.filter('account-search', 'accounts-table');
+        if (window.WTSBill && window.WTSBill.Tables) {
+            window.WTSBill.Tables.filter('account-search', 'accounts-table');
         }
 
         document.addEventListener('keydown', function(e) {
@@ -182,8 +182,8 @@
         const modalDeleteBtn = document.getElementById('acc-modal-delete-btn');
         if (modalDeleteBtn) modalDeleteBtn.style.display = 'none';
 
-        if (window.WTSBill && window.BillPro.Modal) {
-            window.BillPro.Modal.open('account-modal');
+        if (window.WTSBill && window.WTSBill.Modal) {
+            window.WTSBill.Modal.open('account-modal');
         } else {
             document.getElementById('account-modal').classList.add('active');
         }
@@ -191,8 +191,8 @@
     };
 
     window.closeAccountModal = function() {
-        if (window.WTSBill && window.BillPro.Modal) {
-            window.BillPro.Modal.close('account-modal');
+        if (window.WTSBill && window.WTSBill.Modal) {
+            window.WTSBill.Modal.close('account-modal');
         } else {
             document.getElementById('account-modal').classList.remove('active');
         }
@@ -233,8 +233,8 @@
                     document.getElementById('acc-code').readOnly = false;
                 }
             } else {
-                if (window.WTSBill && window.BillPro.Toast) {
-                    window.BillPro.Toast.show(data.message || 'Failed to load account details.', 'danger');
+                if (window.WTSBill && window.WTSBill.Toast) {
+                    window.WTSBill.Toast.show(data.message || 'Failed to load account details.', 'danger');
                 }
             }
         } catch (err) {
@@ -273,8 +273,8 @@
 
             if (resp.ok && result.success) {
                 window.closeAccountModal();
-                if (window.WTSBill && window.BillPro.Toast) {
-                    window.BillPro.Toast.show(result.message || 'Ledger account saved successfully!', 'success');
+                if (window.WTSBill && window.WTSBill.Toast) {
+                    window.WTSBill.Toast.show(result.message || 'Ledger account saved successfully!', 'success');
                 }
                 setTimeout(() => window.location.reload(), 300);
             } else {
@@ -326,8 +326,8 @@
             const data = await resp.json();
 
             if (resp.ok && data.success) {
-                if (window.WTSBill && window.BillPro.Toast) {
-                    window.BillPro.Toast.show(data.message || 'Ledger account deleted successfully.', 'success');
+                if (window.WTSBill && window.WTSBill.Toast) {
+                    window.WTSBill.Toast.show(data.message || 'Ledger account deleted successfully.', 'success');
                 }
                 const row = document.getElementById('account-row-' + id);
                 if (row) {
@@ -347,8 +347,8 @@
                     tbody.innerHTML = '<tr id="no-accounts-row"><td colspan="6" style="text-align: center; color: var(--text-muted); padding: 2rem;">No general ledger accounts found.</td></tr>';
                 }
             } else {
-                if (window.WTSBill && window.BillPro.Toast) {
-                    window.BillPro.Toast.show(data.message || 'Failed to delete account.', 'danger');
+                if (window.WTSBill && window.WTSBill.Toast) {
+                    window.WTSBill.Toast.show(data.message || 'Failed to delete account.', 'danger');
                 }
             }
         } catch (err) {

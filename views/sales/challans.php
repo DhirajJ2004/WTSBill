@@ -405,8 +405,8 @@
 
             if (resp.ok && result.success) {
                 window.closeChallanModal();
-                if (window.WTSBill && window.BillPro.Toast) {
-                    window.BillPro.Toast.show(result.message || 'Delivery challan generated successfully!', 'success');
+                if (window.WTSBill && window.WTSBill.Toast) {
+                    window.WTSBill.Toast.show(result.message || 'Delivery challan generated successfully!', 'success');
                 }
                 setTimeout(() => window.location.reload(), 300);
             } else {

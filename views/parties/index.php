@@ -587,7 +587,7 @@ window.saveParty = async function(e) {
     var id = document.getElementById('partyFormId').value;
     var btn = document.getElementById('btnSaveParty');
     var notice = document.getElementById('partyModalNotice');
-    var fv = window.WTSBill && window.BillPro.FormValidation;
+    var fv = window.WTSBill && window.WTSBill.FormValidation;
 
     if (fv) fv.clear(form, notice);
     else if (notice) notice.style.display = 'none';
@@ -714,20 +714,20 @@ window.deleteParty = async function(id, name) {
         });
         var res = await resp.json();
         if (resp.ok && res.success) {
-            if (window.WTSBill && window.BillPro.Toast) {
-                window.BillPro.Toast.show(res.message || 'Party deleted successfully.', 'success');
+            if (window.WTSBill && window.WTSBill.Toast) {
+                window.WTSBill.Toast.show(res.message || 'Party deleted successfully.', 'success');
             }
             window.location.reload();
         } else {
-            if (window.WTSBill && window.BillPro.Toast) {
-                window.BillPro.Toast.show(res.message || 'Failed to delete party.', 'error');
+            if (window.WTSBill && window.WTSBill.Toast) {
+                window.WTSBill.Toast.show(res.message || 'Failed to delete party.', 'error');
             } else {
                 alert(res.message || 'Failed to delete party.');
             }
         }
     } catch(e) {
-        if (window.WTSBill && window.BillPro.Toast) {
-            window.BillPro.Toast.show('Network error while deleting party.', 'error');
+        if (window.WTSBill && window.WTSBill.Toast) {
+            window.WTSBill.Toast.show('Network error while deleting party.', 'error');
         }
     }
 };

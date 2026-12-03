@@ -274,8 +274,8 @@ $currentUserId = (int)(Gate::user()['id'] ?? 1);
 
 <script>
 document.addEventListener('DOMContentLoaded', function() {
-    if (window.WTSBill && window.BillPro.Tables) {
-        window.BillPro.Tables.filter('user-search', 'users-table');
+    if (window.WTSBill && window.WTSBill.Tables) {
+        window.WTSBill.Tables.filter('user-search', 'users-table');
     }
 });
 
@@ -283,16 +283,16 @@ function openCreateUserModal() {
     document.getElementById('create-user-form').reset();
     document.getElementById('cu-pass').value = 'Password@123';
     document.getElementById('create-user-error').style.display = 'none';
-    if (window.WTSBill && window.BillPro.Modal) {
-        window.BillPro.Modal.open('create-user-modal');
+    if (window.WTSBill && window.WTSBill.Modal) {
+        window.WTSBill.Modal.open('create-user-modal');
     } else {
         document.getElementById('create-user-modal').classList.add('active');
     }
 }
 
 function closeCreateUserModal() {
-    if (window.WTSBill && window.BillPro.Modal) {
-        window.BillPro.Modal.close('create-user-modal');
+    if (window.WTSBill && window.WTSBill.Modal) {
+        window.WTSBill.Modal.close('create-user-modal');
     } else {
         document.getElementById('create-user-modal').classList.remove('active');
     }
@@ -319,7 +319,7 @@ async function saveNewUser(e) {
         const res = await resp.json();
         if (resp.ok && res.success) {
             closeCreateUserModal();
-            if (window.WTSBill && window.BillPro.Toast) window.BillPro.Toast.show(res.message, 'success');
+            if (window.WTSBill && window.WTSBill.Toast) window.WTSBill.Toast.show(res.message, 'success');
             setTimeout(() => window.location.reload(), 300);
         } else {
             errBox.textContent = res.message || 'Failed to create user.';
@@ -348,16 +348,16 @@ function openEditUserModal(u) {
         cb.checked = userBranchIds.includes(Number(cb.value));
     });
 
-    if (window.WTSBill && window.BillPro.Modal) {
-        window.BillPro.Modal.open('edit-user-modal');
+    if (window.WTSBill && window.WTSBill.Modal) {
+        window.WTSBill.Modal.open('edit-user-modal');
     } else {
         document.getElementById('edit-user-modal').classList.add('active');
     }
 }
 
 function closeEditUserModal() {
-    if (window.WTSBill && window.BillPro.Modal) {
-        window.BillPro.Modal.close('edit-user-modal');
+    if (window.WTSBill && window.WTSBill.Modal) {
+        window.WTSBill.Modal.close('edit-user-modal');
     } else {
         document.getElementById('edit-user-modal').classList.remove('active');
     }
@@ -384,7 +384,7 @@ async function saveEditUser(e) {
         const res = await resp.json();
         if (resp.ok && res.success) {
             closeEditUserModal();
-            if (window.WTSBill && window.BillPro.Toast) window.BillPro.Toast.show(res.message, 'success');
+            if (window.WTSBill && window.WTSBill.Toast) window.WTSBill.Toast.show(res.message, 'success');
             setTimeout(() => window.location.reload(), 300);
         } else {
             errBox.textContent = res.message || 'Failed to update user.';
@@ -402,16 +402,16 @@ function openResetPasswordModal(id, name) {
     document.getElementById('reset-pwd-form').reset();
     document.getElementById('rp-id').value = id;
     document.getElementById('rp-user-name').textContent = name;
-    if (window.WTSBill && window.BillPro.Modal) {
-        window.BillPro.Modal.open('reset-pwd-modal');
+    if (window.WTSBill && window.WTSBill.Modal) {
+        window.WTSBill.Modal.open('reset-pwd-modal');
     } else {
         document.getElementById('reset-pwd-modal').classList.add('active');
     }
 }
 
 function closeResetPasswordModal() {
-    if (window.WTSBill && window.BillPro.Modal) {
-        window.BillPro.Modal.close('reset-pwd-modal');
+    if (window.WTSBill && window.WTSBill.Modal) {
+        window.WTSBill.Modal.close('reset-pwd-modal');
     } else {
         document.getElementById('reset-pwd-modal').classList.remove('active');
     }
@@ -434,12 +434,12 @@ async function saveResetPassword(e) {
         const res = await resp.json();
         if (resp.ok && res.success) {
             closeResetPasswordModal();
-            if (window.WTSBill && window.BillPro.Toast) window.BillPro.Toast.show(res.message, 'success');
+            if (window.WTSBill && window.WTSBill.Toast) window.WTSBill.Toast.show(res.message, 'success');
         } else {
-            if (window.WTSBill && window.BillPro.Toast) window.BillPro.Toast.show(res.message || 'Failed to reset password.', 'error');
+            if (window.WTSBill && window.WTSBill.Toast) window.WTSBill.Toast.show(res.message || 'Failed to reset password.', 'error');
         }
     } catch(err) {
-        if (window.WTSBill && window.BillPro.Toast) window.BillPro.Toast.show('Server communication error.', 'error');
+        if (window.WTSBill && window.WTSBill.Toast) window.WTSBill.Toast.show('Server communication error.', 'error');
     }
 }
 
@@ -462,13 +462,13 @@ async function toggleUserStatus(id, name, isActive) {
         });
         const res = await resp.json();
         if (resp.ok && res.success) {
-            if (window.WTSBill && window.BillPro.Toast) window.BillPro.Toast.show(res.message, 'success');
+            if (window.WTSBill && window.WTSBill.Toast) window.WTSBill.Toast.show(res.message, 'success');
             setTimeout(() => window.location.reload(), 300);
         } else {
-            if (window.WTSBill && window.BillPro.Toast) window.BillPro.Toast.show(res.message || `Failed to ${action} user.`, 'error');
+            if (window.WTSBill && window.WTSBill.Toast) window.WTSBill.Toast.show(res.message || `Failed to ${action} user.`, 'error');
         }
     } catch(err) {
-        if (window.WTSBill && window.BillPro.Toast) window.BillPro.Toast.show('Server communication error.', 'error');
+        if (window.WTSBill && window.WTSBill.Toast) window.WTSBill.Toast.show('Server communication error.', 'error');
     }
 }
 
@@ -493,13 +493,13 @@ async function deleteUser(id, name) {
         });
         const res = await resp.json();
         if (resp.ok && res.success) {
-            if (window.WTSBill && window.BillPro.Toast) window.BillPro.Toast.show(res.message, 'success');
+            if (window.WTSBill && window.WTSBill.Toast) window.WTSBill.Toast.show(res.message, 'success');
             setTimeout(() => window.location.reload(), 300);
         } else {
-            if (window.WTSBill && window.BillPro.Toast) window.BillPro.Toast.show(res.message || 'Failed to delete user.', 'error');
+            if (window.WTSBill && window.WTSBill.Toast) window.WTSBill.Toast.show(res.message || 'Failed to delete user.', 'error');
         }
     } catch(err) {
-        if (window.WTSBill && window.BillPro.Toast) window.BillPro.Toast.show('Server communication error.', 'error');
+        if (window.WTSBill && window.WTSBill.Toast) window.WTSBill.Toast.show('Server communication error.', 'error');
     }
 }
 </script>

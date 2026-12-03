@@ -586,8 +586,8 @@ $buildQuery = function(array $overrides = []) use ($currentStatus, $currentPayme
 
             const data = await resp.json();
             if (data.success) {
-                if (window.WTSBill && window.BillPro.Toast) {
-                    window.BillPro.Toast.show(data.message || 'Quotation converted successfully!', 'success');
+                if (window.WTSBill && window.WTSBill.Toast) {
+                    window.WTSBill.Toast.show(data.message || 'Quotation converted successfully!', 'success');
                 }
                 setTimeout(() => {
                     if (data.invoice_id) {
@@ -597,14 +597,14 @@ $buildQuery = function(array $overrides = []) use ($currentStatus, $currentPayme
                     }
                 }, 500);
             } else {
-                if (window.WTSBill && window.BillPro.Toast) {
-                    window.BillPro.Toast.show(data.message || 'Failed to convert quotation.', 'danger');
+                if (window.WTSBill && window.WTSBill.Toast) {
+                    window.WTSBill.Toast.show(data.message || 'Failed to convert quotation.', 'danger');
                 }
             }
         } catch (err) {
             console.error('Convert quotation error:', err);
-            if (window.WTSBill && window.BillPro.Toast) {
-                window.BillPro.Toast.show('Server error while converting quotation.', 'danger');
+            if (window.WTSBill && window.WTSBill.Toast) {
+                window.WTSBill.Toast.show('Server error while converting quotation.', 'danger');
             }
         }
     };
@@ -630,19 +630,19 @@ $buildQuery = function(array $overrides = []) use ($currentStatus, $currentPayme
 
             const data = await resp.json();
             if (data.success) {
-                if (window.WTSBill && window.BillPro.Toast) {
-                    window.BillPro.Toast.show(data.message || 'Quotation duplicated successfully!', 'success');
+                if (window.WTSBill && window.WTSBill.Toast) {
+                    window.WTSBill.Toast.show(data.message || 'Quotation duplicated successfully!', 'success');
                 }
                 setTimeout(() => window.location.reload(), 400);
             } else {
-                if (window.WTSBill && window.BillPro.Toast) {
-                    window.BillPro.Toast.show(data.message || 'Failed to duplicate quotation.', 'danger');
+                if (window.WTSBill && window.WTSBill.Toast) {
+                    window.WTSBill.Toast.show(data.message || 'Failed to duplicate quotation.', 'danger');
                 }
             }
         } catch (err) {
             console.error('Duplicate quotation error:', err);
-            if (window.WTSBill && window.BillPro.Toast) {
-                window.BillPro.Toast.show('Server error while duplicating quotation.', 'danger');
+            if (window.WTSBill && window.WTSBill.Toast) {
+                window.WTSBill.Toast.show('Server error while duplicating quotation.', 'danger');
             }
         }
     };
@@ -668,21 +668,21 @@ $buildQuery = function(array $overrides = []) use ($currentStatus, $currentPayme
 
             const data = await resp.json();
             if (data.success) {
-                if (window.WTSBill && window.BillPro.Toast) {
-                    window.BillPro.Toast.show(data.message || 'Quotation deleted successfully.', 'success');
+                if (window.WTSBill && window.WTSBill.Toast) {
+                    window.WTSBill.Toast.show(data.message || 'Quotation deleted successfully.', 'success');
                 }
                 const row = document.getElementById('quote-row-' + id);
                 if (row) row.remove();
                 setTimeout(() => window.location.reload(), 400);
             } else {
-                if (window.WTSBill && window.BillPro.Toast) {
-                    window.BillPro.Toast.show(data.message || 'Failed to delete quotation.', 'danger');
+                if (window.WTSBill && window.WTSBill.Toast) {
+                    window.WTSBill.Toast.show(data.message || 'Failed to delete quotation.', 'danger');
                 }
             }
         } catch (err) {
             console.error('Delete quotation error:', err);
-            if (window.WTSBill && window.BillPro.Toast) {
-                window.BillPro.Toast.show('Server error while deleting quotation.', 'danger');
+            if (window.WTSBill && window.WTSBill.Toast) {
+                window.WTSBill.Toast.show('Server error while deleting quotation.', 'danger');
             }
         }
     };

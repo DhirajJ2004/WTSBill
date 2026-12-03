@@ -1190,8 +1190,8 @@
             const res = await resp.json();
             if (resp.ok && res.success) {
                 window.closePaymentModal();
-                if (window.WTSBill && window.BillPro.Toast) {
-                    window.BillPro.Toast.show(res.message || 'Payment recorded successfully!', 'success');
+                if (window.WTSBill && window.WTSBill.Toast) {
+                    window.WTSBill.Toast.show(res.message || 'Payment recorded successfully!', 'success');
                 }
                 if (activeDrawerBillId) {
                     window.openBillDrawer(activeDrawerBillId);
@@ -1338,18 +1338,18 @@
             });
             const res = await resp.json();
             if (resp.ok && res.success) {
-                if (window.WTSBill && window.BillPro.Toast) {
-                    window.BillPro.Toast.show('Bill duplicated successfully!', 'success');
+                if (window.WTSBill && window.WTSBill.Toast) {
+                    window.WTSBill.Toast.show('Bill duplicated successfully!', 'success');
                 }
                 fetchBills();
             } else {
-                if (window.WTSBill && window.BillPro.Toast) {
-                    window.BillPro.Toast.show(res.message || 'Failed to duplicate bill.', 'danger');
+                if (window.WTSBill && window.WTSBill.Toast) {
+                    window.WTSBill.Toast.show(res.message || 'Failed to duplicate bill.', 'danger');
                 }
             }
         } catch (err) {
-            if (window.WTSBill && window.BillPro.Toast) {
-                window.BillPro.Toast.show('Error duplicating bill.', 'danger');
+            if (window.WTSBill && window.WTSBill.Toast) {
+                window.WTSBill.Toast.show('Error duplicating bill.', 'danger');
             }
         }
     };
@@ -1357,8 +1357,8 @@
     // Delete Bill
     window.deleteBill = async function(billId, canDelete) {
         if (!canDelete) {
-            if (window.WTSBill && window.BillPro.Toast) {
-                window.BillPro.Toast.show('Cannot delete this purchase bill because payment records exist.', 'warning');
+            if (window.WTSBill && window.WTSBill.Toast) {
+                window.WTSBill.Toast.show('Cannot delete this purchase bill because payment records exist.', 'warning');
             }
             return;
         }
@@ -1371,18 +1371,18 @@
             });
             const res = await resp.json();
             if (resp.ok && res.success) {
-                if (window.WTSBill && window.BillPro.Toast) {
-                    window.BillPro.Toast.show('Purchase bill deleted successfully.', 'success');
+                if (window.WTSBill && window.WTSBill.Toast) {
+                    window.WTSBill.Toast.show('Purchase bill deleted successfully.', 'success');
                 }
                 fetchBills();
             } else {
-                if (window.WTSBill && window.BillPro.Toast) {
-                    window.BillPro.Toast.show(res.message || 'Failed to delete bill.', 'danger');
+                if (window.WTSBill && window.WTSBill.Toast) {
+                    window.WTSBill.Toast.show(res.message || 'Failed to delete bill.', 'danger');
                 }
             }
         } catch (err) {
-            if (window.WTSBill && window.BillPro.Toast) {
-                window.BillPro.Toast.show('Error deleting bill.', 'danger');
+            if (window.WTSBill && window.WTSBill.Toast) {
+                window.WTSBill.Toast.show('Error deleting bill.', 'danger');
             }
         }
     };
@@ -1428,8 +1428,8 @@
             const result = await resp.json();
             if (resp.ok && result.success) {
                 window.closePurchaseModal();
-                if (window.WTSBill && window.BillPro.Toast) {
-                    window.BillPro.Toast.show(result.message || 'Purchase bill recorded successfully!', 'success');
+                if (window.WTSBill && window.WTSBill.Toast) {
+                    window.WTSBill.Toast.show(result.message || 'Purchase bill recorded successfully!', 'success');
                 }
                 fetchBills();
             } else {

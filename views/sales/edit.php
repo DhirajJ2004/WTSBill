@@ -362,8 +362,8 @@ $csrfToken = \WTSBill\Core\Session::getCsrfToken();
     window.removeLineItem = function(rowId) {
         const rows = document.querySelectorAll('.invoice-item-row');
         if (rows.length <= 1) {
-            if (window.WTSBill && window.BillPro.Toast) {
-                window.BillPro.Toast.show('An invoice must have at least one line item.', 'warning');
+            if (window.WTSBill && window.WTSBill.Toast) {
+                window.WTSBill.Toast.show('An invoice must have at least one line item.', 'warning');
             }
             return;
         }
@@ -432,8 +432,8 @@ $csrfToken = \WTSBill\Core\Session::getCsrfToken();
             if (result && result.success && Array.isArray(result.products)) {
                 window.categoryProductsCache[categoryId] = result.products;
                 renderProductOptions(rowId, result.products, preselectedProductId);
-                if (result.products.length === 0 && isUserChange && window.WTSBill && window.BillPro.Toast) {
-                    window.BillPro.Toast.show('No active products found in this category.', 'info');
+                if (result.products.length === 0 && isUserChange && window.WTSBill && window.WTSBill.Toast) {
+                    window.WTSBill.Toast.show('No active products found in this category.', 'info');
                 }
             } else {
                 throw new Error(result.message || 'Failed to load category products.');
@@ -447,8 +447,8 @@ $csrfToken = \WTSBill\Core\Session::getCsrfToken();
             } else {
                 prodSelect.innerHTML = '<option value="">Failed to load products</option>';
                 prodSelect.disabled = false;
-                if (window.WTSBill && window.BillPro.Toast) {
-                    window.BillPro.Toast.show('Could not load products for selected category.', 'danger');
+                if (window.WTSBill && window.WTSBill.Toast) {
+                    window.WTSBill.Toast.show('Could not load products for selected category.', 'danger');
                 }
             }
         }
@@ -575,13 +575,13 @@ $csrfToken = \WTSBill\Core\Session::getCsrfToken();
             const result = await resp.json();
 
             if (resp.ok && result.success) {
-                if (window.WTSBill && window.BillPro.Toast) {
-                    window.BillPro.Toast.show(result.message || 'Invoice updated successfully!', 'success');
+                if (window.WTSBill && window.WTSBill.Toast) {
+                    window.WTSBill.Toast.show(result.message || 'Invoice updated successfully!', 'success');
                 }
                 setTimeout(() => window.location.href = '/sales/invoices', 400);
             } else {
-                if (window.WTSBill && window.BillPro.Toast) {
-                    window.BillPro.Toast.show(result.message || 'Failed to update invoice.', 'danger');
+                if (window.WTSBill && window.WTSBill.Toast) {
+                    window.WTSBill.Toast.show(result.message || 'Failed to update invoice.', 'danger');
                 }
                 btn.disabled = false;
                 btn.textContent = 'Save Changes →';

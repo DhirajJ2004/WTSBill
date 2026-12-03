@@ -736,7 +736,7 @@ $selectedBranchId = $selectedBranchId ?? null;
     <div class="modal-dialog" style="max-width: 680px;">
         <div class="modal-header">
             <h3 class="modal-title">Edit Organization Profile</h3>
-            <button type="button" class="modal-close" onclick="BillPro.Modal.close('company-modal')">&times;</button>
+            <button type="button" class="modal-close" onclick="WTSBill.Modal.close('company-modal')">&times;</button>
         </div>
         <form id="company-form" onsubmit="handleCompanyFormSubmit(event)">
             <input type="hidden" name="_csrf_token" value="<?= e($csrfToken) ?>">
@@ -840,7 +840,7 @@ $selectedBranchId = $selectedBranchId ?? null;
             </div>
 
             <div class="modal-footer">
-                <button type="button" class="btn btn-secondary" onclick="BillPro.Modal.close('company-modal')">Cancel</button>
+                <button type="button" class="btn btn-secondary" onclick="WTSBill.Modal.close('company-modal')">Cancel</button>
                 <button type="submit" id="company-submit-btn" class="btn btn-primary">Save Organization Profile</button>
             </div>
         </form>
@@ -852,7 +852,7 @@ $selectedBranchId = $selectedBranchId ?? null;
     <div class="modal-dialog" style="max-width: 640px;">
         <div class="modal-header">
             <h3 id="branch-modal-title" class="modal-title">Register Operating Branch</h3>
-            <button type="button" class="modal-close" onclick="BillPro.Modal.close('branch-modal')">&times;</button>
+            <button type="button" class="modal-close" onclick="WTSBill.Modal.close('branch-modal')">&times;</button>
         </div>
         <form id="branch-form" onsubmit="handleBranchFormSubmit(event)">
             <input type="hidden" name="_csrf_token" value="<?= e($csrfToken) ?>">
@@ -942,7 +942,7 @@ $selectedBranchId = $selectedBranchId ?? null;
             </div>
 
             <div class="modal-footer">
-                <button type="button" class="btn btn-secondary" onclick="BillPro.Modal.close('branch-modal')">Cancel</button>
+                <button type="button" class="btn btn-secondary" onclick="WTSBill.Modal.close('branch-modal')">Cancel</button>
                 <button type="submit" id="branch-submit-btn" class="btn btn-primary">Save Branch</button>
             </div>
         </form>
@@ -973,7 +973,7 @@ function openEditCompanyModal() {
     var errBox = document.getElementById('company-form-error');
     if (errBox) errBox.style.display = 'none';
 
-    BillPro.Http.fetchWithCsrf('/api/settings/company')
+    WTSBill.Http.fetchWithCsrf('/api/settings/company')
         .then(function(res) { return res.json(); })
         .then(function(data) {
             if (data.success && data.company) {
@@ -997,10 +997,10 @@ function openEditCompanyModal() {
                 document.getElementById('company-payment-instructions').value = c.payment_instructions || '';
                 document.getElementById('company-terms').value = c.terms_and_conditions || '';
             }
-            BillPro.Modal.open('company-modal');
+            WTSBill.Modal.open('company-modal');
         })
         .catch(function() {
-            BillPro.Modal.open('company-modal');
+            WTSBill.Modal.open('company-modal');
         });
 }
 
@@ -1018,7 +1018,7 @@ function handleCompanyFormSubmit(e) {
     var payload = {};
     formData.forEach(function(val, key) { payload[key] = val; });
 
-    BillPro.Http.fetchWithCsrf('/settings/company/update', {
+    WTSBill.Http.fetchWithCsrf('/settings/company/update', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
         body: JSON.stringify(payload)
@@ -1040,7 +1040,7 @@ function handleCompanyFormSubmit(e) {
             return;
         }
 
-        BillPro.Modal.close('company-modal');
+        WTSBill.Modal.close('company-modal');
         window.location.reload();
     })
     .catch(function(err) {
@@ -1059,7 +1059,7 @@ function openCreateBranchModal() {
     document.getElementById('branch-is-main').checked = false;
     var errBox = document.getElementById('branch-form-error');
     if (errBox) errBox.style.display = 'none';
-    BillPro.Modal.open('branch-modal');
+    WTSBill.Modal.open('branch-modal');
 }
 
 function openEditBranchModal(id) {
@@ -1067,7 +1067,7 @@ function openEditBranchModal(id) {
     var errBox = document.getElementById('branch-form-error');
     if (errBox) errBox.style.display = 'none';
 
-    BillPro.Http.fetchWithCsrf('/branches/' + id, { headers: { 'Accept': 'application/json' } })
+    WTSBill.Http.fetchWithCsrf('/branches/' + id, { headers: { 'Accept': 'application/json' } })
         .then(function(res) { return res.json(); })
         .then(function(data) {
             if (data.success && data.branch) {
@@ -1088,11 +1088,11 @@ function openEditBranchModal(id) {
                 document.getElementById('branch-email').value = b.email || '';
                 document.getElementById('branch-is-main').checked = parseInt(b.is_main_branch) === 1;
                 document.getElementById('branch-is-active').checked = parseInt(b.is_active) === 1;
-                BillPro.Modal.open('branch-modal');
+                WTSBill.Modal.open('branch-modal');
             }
         })
         .catch(function() {
-            BillPro.Modal.open('branch-modal');
+            WTSBill.Modal.open('branch-modal');
         });
 }
 
@@ -1114,7 +1114,7 @@ function handleBranchFormSubmit(e) {
     payload['is_main_branch'] = document.getElementById('branch-is-main').checked ? 1 : 0;
     payload['is_active'] = document.getElementById('branch-is-active').checked ? 1 : 0;
 
-    BillPro.Http.fetchWithCsrf(url, {
+    WTSBill.Http.fetchWithCsrf(url, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
         body: JSON.stringify(payload)
@@ -1132,7 +1132,7 @@ function handleBranchFormSubmit(e) {
             return;
         }
 
-        BillPro.Modal.close('branch-modal');
+        WTSBill.Modal.close('branch-modal');
         window.location.reload();
     })
     .catch(function(err) {
@@ -1178,8 +1178,8 @@ function handleQrUploadSelection(input) {
         statusEl.innerHTML = 'Scanning QR image for UPI details...';
     }
 
-    if (window.WTSBill && window.BillPro.QRScanner && typeof window.BillPro.QRScanner.decodeFile === 'function') {
-        window.BillPro.QRScanner.decodeFile(
+    if (window.WTSBill && window.WTSBill.QRScanner && typeof window.WTSBill.QRScanner.decodeFile === 'function') {
+        window.WTSBill.QRScanner.decodeFile(
             input.files[0],
             function(extracted) {
                 if (extracted && extracted.kind === 'upi' && extracted.details) {
