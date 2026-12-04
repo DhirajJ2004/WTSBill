@@ -85,34 +85,45 @@ class PdfGenerator
         $rootPath = defined('ROOT_PATH') ? ROOT_PATH : dirname(__DIR__, 2);
 
         if (class_exists(\Dompdf\Dompdf::class)) {
-            $options = new \Dompdf\Options();
-            $options->set('isHtml5ParserEnabled', true);
-            $options->set('isRemoteEnabled', true);
-            $options->set('defaultFont', 'DejaVu Sans');
-            $options->set('chroot', $rootPath);
+            try {
+                $cacheDir = $rootPath . '/storage/cache/dompdf';
+                if (!is_dir($cacheDir)) {
+                    @mkdir($cacheDir, 0755, true);
+                }
+                $tmpDir = (is_dir($cacheDir) && is_writable($cacheDir)) ? $cacheDir : sys_get_temp_dir();
 
-            $dompdf = new \Dompdf\Dompdf($options);
-            $dompdf->loadHtml($cleanHtml);
-            $dompdf->setPaper('A4', 'portrait');
-            $dompdf->render();
-            $pdfOutput = $dompdf->output();
+                $options = new \Dompdf\Options();
+                $options->set('isHtml5ParserEnabled', true);
+                $options->set('isRemoteEnabled', false);
+                $options->set('defaultFont', 'DejaVu Sans');
+                $options->set('tempDir', $tmpDir);
+                $options->set('fontCache', $tmpDir);
 
-            // Ensure %PDF-1.4 header
-            if (str_starts_with($pdfOutput, '%PDF-')) {
+                $dompdf = new \Dompdf\Dompdf($options);
+                $dompdf->loadHtml($cleanHtml, 'UTF-8');
+                $dompdf->setPaper('A4', 'portrait');
+                $dompdf->render();
+                $pdfOutput = $dompdf->output();
+
+                // Ensure %PDF-1.4 header
+                if (str_starts_with($pdfOutput, '%PDF-')) {
+                    $firstNl = strpos($pdfOutput, "\n");
+                    $pdfOutput = "%PDF-1.4\n" . ($firstNl !== false ? substr($pdfOutput, $firstNl + 1) : '');
+                } else {
+                    $pdfOutput = "%PDF-1.4\n" . $pdfOutput;
+                }
+
+                // Insert uncompressed reference comment line right after the header
+                $docComment = "% BillPro Document: " . ($docRef ?: $title) . "\n";
                 $firstNl = strpos($pdfOutput, "\n");
-                $pdfOutput = "%PDF-1.4\n" . ($firstNl !== false ? substr($pdfOutput, $firstNl + 1) : '');
-            } else {
-                $pdfOutput = "%PDF-1.4\n" . $pdfOutput;
-            }
+                if ($firstNl !== false) {
+                    $pdfOutput = substr($pdfOutput, 0, $firstNl + 1) . $docComment . substr($pdfOutput, $firstNl + 1);
+                }
 
-            // Insert uncompressed reference comment line right after the header
-            $docComment = "% BillPro Document: " . ($docRef ?: $title) . "\n";
-            $firstNl = strpos($pdfOutput, "\n");
-            if ($firstNl !== false) {
-                $pdfOutput = substr($pdfOutput, 0, $firstNl + 1) . $docComment . substr($pdfOutput, $firstNl + 1);
+                return $pdfOutput;
+            } catch (\Throwable $e) {
+                @error_log('PdfGenerator::renderHtmlToPdf failed: ' . $e->getMessage());
             }
-
-            return $pdfOutput;
         }
 
         return '';
@@ -130,7 +141,14 @@ class PdfGenerator
         if (!empty($invoice['id'])) {
             try {
                 $ctrl = new \WTSBill\Controllers\SalesController();
-                $res = $ctrl->invoicePrint(new \WTSBill\Core\Request(['id' => $invoice['id'], 'pdf_mode' => '1']), (int)$invoice['id']);
+                $reqParams = [
+                    'id' => $invoice['id'],
+                    'pdf_mode' => '1',
+                ];
+                if (!empty($invoice['company_id'])) {
+                    $reqParams['company_id'] = $invoice['company_id'];
+                }
+                $res = $ctrl->invoicePrint(new \WTSBill\Core\Request($reqParams), (int)$invoice['id']);
                 if ($res->getStatusCode() === 200) {
                     $rendered = self::renderHtmlToPdf($res->getContent(), "Tax Invoice - " . $docNumber, (string)$docNumber);
                     if (!empty($rendered)) {
@@ -138,7 +156,7 @@ class PdfGenerator
                     }
                 }
             } catch (\Throwable $e) {
-                // fall through to fallback
+                @error_log('PdfGenerator::generateInvoicePdf failed: ' . $e->getMessage());
             }
         }
 

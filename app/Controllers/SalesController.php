@@ -25,7 +25,7 @@ class SalesController
      */
     public function invoicesIndex(Request $req): Response
     {
-        $companyId = (int)(Session::getCompanyId() ?? 1);
+        $companyId = (int)(Session::getCompanyId() ?: ($req->query('company_id') ?? 1));
         $statusFilter = strtoupper(trim((string)$req->query('status', 'ALL')));
         $search = trim((string)$req->query('search', ''));
         $fromDate = trim((string)$req->query('from_date', ''));
@@ -195,7 +195,7 @@ class SalesController
      */
     public function invoiceShow(Request $req, mixed $id = null): Response
     {
-        $companyId = (int)(Session::getCompanyId() ?? 1);
+        $companyId = (int)(Session::getCompanyId() ?: ($req->query('company_id') ?? 1));
         $invId = (int)(is_array($id) ? ($id['id'] ?? 0) : ($id ?: ($req->query('id') ?? 0)));
 
         // If client is a standard browser navigation (not AJAX / API requesting JSON),
@@ -319,7 +319,7 @@ class SalesController
     {
         Gate::authorize('payments.create', $req);
 
-        $companyId = (int)(Session::getCompanyId() ?? 1);
+        $companyId = (int)(Session::getCompanyId() ?: ($req->query('company_id') ?? 1));
         $userId = (int)(Session::getUserId() ?? 1);
         $userName = (string)(Session::get('user_name') ?? 'Admin');
         $invId = (int)(is_array($id) ? ($id['id'] ?? 0) : ($id ?: ($req->query('id') ?? 0)));
@@ -361,7 +361,7 @@ class SalesController
     {
         Gate::authorize('payments.create', $req);
 
-        $companyId = (int)(Session::getCompanyId() ?? 1);
+        $companyId = (int)(Session::getCompanyId() ?: ($req->query('company_id') ?? 1));
         $branchId = (int)(Session::getBranchId() ?? 1);
         $userId = (int)(Session::getUserId() ?? 1);
         $userName = (string)Session::get('user_name', 'System');
@@ -416,7 +416,7 @@ class SalesController
     {
         Gate::authorize('payments.view', $req);
 
-        $companyId = (int)(Session::getCompanyId() ?? 1);
+        $companyId = (int)(Session::getCompanyId() ?: ($req->query('company_id') ?? 1));
         $invId = (int)(is_array($id) ? ($id['id'] ?? 0) : ($id ?: ($req->query('id') ?? $req->param('id') ?? 0)));
 
         $paymentService = new \WTSBill\Services\PaymentService();
@@ -435,7 +435,7 @@ class SalesController
      */
     public function invoicePrint(Request $req, mixed $id = null): Response
     {
-        $companyId = (int)(Session::getCompanyId() ?? 1);
+        $companyId = (int)(Session::getCompanyId() ?: ($req->query('company_id') ?? 1));
         $invId = (int)(is_array($id) ? ($id['id'] ?? 0) : ($id ?: ($req->query('id') ?? 0)));
 
         if ($invId <= 0) {
@@ -865,7 +865,7 @@ class SalesController
      */
     public function categoryProductsApi(Request $req, mixed $id = null): Response
     {
-        $companyId = (int)(Session::getCompanyId() ?? 1);
+        $companyId = (int)(Session::getCompanyId() ?: ($req->query('company_id') ?? 1));
         $activeBranchId = (int)(Session::getBranchId() ?? 1);
 
         $categoryId = (int)(is_array($id) ? ($id['id'] ?? 0) : ($id ?: ($req->query('id') ?? $req->query('category_id') ?? 0)));
@@ -1368,7 +1368,7 @@ class SalesController
      */
     public function invoiceEditForm(Request $req, mixed $id = null): Response
     {
-        $companyId = (int)(Session::getCompanyId() ?? 1);
+        $companyId = (int)(Session::getCompanyId() ?: ($req->query('company_id') ?? 1));
         $invId = (int)(is_array($id) ? ($id['id'] ?? 0) : ($id ?: ($req->query('id') ?? 0)));
 
         $invoice = Database::selectOne(
@@ -1430,7 +1430,7 @@ class SalesController
      */
     public function invoiceUpdate(Request $req, mixed $id = null): Response
     {
-        $companyId = (int)(Session::getCompanyId() ?? 1);
+        $companyId = (int)(Session::getCompanyId() ?: ($req->query('company_id') ?? 1));
         $invId = (int)(is_array($id) ? ($id['id'] ?? 0) : ($id ?: ($req->query('id') ?? 0)));
 
         $existing = Database::selectOne(
@@ -1808,7 +1808,7 @@ class SalesController
      */
     public function invoiceDelete(Request $req, mixed $id = null): Response
     {
-        $companyId = (int)(Session::getCompanyId() ?? 1);
+        $companyId = (int)(Session::getCompanyId() ?: ($req->query('company_id') ?? 1));
         $invId = (int)(is_array($id) ? ($id['id'] ?? 0) : ($id ?: ($req->query('id') ?? 0)));
 
         $invoice = Database::selectOne(
@@ -1865,7 +1865,7 @@ class SalesController
      */
     public function invoiceCancel(Request $req, mixed $id = null): Response
     {
-        $companyId = (int)(Session::getCompanyId() ?? 1);
+        $companyId = (int)(Session::getCompanyId() ?: ($req->query('company_id') ?? 1));
         $invId = (int)(is_array($id) ? ($id['id'] ?? 0) : ($id ?: ($req->query('id') ?? 0)));
 
         $invoice = Database::selectOne(
@@ -1911,7 +1911,7 @@ class SalesController
      */
     public function invoicePermanentDelete(Request $req, mixed $id = null): Response
     {
-        $companyId = (int)(Session::getCompanyId() ?? 1);
+        $companyId = (int)(Session::getCompanyId() ?: ($req->query('company_id') ?? 1));
         $invId = (int)(is_array($id) ? ($id['id'] ?? 0) : ($id ?: ($req->query('id') ?? 0)));
 
         $invoice = Database::selectOne(
@@ -2081,7 +2081,7 @@ class SalesController
      */
     public function quotationPrint(Request $req, mixed $id = null): Response
     {
-        $companyId = (int)(Session::getCompanyId() ?? 1);
+        $companyId = (int)(Session::getCompanyId() ?: ($req->query('company_id') ?? 1));
         $quoteId = (int)(is_array($id) ? ($id['id'] ?? 0) : ($id ?: ($req->query('id') ?? 0)));
 
         if ($quoteId <= 0) {
@@ -2531,7 +2531,7 @@ class SalesController
      */
     public function apiInvoiceLookup(Request $req): Response
     {
-        $companyId = (int)(Session::getCompanyId() ?? 1);
+        $companyId = (int)(Session::getCompanyId() ?: ($req->query('company_id') ?? 1));
         $query = trim((string)($req->query('query') ?? ($req->query('invoice_number') ?? ($req->query('term') ?? ''))));
 
         if (empty($query)) {
@@ -2601,7 +2601,7 @@ class SalesController
      */
     public function challanStore(Request $req): Response
     {
-        $companyId = (int)(Session::getCompanyId() ?? 1);
+        $companyId = (int)(Session::getCompanyId() ?: ($req->query('company_id') ?? 1));
         $payload = !empty($req->json()) ? $req->json() : $req->post();
 
         $invoiceId = !empty($payload['invoice_id']) ? (int)$payload['invoice_id'] : null;
@@ -2716,7 +2716,7 @@ class SalesController
      */
     public function challanPrint(Request $req, mixed $id = null): Response
     {
-        $companyId = (int)(Session::getCompanyId() ?? 1);
+        $companyId = (int)(Session::getCompanyId() ?: ($req->query('company_id') ?? 1));
         $challanId = (int)(is_array($id) ? ($id['id'] ?? 1) : ($id ?: $req->query('id') ?: 1));
 
         $challan = Database::selectOne(
