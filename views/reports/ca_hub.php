@@ -13,8 +13,14 @@ $from = (string)($report['from'] ?? date('Y-m-01'));
 $to = (string)($report['to'] ?? date('Y-m-d'));
 $branchId = (int)($report['branch_id'] ?? 0);
 $search = (string)($report['search'] ?? '');
+$caSupportsHsnOption = (bool)($report['supports_hsn_option'] ?? false);
+$caIncludeHsn = (bool)($report['include_hsn'] ?? true);
 
-$exportQuery = http_build_query(['type' => $type, 'from' => $from, 'to' => $to, 'branch_id' => $branchId, 'search' => $search]);
+$exportParams = ['type' => $type, 'from' => $from, 'to' => $to, 'branch_id' => $branchId, 'search' => $search];
+if ($caSupportsHsnOption) {
+    $exportParams['include_hsn'] = $caIncludeHsn ? '1' : '0';
+}
+$exportQuery = http_build_query($exportParams);
 
 $caReportTitle = $report['title'] ?? 'CA Business Report';
 $caReportSubtitle = $report['subtitle'] ?? '';
@@ -35,6 +41,9 @@ $totals = $report['totals'] ?? null;
     <!-- Filter & Report Selector Toolbar -->
     <div class="ca-filter-card no-print">
         <form method="GET" action="/reports/hub" class="ca-filter-form">
+            <?php if ($caSupportsHsnOption): ?>
+                <input type="hidden" name="include_hsn" id="hub-include-hsn" value="<?= $caIncludeHsn ? '1' : '0' ?>">
+            <?php endif; ?>
             <div class="ca-filter-field" style="min-width: 240px;">
                 <label for="hub-type">Report Type</label>
                 <select id="hub-type" name="type">

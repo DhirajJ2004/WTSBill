@@ -1019,6 +1019,7 @@ class SalesController
                 if (!is_array($it)) continue;
                 $pId = (int)($it['product_id'] ?? 0);
                 $catId = (int)($it['category_id'] ?? 0);
+                $itemName = trim((string)($it['item_name'] ?? ($it['product_name'] ?? '')));
                 $q = (float)($it['quantity'] ?? 1);
                 $r = (float)($it['rate'] ?? 0);
                 $g = (float)($it['gst_rate'] ?? 18);
@@ -1079,6 +1080,7 @@ class SalesController
                 $items[] = [
                     'category_id' => $catId > 0 ? $catId : null,
                     'product_id' => $pId,
+                    'item_name' => $itemName,
                     'quantity' => $q,
                     'rate' => $r,
                     'gst_rate' => $g,
@@ -1091,6 +1093,7 @@ class SalesController
         if (empty($items)) {
             $productId = (int)($payload['product_id'] ?? 0);
             $catId = (int)($payload['category_id'] ?? 0);
+            $itemName = trim((string)($payload['item_name'] ?? ($payload['product_name'] ?? '')));
             $qty = (float)($payload['quantity'] ?? 1);
             $rate = (float)($payload['rate'] ?? 0);
             $gstRate = (float)($payload['gst_rate'] ?? 18);
@@ -1134,6 +1137,7 @@ class SalesController
             $items[] = [
                 'category_id' => $catId > 0 ? $catId : null,
                 'product_id' => $productId,
+                'item_name' => $itemName,
                 'quantity' => $qty,
                 'rate' => $rate,
                 'gst_rate' => $gstRate,
@@ -1277,8 +1281,8 @@ class SalesController
                 // Insert line items
                 foreach ($processedItems as $item) {
                     $pId = $item['product_id'];
-                    $productName = 'Standard Industrial Hardware Item';
-                    if ($pId > 0) {
+                    $productName = !empty($item['item_name']) ? (string)$item['item_name'] : 'Standard Industrial Hardware Item';
+                    if ($pId > 0 && empty($item['item_name'])) {
                         $p = Database::selectOne("SELECT name FROM products WHERE id = ?", [$pId]);
                         if ($p) {
                             $productName = $p['name'];
@@ -1288,7 +1292,7 @@ class SalesController
                     Database::insert('invoice_items', [
                         'company_id' => $companyId,
                         'invoice_id' => $invoiceId,
-                        'product_id' => $pId > 0 ? $pId : null,
+                        'product_id' => $pId > 0 ? $pId : 0,
                         'category_id' => !empty($item['category_id']) ? (int)$item['category_id'] : null,
                         'item_name' => $productName,
                         'hsn_sac' => $item['hsn_sac'] ?: '7318',
@@ -1465,6 +1469,7 @@ class SalesController
                 if (!is_array($it)) continue;
                 $pId = (int)($it['product_id'] ?? 0);
                 $catId = (int)($it['category_id'] ?? 0);
+                $itemName = trim((string)($it['item_name'] ?? ($it['product_name'] ?? '')));
                 $q = (float)($it['quantity'] ?? 1);
                 $r = (float)($it['rate'] ?? 0);
                 $g = (float)($it['gst_rate'] ?? 18);
@@ -1525,6 +1530,7 @@ class SalesController
                 $items[] = [
                     'category_id' => $catId > 0 ? $catId : null,
                     'product_id' => $pId,
+                    'item_name' => $itemName,
                     'quantity' => $q,
                     'rate' => $r,
                     'gst_rate' => $g,
@@ -1537,6 +1543,7 @@ class SalesController
         if (empty($items)) {
             $productId = (int)($payload['product_id'] ?? 0);
             $catId = (int)($payload['category_id'] ?? 0);
+            $itemName = trim((string)($payload['item_name'] ?? ($payload['product_name'] ?? '')));
             $qty = (float)($payload['quantity'] ?? 1);
             $rate = (float)($payload['rate'] ?? 0);
             $gstRate = (float)($payload['gst_rate'] ?? 18);
@@ -1578,6 +1585,7 @@ class SalesController
             $items[] = [
                 'category_id' => $catId > 0 ? $catId : null,
                 'product_id' => $productId,
+                'item_name' => $itemName,
                 'quantity' => $qty,
                 'rate' => $rate,
                 'gst_rate' => $gstRate,

@@ -73,14 +73,13 @@
                     <div class="form-group">
                         <label for="exp-category">Expense Category <span style="color: var(--danger);">*</span></label>
                         <select id="exp-category" name="category" class="form-control" required autofocus>
-                            <option value="Rent & Premises">Rent & Premises</option>
-                            <option value="Electricity & Power">Electricity & Power</option>
-                            <option value="Office Supplies & Stationery">Office Supplies & Stationery</option>
-                            <option value="Logistics & Freight Charges">Logistics & Freight Charges</option>
-                            <option value="IT, Software & Subscriptions">IT, Software & Subscriptions</option>
-                            <option value="Travel, Conveyance & Fuel">Travel, Conveyance & Fuel</option>
-                            <option value="Legal & Professional Fees">Legal & Professional Fees</option>
-                            <option value="Miscellaneous & Petty Cash">Miscellaneous & Petty Cash</option>
+                            <option value="">-- Select Category --</option>
+                            <?php foreach ($categories ?? [] as $cat):
+                                $catName = trim((string)($cat['name'] ?? ''));
+                                if ($catName === '') continue;
+                            ?>
+                                <option value="<?= e($catName) ?>"><?= e($catName) ?></option>
+                            <?php endforeach; ?>
                         </select>
                     </div>
 

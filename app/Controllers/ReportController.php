@@ -1143,11 +1143,20 @@ class ReportController
     {
         $companyId = (int)(Session::getCompanyId() ?? 1);
         $type = trim((string)($req->query('type') ?? 'sales_register'));
+        $rawHsn = $req->query('include_hsn');
+        if ($rawHsn !== null) {
+            $includeHsn = !in_array(strtolower(trim((string)$rawHsn)), ['0', 'false', 'no', 'off'], true) ? '1' : '0';
+            Session::set('report_include_hsn', $includeHsn);
+        } else {
+            $includeHsn = (string)(Session::get('report_include_hsn') ?? '1');
+        }
+
         $filters = [
             'from' => (string)($req->query('from') ?? date('Y-m-01')),
             'to' => (string)($req->query('to') ?? date('Y-m-d')),
             'branch_id' => (int)($req->query('branch_id') ?? 0),
             'search' => (string)($req->query('search') ?? ''),
+            'include_hsn' => $includeHsn,
         ];
 
         $report = CaBusinessReportsService::getReport($type, $companyId, $filters);
@@ -1173,11 +1182,20 @@ class ReportController
         $companyId = (int)(Session::getCompanyId() ?? 1);
         $type = trim((string)($req->query('type') ?? 'sales_register'));
         $format = strtolower(trim((string)($req->query('format') ?? 'pdf')));
+        $rawHsn = $req->query('include_hsn');
+        if ($rawHsn !== null) {
+            $includeHsn = !in_array(strtolower(trim((string)$rawHsn)), ['0', 'false', 'no', 'off'], true) ? '1' : '0';
+            Session::set('report_include_hsn', $includeHsn);
+        } else {
+            $includeHsn = (string)(Session::get('report_include_hsn') ?? '1');
+        }
+
         $filters = [
             'from' => (string)($req->query('from') ?? date('Y-m-01')),
             'to' => (string)($req->query('to') ?? date('Y-m-d')),
             'branch_id' => (int)($req->query('branch_id') ?? 0),
             'search' => (string)($req->query('search') ?? ''),
+            'include_hsn' => $includeHsn,
         ];
 
         $report = CaBusinessReportsService::getReport($type, $companyId, $filters);

@@ -36,7 +36,7 @@ class InventoryController
 
         $companyId = (int)(Session::getCompanyId() ?? 1);
         $categories = Database::select(
-            "SELECT c.id, c.name, c.code, c.description, c.status, COUNT(p.id) as product_count 
+            "SELECT c.id, c.name, c.code, c.hsn_sac, c.description, c.status, COUNT(p.id) as product_count 
              FROM categories c 
              LEFT JOIN products p ON p.category_id = c.id AND p.company_id = c.company_id 
              WHERE c.company_id = ? 
@@ -65,6 +65,7 @@ class InventoryController
         $payload = !empty($req->json()) ? $req->json() : $req->post();
 
         $name = trim((string)($payload['name'] ?? ''));
+        $hsnSac = trim((string)($payload['hsn_sac'] ?? ($payload['hsn_number'] ?? ($payload['hsn'] ?? ''))));
         $rawCode = trim((string)($payload['code'] ?? ''));
         $code = strtoupper($rawCode);
         $desc = trim((string)($payload['description'] ?? ''));
@@ -76,6 +77,17 @@ class InventoryController
                 return Response::json(['success' => false, 'message' => 'Please enter a category name.', 'errors' => $err, 'hints' => $hints], 422);
             }
             Session::flash('error', 'Please enter a category name.');
+            return Response::redirect('/categories');
+        }
+
+        if ($hsnSac !== '' && !preg_match('/^[0-9]{4}([0-9]{2}){0,2}$/', $hsnSac)) {
+            $msg = 'HSN / SAC Number must be 4, 6, or 8 numeric digits (e.g. 8471, 998314, or 84713010).';
+            $err = ['hsn_sac' => $msg];
+            $hints = ['hsn_sac' => 'Leave blank if this category has no default HSN/SAC, or enter 4, 6, or 8 digits.'];
+            if ($this->expectsJson($req)) {
+                return Response::json(['success' => false, 'message' => $msg, 'errors' => $err, 'hints' => $hints], 422);
+            }
+            Session::flash('error', $msg);
             return Response::redirect('/categories');
         }
 
@@ -126,6 +138,7 @@ class InventoryController
                 'company_id' => $companyId,
                 'name' => $name,
                 'code' => $code,
+                'hsn_sac' => $hsnSac !== '' ? $hsnSac : null,
                 'description' => $desc,
                 'status' => 'ACTIVE',
                 'created_at' => date('Y-m-d H:i:s'),
@@ -138,7 +151,7 @@ class InventoryController
                 entityType: 'CATEGORY',
                 entityId: $id,
                 entityLabel: $name,
-                newValues: ['name' => $name, 'code' => $code],
+                newValues: ['name' => $name, 'hsn_sac' => $hsnSac !== '' ? $hsnSac : null],
                 status: 'success',
                 notes: "Created product category '{$name}'"
             );
@@ -147,7 +160,7 @@ class InventoryController
                 return Response::json([
                     'success' => true,
                     'message' => "Category '{$name}' created successfully.",
-                    'category' => ['id' => $id, 'name' => $name, 'code' => $code],
+                    'category' => ['id' => $id, 'name' => $name, 'code' => $code, 'hsn_sac' => $hsnSac !== '' ? $hsnSac : null],
                 ], 201);
             }
 
@@ -232,7 +245,10 @@ class InventoryController
 
         $payload = !empty($req->json()) ? $req->json() : $req->post();
         $name = trim((string)($payload['name'] ?? ''));
-        $code = strtoupper(trim((string)($payload['code'] ?? '')));
+        $hsnSac = trim((string)($payload['hsn_sac'] ?? ($payload['hsn_number'] ?? ($payload['hsn'] ?? ''))));
+        $code = isset($payload['code']) && trim((string)$payload['code']) !== ''
+            ? strtoupper(trim((string)$payload['code']))
+            : (string)($existing['code'] ?? '');
         $desc = trim((string)($payload['description'] ?? ''));
         $status = strtoupper(trim((string)($payload['status'] ?? 'ACTIVE')));
         if (!in_array($status, ['ACTIVE', 'INACTIVE'], true)) {
@@ -248,21 +264,32 @@ class InventoryController
             return Response::redirect('/categories');
         }
 
+        if ($hsnSac !== '' && !preg_match('/^[0-9]{4}([0-9]{2}){0,2}$/', $hsnSac)) {
+            $msg = 'HSN / SAC Number must be 4, 6, or 8 numeric digits (e.g. 8471, 998314, or 84713010).';
+            $err = ['hsn_sac' => $msg];
+            $hints = ['hsn_sac' => 'Leave blank if this category has no default HSN/SAC, or enter 4, 6, or 8 digits.'];
+            if ($this->expectsJson($req)) {
+                return Response::json(['success' => false, 'message' => $msg, 'errors' => $err, 'hints' => $hints], 422);
+            }
+            Session::flash('error', $msg);
+            return Response::redirect('/categories');
+        }
+
         if (empty($code)) {
             $code = strtoupper(substr(preg_replace('/[^A-Za-z0-9]/', '', $name), 0, 4));
         }
 
-        // Check uniqueness excluding current category
+        // Check uniqueness of category name excluding current category
         $duplicate = Database::selectOne(
-            "SELECT id FROM categories WHERE company_id = ? AND (name = ? OR code = ?) AND id != ?",
-            [$companyId, $name, $code, $categoryId]
+            "SELECT id FROM categories WHERE company_id = ? AND LOWER(name) = LOWER(?) AND id != ?",
+            [$companyId, $name, $categoryId]
         );
         if ($duplicate) {
-            $err = ['name' => 'Another category with this name or code already exists.'];
+            $err = ['name' => 'Another category with this name already exists.'];
             if ($this->expectsJson($req)) {
-                return Response::json(['success' => false, 'message' => 'Another category with this name or code already exists.', 'errors' => $err], 422);
+                return Response::json(['success' => false, 'message' => 'Another category with this name already exists.', 'errors' => $err], 422);
             }
-            Session::flash('error', 'Another category with this name or code already exists.');
+            Session::flash('error', 'Another category with this name already exists.');
             return Response::redirect('/categories');
         }
 
@@ -272,6 +299,7 @@ class InventoryController
                 [
                     'name' => $name,
                     'code' => $code,
+                    'hsn_sac' => $hsnSac !== '' ? $hsnSac : null,
                     'description' => $desc,
                     'status' => $status,
                     'updated_at' => date('Y-m-d H:i:s'),
@@ -288,13 +316,13 @@ class InventoryController
                 entityLabel: $name,
                 oldValues: [
                     'name' => $existing['name'],
-                    'code' => $existing['code'],
+                    'hsn_sac' => $existing['hsn_sac'] ?? null,
                     'description' => $existing['description'],
                     'status' => $existing['status'],
                 ],
                 newValues: [
                     'name' => $name,
-                    'code' => $code,
+                    'hsn_sac' => $hsnSac !== '' ? $hsnSac : null,
                     'description' => $desc,
                     'status' => $status,
                 ],
@@ -306,7 +334,7 @@ class InventoryController
                 return Response::json([
                     'success' => true,
                     'message' => "Category '{$name}' updated successfully.",
-                    'category' => ['id' => $categoryId, 'name' => $name, 'code' => $code, 'status' => $status],
+                    'category' => ['id' => $categoryId, 'name' => $name, 'code' => $code, 'hsn_sac' => $hsnSac !== '' ? $hsnSac : null, 'status' => $status],
                 ]);
             }
 

@@ -32,10 +32,13 @@ class ExpenseController
             [$companyId, $branchId]
         );
 
+        $categories = $this->getActiveCategories($companyId);
+
         $html = View::renderWithLayout('expenses/index', [
             'title' => 'Direct & Indirect Expenses',
             'currentUri' => '/expenses',
             'expenses' => $expenses,
+            'categories' => $categories,
         ], 'layouts/app');
 
         return Response::html($html);
@@ -57,14 +60,28 @@ class ExpenseController
             [$companyId, $branchId]
         );
 
+        $categories = $this->getActiveCategories($companyId);
+
         $html = View::renderWithLayout('expenses/index', [
             'title' => 'Record Expense Voucher — BillPro',
             'currentUri' => '/expenses',
             'expenses' => $expenses,
+            'categories' => $categories,
             'autoOpenCreateModal' => true,
         ], 'layouts/app');
 
         return Response::html($html);
+    }
+
+    /**
+     * Fetch active categories for the company so newly added categories appear in Expense Category.
+     */
+    private function getActiveCategories(int $companyId): array
+    {
+        return Database::select(
+            "SELECT id, name FROM categories WHERE company_id = ? AND status = 'ACTIVE' ORDER BY name ASC",
+            [$companyId]
+        );
     }
 
     /**

@@ -8,7 +8,7 @@
 <div class="page-header">
     <div>
         <h1 class="page-title">Product Categories</h1>
-        <p class="page-subtitle">Item classifications, category hierarchy, taxonomy codes, and catalog segmentation</p>
+        <p class="page-subtitle">Item classifications, category hierarchy, HSN numbers, and catalog segmentation</p>
     </div>
     <div style="display: flex; gap: 0.5rem; align-items: center;">
         <input type="text" id="category-search" class="form-control" placeholder="Search categories..." style="width: 240px; padding: 0.4rem 0.75rem; font-size: 0.85rem;">
@@ -26,10 +26,63 @@
     #categories-table th, #categories-table td {
         vertical-align: middle;
     }
+    .cat-filter-bar {
+        display: flex;
+        align-items: center;
+        gap: 0.4rem;
+        flex-wrap: wrap;
+    }
+    .cat-filter-btn {
+        padding: 0.32rem 0.72rem;
+        font-size: 0.78rem;
+        font-weight: 600;
+        border-radius: 6px;
+        border: 1px solid #cbd5e1;
+        background: #ffffff;
+        color: #0B2A3D;
+        cursor: pointer;
+        transition: all 0.15s ease;
+    }
+    .cat-filter-btn:hover {
+        background: #E6F8FF;
+        border-color: #4DB6D6;
+        color: #104E6F;
+    }
+    .cat-filter-btn.active {
+        background: #104E6F;
+        border-color: #104E6F;
+        color: #ffffff;
+    }
+    .cat-filter-select {
+        padding: 0.3rem 0.55rem;
+        font-size: 0.78rem;
+        font-weight: 600;
+        border-radius: 6px;
+        border: 1px solid #cbd5e1;
+        background: #ffffff;
+        color: #0B2A3D;
+        cursor: pointer;
+    }
 </style>
 <div class="card">
-    <div class="card-header">
-        <h3 class="card-title">Category Taxonomy (<span id="categories-count"><?= count($categories ?? []) ?></span> Groups)</h3>
+    <div class="card-header" style="display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 0.75rem;">
+        <h3 class="card-title" style="margin: 0;">Category Taxonomy (<span id="categories-count"><?= count($categories ?? []) ?></span> Groups)</h3>
+        <div class="cat-filter-bar" id="category-filter-bar" role="group" aria-label="Filter categories">
+            <button type="button" class="cat-filter-btn active" data-filter="all" onclick="window.setCategoryFilter('all', this)">All</button>
+            <button type="button" class="cat-filter-btn" data-filter="product" onclick="window.setCategoryFilter('product', this)">Product</button>
+            <button type="button" class="cat-filter-btn" data-filter="service" onclick="window.setCategoryFilter('service', this)">Service</button>
+            <button type="button" class="cat-filter-btn" data-filter="expense" onclick="window.setCategoryFilter('expense', this)">Expense</button>
+            <button type="button" class="cat-filter-btn" data-filter="tax" onclick="window.setCategoryFilter('tax', this)">Tax &amp; Adj</button>
+            <button type="button" class="cat-filter-btn" data-filter="with_hsn" onclick="window.setCategoryFilter('with_hsn', this)">With HSN</button>
+            <button type="button" class="cat-filter-btn" data-filter="no_hsn" onclick="window.setCategoryFilter('no_hsn', this)">No HSN</button>
+            <select id="category-alpha-filter" class="cat-filter-select" onchange="window.applyCategoryFilters()" aria-label="Filter by starting letter">
+                <option value="">A–Z: All</option>
+                <?php foreach (range('A', 'Z') as $letter): ?>
+                    <option value="<?= $letter ?>"><?= $letter ?></option>
+                <?php endforeach; ?>
+            </select>
+            <button type="button" id="category-sort-btn" class="cat-filter-btn" onclick="window.toggleCategorySort()" title="Sort alphabetically">Sort: Default</button>
+        </div>
     </div>
     <div class="table-container">
         <table class="table" id="categories-table">
@@ -37,7 +90,7 @@
                 <tr>
                     <th style="width: 50px; text-align: center;">#</th>
                     <th style="width: 180px;">Category Name</th>
-                    <th style="width: 110px; text-align: center;">Code</th>
+                    <th style="width: 130px; text-align: center;">HSN Number</th>
                     <th style="width: auto;">Description</th>
                     <th style="width: 130px; text-align: center;">Linked Products</th>
                     <th style="width: 95px; text-align: center;">Status</th>
@@ -46,11 +99,23 @@
             </thead>
             <tbody id="categories-table-body">
                 <?php if (!empty($categories)): ?>
+                    <?php $srNo = 1; ?>
                     <?php foreach ($categories as $cat): ?>
-                        <tr id="category-row-<?= (int)$cat['id'] ?>">
-                            <td style="text-align: center;"><?= e((string)$cat['id']) ?></td>
+                        <tr id="category-row-<?= (int)$cat['id'] ?>"
+                            data-order="<?= $srNo ?>"
+                            data-name="<?= e(strtolower((string)$cat['name'])) ?>"
+                            data-desc="<?= e(strtolower((string)($cat['description'] ?? ''))) ?>"
+                            data-has-hsn="<?= !empty($cat['hsn_sac']) ? '1' : '0' ?>"
+                            data-status="<?= e(strtoupper((string)($cat['status'] ?? 'ACTIVE'))) ?>">
+                            <td class="cat-sr-cell" style="text-align: center;"><?= $srNo++ ?></td>
                             <td><strong class="cat-name-display"><?= e($cat['name']) ?></strong></td>
-                            <td style="text-align: center;"><code><?= e($cat['code'] ?? 'CAT-01') ?></code></td>
+                            <td style="text-align: center;">
+                                <?php if (!empty($cat['hsn_sac'])): ?>
+                                    <code><?= e($cat['hsn_sac']) ?></code>
+                                <?php else: ?>
+                                    <span class="text-muted">—</span>
+                                <?php endif; ?>
+                            </td>
                             <td><?= e($cat['description'] ?? 'General hardware and industrial materials') ?></td>
                             <td style="text-align: center; font-weight: 600;"><?= e((string)($cat['product_count'] ?? 0)) ?> Products</td>
                             <td style="text-align: center;">
@@ -104,9 +169,9 @@
                     </div>
 
                     <div class="form-group">
-                        <label for="cat-code">Category Code</label>
-                        <input type="text" id="cat-code" name="code" class="form-control" placeholder="e.g. ELEC-01" data-uppercase>
-                        <small style="color: var(--text-muted); font-size: 0.75rem;">Leave blank to auto-generate taxonomy code.</small>
+                        <label for="cat-hsn">HSN Number</label>
+                        <input type="text" id="cat-hsn" name="hsn_sac" class="form-control" placeholder="e.g. 8536 or 84818020" maxlength="8" inputmode="numeric" pattern="[0-9]{4}([0-9]{2}){0,2}">
+                        <small style="color: var(--text-muted); font-size: 0.75rem;">Optional 4, 6, or 8-digit Indian HSN/SAC code.</small>
                     </div>
 
                     <div class="form-group">
@@ -139,7 +204,7 @@
             <div>
                 <h3 id="manage-modal-title" class="modal-title">Manage Category</h3>
                 <div style="font-size: 0.82rem; color: var(--text-muted); margin-top: 3px;">
-                    Code: <code id="manage-code">-</code> &bull;
+                    HSN Number: <code id="manage-hsn">-</code> &bull;
                     Status: <span id="manage-status-badge" class="badge badge-success">ACTIVE</span>
                 </div>
             </div>
@@ -155,8 +220,8 @@
                     <div id="manage-name-val" style="font-weight: 600; font-size: 1.05rem; margin-top: 2px;">-</div>
                 </div>
                 <div>
-                    <span style="font-size: 0.72rem; color: var(--text-muted); text-transform: uppercase; font-weight: 600; letter-spacing: 0.5px;">Taxonomy Code</span>
-                    <div style="margin-top: 2px;"><code id="manage-code-val" style="font-size: 0.95rem;">-</code></div>
+                    <span style="font-size: 0.72rem; color: var(--text-muted); text-transform: uppercase; font-weight: 600; letter-spacing: 0.5px;">HSN Number</span>
+                    <div style="margin-top: 2px;"><code id="manage-hsn-val" style="font-size: 0.95rem;">-</code></div>
                 </div>
                 <div>
                     <span style="font-size: 0.72rem; color: var(--text-muted); text-transform: uppercase; font-weight: 600; letter-spacing: 0.5px;">Linked Products</span>
@@ -245,9 +310,107 @@
         }
     }
 
+    let activeCategoryFilter = 'all';
+    let categorySortMode = 'default'; // 'default' | 'asc' | 'desc'
+
+    window.toggleCategorySort = function() {
+        if (categorySortMode === 'default') {
+            categorySortMode = 'asc';
+        } else if (categorySortMode === 'asc') {
+            categorySortMode = 'desc';
+        } else {
+            categorySortMode = 'default';
+        }
+
+        const btn = document.getElementById('category-sort-btn');
+        if (btn) {
+            if (categorySortMode === 'asc') {
+                btn.textContent = 'Sort: A → Z';
+                btn.classList.add('active');
+            } else if (categorySortMode === 'desc') {
+                btn.textContent = 'Sort: Z → A';
+                btn.classList.add('active');
+            } else {
+                btn.textContent = 'Sort: Default';
+                btn.classList.remove('active');
+            }
+        }
+
+        const tbody = document.getElementById('categories-table-body');
+        if (tbody) {
+            const rows = Array.from(tbody.querySelectorAll('tr[id^="category-row-"]'));
+            rows.sort(function(a, b) {
+                if (categorySortMode === 'asc') {
+                    return (a.dataset.name || '').localeCompare(b.dataset.name || '');
+                }
+                if (categorySortMode === 'desc') {
+                    return (b.dataset.name || '').localeCompare(a.dataset.name || '');
+                }
+                return Number(a.dataset.order || 0) - Number(b.dataset.order || 0);
+            });
+            rows.forEach(function(r) { tbody.appendChild(r); });
+        }
+
+        window.applyCategoryFilters();
+    };
+
+    window.applyCategoryFilters = function() {
+        const searchInput = document.getElementById('category-search');
+        const query = (searchInput ? searchInput.value : '').trim().toLowerCase();
+        const alphaSelect = document.getElementById('category-alpha-filter');
+        const alphaLetter = (alphaSelect ? alphaSelect.value : '').trim().toLowerCase();
+        const rows = document.querySelectorAll('#categories-table-body tr[id^="category-row-"]');
+        let visibleCount = 0;
+
+        rows.forEach(function(row) {
+            const text = (row.textContent || '').toLowerCase();
+            const name = (row.dataset.name || '').trim().toLowerCase();
+            const desc = (row.dataset.desc || '').toLowerCase();
+            const hasHsn = row.dataset.hasHsn === '1';
+
+            let matchesFilter = true;
+            if (activeCategoryFilter === 'product') {
+                matchesFilter = desc.includes('product');
+            } else if (activeCategoryFilter === 'service') {
+                matchesFilter = desc.includes('service');
+            } else if (activeCategoryFilter === 'expense') {
+                matchesFilter = desc.includes('expense');
+            } else if (activeCategoryFilter === 'tax') {
+                matchesFilter = desc.includes('tax');
+            } else if (activeCategoryFilter === 'with_hsn') {
+                matchesFilter = hasHsn;
+            } else if (activeCategoryFilter === 'no_hsn') {
+                matchesFilter = !hasHsn;
+            }
+
+            const matchesAlpha = !alphaLetter || name.startsWith(alphaLetter);
+            const matchesSearch = !query || text.includes(query);
+            const show = matchesFilter && matchesAlpha && matchesSearch;
+            row.style.display = show ? '' : 'none';
+            if (show) {
+                visibleCount++;
+                const srCell = row.querySelector('.cat-sr-cell');
+                if (srCell) srCell.textContent = String(visibleCount);
+            }
+        });
+
+        const countEl = document.getElementById('categories-count');
+        if (countEl) countEl.textContent = String(visibleCount);
+    };
+
+    window.setCategoryFilter = function(filterKey, btnEl) {
+        activeCategoryFilter = filterKey || 'all';
+        document.querySelectorAll('#category-filter-bar .cat-filter-btn').forEach(function(btn) {
+            btn.classList.toggle('active', btn === btnEl);
+        });
+        window.applyCategoryFilters();
+    };
+
     document.addEventListener('DOMContentLoaded', function() {
-        if (window.WTSBill && window.WTSBill.Tables) {
-            window.WTSBill.Tables.filter('category-search', 'categories-table');
+        const searchInput = document.getElementById('category-search');
+        if (searchInput) {
+            searchInput.addEventListener('input', window.applyCategoryFilters);
+            searchInput.addEventListener('keyup', window.applyCategoryFilters);
         }
 
         document.addEventListener('keydown', function(e) {
@@ -300,7 +463,7 @@
                 const cat = data.category;
                 document.getElementById('cat-id').value = cat.id;
                 document.getElementById('cat-name').value = cat.name || '';
-                document.getElementById('cat-code').value = cat.code || '';
+                document.getElementById('cat-hsn').value = cat.hsn_sac || '';
                 document.getElementById('cat-desc').value = cat.description || '';
                 document.getElementById('cat-status').value = cat.status || 'ACTIVE';
                 document.getElementById('cat-status-group').style.display = 'block';
@@ -329,9 +492,9 @@
     window.openManageCategoryModal = async function(id) {
         currentCategoryData = null;
         document.getElementById('manage-modal-title').textContent = 'Manage Category #' + id;
-        document.getElementById('manage-code').textContent = '...';
+        document.getElementById('manage-hsn').textContent = '...';
         document.getElementById('manage-name-val').textContent = 'Loading...';
-        document.getElementById('manage-code-val').textContent = '...';
+        document.getElementById('manage-hsn-val').textContent = '...';
         document.getElementById('manage-count-val').textContent = '...';
         document.getElementById('manage-desc-val').textContent = '...';
         document.getElementById('manage-status-badge').textContent = '...';
@@ -357,9 +520,9 @@
                 currentCategoryData.products = products;
 
                 document.getElementById('manage-modal-title').textContent = 'Manage Category: ' + cat.name;
-                document.getElementById('manage-code').textContent = cat.code || 'CAT-' + cat.id;
+                document.getElementById('manage-hsn').textContent = cat.hsn_sac || 'Not Set';
                 document.getElementById('manage-name-val').textContent = cat.name;
-                document.getElementById('manage-code-val').textContent = cat.code || 'CAT-' + cat.id;
+                document.getElementById('manage-hsn-val').textContent = cat.hsn_sac || '—';
                 document.getElementById('manage-count-val').textContent = (cat.product_count || products.length || 0) + ' Products';
                 document.getElementById('manage-desc-val').textContent = cat.description || 'No description provided.';
 
@@ -479,6 +642,22 @@
             return;
         }
 
+        const hsnVal = (document.getElementById('cat-hsn')?.value || '').trim();
+        if (hsnVal && !/^[0-9]{4}([0-9]{2}){0,2}$/.test(hsnVal)) {
+            if (fv) {
+                fv.showErrors(
+                    form,
+                    { hsn_sac: 'HSN Number must be 4, 6, or 8 digits (numbers only).' },
+                    { hsn_sac: 'Enter a valid 4, 6, or 8-digit HSN/SAC number, or leave it blank.' },
+                    errBox
+                );
+            } else {
+                errBox.style.display = 'block';
+                errBox.textContent = 'HSN Number must be 4, 6, or 8 digits (numbers only).';
+            }
+            return;
+        }
+
         if (submitBtn.disabled) return;
         submitBtn.disabled = true;
         const originalText = submitBtn.textContent;
@@ -564,6 +743,7 @@
                 notify(result.message || 'Category deleted successfully!', 'success');
                 const row = document.getElementById('category-row-' + id);
                 if (row) row.remove();
+                window.applyCategoryFilters();
                 setTimeout(() => window.location.reload(), 300);
             } else {
                 notify(result.message || 'Failed to delete category.', 'danger');

@@ -126,10 +126,10 @@
 
                     <div class="form-group">
                         <label for="prod-category">Category</label>
-                        <select id="prod-category" name="category_id" class="form-control">
-                            <option value="">-- Select Category --</option>
+                        <select id="prod-category" name="category_id" class="form-control" onchange="onProductCategoryChange(this)">
+                            <option value="" data-hsn="">-- Select Category --</option>
                             <?php foreach ($categories ?? [] as $cat): ?>
-                                <option value="<?= e((string)$cat['id']) ?>"><?= e($cat['name']) ?></option>
+                                <option value="<?= e((string)$cat['id']) ?>" data-hsn="<?= e($cat['hsn_sac'] ?? '') ?>"><?= e($cat['name']) ?></option>
                             <?php endforeach; ?>
                         </select>
                     </div>
@@ -155,7 +155,7 @@
 
                     <div class="form-group">
                         <label for="prod-hsn">HSN / SAC Code</label>
-                        <input type="text" id="prod-hsn" name="hsn_sac" class="form-control" placeholder="e.g. 84818020" maxlength="10">
+                        <input type="text" id="prod-hsn" name="hsn_sac" class="form-control" placeholder="e.g. 84818020" maxlength="10" oninput="this.dataset.manualOverride = this.value.trim() ? '1' : ''">
                     </div>
 
                     <div class="form-group">
@@ -221,6 +221,7 @@
         const form = document.getElementById('product-form');
         form.reset();
         document.getElementById('prod-id').value = '';
+        delete document.getElementById('prod-hsn').dataset.manualOverride;
         document.getElementById('product-modal-title').innerText = 'Register New Product';
         document.getElementById('opening-stock-group').style.display = 'block';
         document.getElementById('product-modal-error').style.display = 'none';
@@ -244,6 +245,22 @@
         }
     };
 
+    window.onProductCategoryChange = function(selectEl) {
+        const hsnInput = document.getElementById('prod-hsn');
+        if (!selectEl || !hsnInput) return;
+        const selectedOpt = selectEl.options[selectEl.selectedIndex];
+        const catHsn = (selectedOpt && selectedOpt.dataset ? selectedOpt.dataset.hsn : '') || '';
+        const isEdit = !!(document.getElementById('prod-id')?.value);
+
+        if (!isEdit) {
+            if (!hsnInput.dataset.manualOverride || !hsnInput.value.trim()) {
+                hsnInput.value = catHsn.trim();
+            }
+        } else if (!hsnInput.value.trim() && catHsn.trim()) {
+            hsnInput.value = catHsn.trim();
+        }
+    };
+
     window.editProduct = function(id) {
         window.openProductModal();
         document.getElementById('product-modal-title').innerText = 'Edit Product #' + id;
@@ -264,7 +281,13 @@
                 document.getElementById('prod-sku').value = p.sku || '';
                 document.getElementById('prod-category').value = p.category_id || '';
                 document.getElementById('prod-unit').value = p.unit || 'Pcs';
-                document.getElementById('prod-hsn').value = p.hsn_sac || '';
+                const hsnInput = document.getElementById('prod-hsn');
+                hsnInput.value = p.hsn_sac || '';
+                if (p.hsn_sac) {
+                    hsnInput.dataset.manualOverride = '1';
+                } else {
+                    delete hsnInput.dataset.manualOverride;
+                }
                 document.getElementById('prod-sales-price').value = Math.round(Number(p.sales_price || p.selling_price || 0));
                 document.getElementById('prod-purchase-price').value = Math.round(Number(p.purchase_price || 0));
                 document.getElementById('prod-tax-rate').value = parseInt(p.tax_rate) || 18;

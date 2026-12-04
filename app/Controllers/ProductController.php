@@ -39,7 +39,7 @@ class ProductController
 
         // Fetch categories for modal dropdown
         $categories = Database::select(
-            "SELECT id, name FROM categories WHERE company_id = ? ORDER BY name ASC",
+            "SELECT id, name, hsn_sac FROM categories WHERE company_id = ? ORDER BY name ASC",
             [$companyId]
         );
 
@@ -134,7 +134,7 @@ class ProductController
             : null;
         $product['category_name'] = $category['name'] ?? 'General';
 
-        $categories = Database::select("SELECT id, name FROM categories WHERE company_id = ? ORDER BY name ASC", [$companyId]);
+        $categories = Database::select("SELECT id, name, hsn_sac FROM categories WHERE company_id = ? ORDER BY name ASC", [$companyId]);
         $units = Database::select("SELECT id, name, short_name FROM units WHERE company_id = ? ORDER BY id ASC", [$companyId]);
 
         $html = View::renderWithLayout('inventory/product_show', [

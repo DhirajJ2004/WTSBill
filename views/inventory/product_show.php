@@ -237,10 +237,10 @@ $unit = htmlspecialchars(strtoupper($product['unit'] ?? 'PCS'));
                 </div>
                 <div>
                     <label style="display: block; font-size: 13px; font-weight: 600; color: #334155; margin-bottom: 4px;">Category</label>
-                    <select name="category_id" id="f-category" style="width: 100%; padding: 9px 12px; border: 1px solid #cbd5e1; border-radius: 6px; font-size: 14px; box-sizing: border-box; background: #fff;">
-                        <option value="">-- General / None --</option>
+                    <select name="category_id" id="f-category" onchange="onShowProductCategoryChange(this)" style="width: 100%; padding: 9px 12px; border: 1px solid #cbd5e1; border-radius: 6px; font-size: 14px; box-sizing: border-box; background: #fff;">
+                        <option value="" data-hsn="">-- General / None --</option>
                         <?php foreach ($categories as $cat): ?>
-                            <option value="<?= (int)$cat['id'] ?>" <?= ((int)($product['category_id'] ?? 0) === (int)$cat['id']) ? 'selected' : '' ?>>
+                            <option value="<?= (int)$cat['id'] ?>" data-hsn="<?= htmlspecialchars($cat['hsn_sac'] ?? '') ?>" <?= ((int)($product['category_id'] ?? 0) === (int)$cat['id']) ? 'selected' : '' ?>>
                                 <?= htmlspecialchars($cat['name']) ?>
                             </option>
                         <?php endforeach; ?>
@@ -281,6 +281,15 @@ $unit = htmlspecialchars(strtoupper($product['unit'] ?? 'PCS'));
 </div>
 
 <script>
+function onShowProductCategoryChange(selectEl) {
+    const hsnInput = document.getElementById('f-hsn');
+    if (!selectEl || !hsnInput) return;
+    const selectedOpt = selectEl.options[selectEl.selectedIndex];
+    const catHsn = ((selectedOpt && selectedOpt.dataset ? selectedOpt.dataset.hsn : '') || '').trim();
+    if (!hsnInput.value.trim() && catHsn) {
+        hsnInput.value = catHsn;
+    }
+}
 function openEditModal() {
     document.getElementById('product-modal').style.display = 'flex';
 }

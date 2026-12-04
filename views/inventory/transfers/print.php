@@ -92,7 +92,11 @@
     </style>
 </head>
 <body>
-    <div class="print-btn-bar">
+    <div class="print-btn-bar" style="display: flex; justify-content: flex-end; align-items: center; gap: 12px;">
+        <label style="display: inline-flex; align-items: center; gap: 6px; font-size: 12px; font-weight: 600; color: #0f172a; cursor: pointer;">
+            <input type="checkbox" id="transfer-include-hsn" checked onchange="toggleTransferHsn(this.checked)">
+            <span>Include HSN/SAC Number</span>
+        </label>
         <button class="btn-print" onclick="window.print()">Print Gate Pass / Transfer Note</button>
     </div>
 
@@ -157,9 +161,9 @@
             <thead>
                 <tr>
                     <th style="width: 5%; text-align: center;">#</th>
-                    <th style="width: 45%; text-align: left;">Product Item Description</th>
+                    <th id="transfer-desc-th" style="width: 45%; text-align: left;">Product Item Description</th>
                     <th style="width: 15%; text-align: left;">SKU</th>
-                    <th style="width: 10%; text-align: center;">HSN/SAC</th>
+                    <th class="hsn-col" style="width: 10%; text-align: center;">HSN/SAC</th>
                     <th style="width: 12%; text-align: right;">Qty Dispatched</th>
                     <th style="width: 13%; text-align: center;">Unit</th>
                 </tr>
@@ -178,13 +182,13 @@
                             <?php endif; ?>
                         </td>
                         <td style="font-family: monospace;"><?= htmlspecialchars($item['sku'] ?? '—') ?></td>
-                        <td style="text-align: center;"><?= htmlspecialchars($item['hsn_sac'] ?? '—') ?></td>
+                        <td class="hsn-col" style="text-align: center;"><?= htmlspecialchars(!empty($item['hsn_sac']) ? $item['hsn_sac'] : '—') ?></td>
                         <td style="text-align: right; font-weight: 700;"><?= number_format($qty, 2) ?></td>
                         <td style="text-align: center;"><?= htmlspecialchars($item['unit'] ?? 'PCS') ?></td>
                     </tr>
                 <?php endforeach; ?>
                 <tr style="background: #f8fafc; font-weight: 700;">
-                    <td colspan="4" style="text-align: right; padding: 6px 8px;">TOTAL DISPATCHED UNITS:</td>
+                    <td id="transfer-total-label" colspan="4" style="text-align: right; padding: 6px 8px;">TOTAL DISPATCHED UNITS:</td>
                     <td style="text-align: right; padding: 6px 8px;"><?= number_format($totalQty, 2) ?></td>
                     <td></td>
                 </tr>
@@ -221,6 +225,17 @@
             </tr>
         </table>
     </div>
+<script>
+function toggleTransferHsn(show) {
+    document.querySelectorAll('.hsn-col').forEach(function(el) {
+        el.style.display = show ? '' : 'none';
+    });
+    var descTh = document.getElementById('transfer-desc-th');
+    if (descTh) descTh.style.width = show ? '45%' : '55%';
+    var totalTd = document.getElementById('transfer-total-label');
+    if (totalTd) totalTd.colSpan = show ? 4 : 3;
+}
+</script>
 </body>
 </html>
 

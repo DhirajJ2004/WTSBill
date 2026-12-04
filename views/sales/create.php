@@ -280,15 +280,14 @@ $errorMsg = \WTSBill\Core\Session::getFlash('error');
                 </select>
             </td>
             <td>
-                <select name="items[${rowCounter}][product_id]" class="form-control item-product" style="font-size: 0.85rem;" onchange="window.onRowProductChange(${rowCounter})">
-                    <option value="">-- Select Category First --</option>
-                </select>
+                <input type="hidden" name="items[${rowCounter}][product_id]" class="item-product" value="0">
+                <input type="text" name="items[${rowCounter}][item_name]" class="form-control item-name" value="${escapeHtml(initialData && initialData.item_name ? initialData.item_name : '')}" placeholder="Enter product / item name..." style="font-size: 0.85rem;" required>
             </td>
             <td>
                 <input type="text" name="items[${rowCounter}][hsn_sac]" class="form-control item-hsn" value="${escapeHtml(defaultHsn)}" placeholder="HSN/SAC" style="font-size: 0.85rem;">
             </td>
             <td>
-                <input type="number" name="items[${rowCounter}][quantity]" class="form-control item-qty" value="${defaultQty}" min="0.01" step="0.01" style="text-align: right; font-size: 0.85rem;" oninput="window.recalculateTotals()">
+                <input type="number" name="items[${rowCounter}][quantity]" class="form-control item-qty" value="${parseInt(defaultQty, 10) || 1}" min="1" step="1" inputmode="numeric" style="text-align: right; font-size: 0.85rem;" onkeydown="if (event.key === '.' || event.key === ',' || event.key === 'e' || event.key === 'E' || event.key === '-') event.preventDefault();" oninput="this.value = this.value.replace(/[^0-9]/g, ''); window.recalculateTotals();" onblur="if (!this.value || parseInt(this.value, 10) < 1) { this.value = '1'; window.recalculateTotals(); }">
             </td>
             <td>
                 <input type="number" name="items[${rowCounter}][rate]" class="form-control item-rate" value="${parseFloat(defaultRate).toFixed(2)}" min="0" step="0.01" style="text-align: right; font-size: 0.85rem;" oninput="window.recalculateTotals()">
@@ -315,19 +314,6 @@ $errorMsg = \WTSBill\Core\Session::getFlash('error');
         `;
 
         tbody.appendChild(tr);
-
-        // Preload or fetch products if category is given
-        if (initialData && initialData.category_id) {
-            window.loadCategoryProducts(rowCounter, parseInt(initialData.category_id), initialData.product_id || null, false);
-        } else if (initialData && initialData.product_id) {
-            // Find category from catalog products if category_id wasn't specified
-            const prod = catalogProducts.find(p => p.id === parseInt(initialData.product_id));
-            if (prod && prod.category_id) {
-                tr.querySelector('.item-category').value = prod.category_id;
-                window.loadCategoryProducts(rowCounter, prod.category_id, initialData.product_id, false);
-            }
-        }
-
         window.recalculateTotals();
     };
 
@@ -351,124 +337,10 @@ $errorMsg = \WTSBill\Core\Session::getFlash('error');
         if (!row) return;
 
         const catSelect = row.querySelector('.item-category');
-        const categoryId = catSelect.value ? parseInt(catSelect.value) : 0;
-        const prodSelect = row.querySelector('.item-product');
-
-        // Clear previous product selection when category changes
-        prodSelect.value = '';
-        row.querySelector('.item-rate').value = '0.00';
-        row.querySelector('.item-hsn').value = '';
-        window.recalculateTotals();
-
-        if (!categoryId) {
-            prodSelect.innerHTML = '<option value="">-- Select Category First --</option>';
-            prodSelect.disabled = false;
-            return;
+        if (catSelect && catSelect.value) {
+            const nameInput = row.querySelector('.item-name');
+            if (nameInput) nameInput.focus();
         }
-
-        window.loadCategoryProducts(rowId, categoryId, null, true);
-    };
-
-    window.loadCategoryProducts = async function(rowId, categoryId, preselectedProductId = null, isUserChange = false) {
-        const row = document.getElementById('item-row-' + rowId);
-        if (!row) return;
-
-        const prodSelect = row.querySelector('.item-product');
-
-        // Show loading state while fetching products
-        prodSelect.disabled = true;
-        prodSelect.innerHTML = '<option value="">Loading products...</option>';
-
-        try {
-            let products = null;
-
-            // Fetch products belonging strictly to this category from backend API
-            const metaToken = document.querySelector('meta[name="csrf-token"]')?.getAttribute('content') || '';
-            const resp = await fetch('/api/categories/' + encodeURIComponent(categoryId) + '/products', {
-                method: 'GET',
-                headers: {
-                    'Accept': 'application/json',
-                    'X-Requested-With': 'XMLHttpRequest',
-                    'X-CSRF-TOKEN': metaToken
-                }
-            });
-
-            if (!resp.ok) {
-                throw new Error('Server returned HTTP ' + resp.status);
-            }
-
-            const result = await resp.json();
-            if (result && result.success && Array.isArray(result.products)) {
-                products = result.products;
-                // Update client-side cache
-                window.categoryProductsCache[categoryId] = products;
-            } else {
-                throw new Error(result.message || 'Failed to load category products.');
-            }
-
-            // Populate Product dropdown
-            if (products.length === 0) {
-                prodSelect.innerHTML = '<option value="">No products available in this category</option>';
-                prodSelect.disabled = true;
-                if (isUserChange && window.WTSBill && window.WTSBill.Toast) {
-                    window.WTSBill.Toast.show('No active products found in this category.', 'info');
-                }
-            } else {
-                let optionsHtml = '<option value="">-- Choose Catalog Product --</option>';
-                products.forEach(p => {
-                    const isSelected = preselectedProductId && parseInt(preselectedProductId) === p.id;
-                    optionsHtml += `<option value="${p.id}" data-price="${p.price}" data-hsn="${p.hsn_sac || p.hsn}" data-tax="${p.tax_rate || p.tax}" data-unit="${p.unit || 'Pcs'}" ${isSelected ? 'selected' : ''}>${escapeHtml(p.name)} (₹${parseFloat(p.price).toFixed(2)})</option>`;
-                });
-                prodSelect.innerHTML = optionsHtml;
-                prodSelect.disabled = false;
-
-                if (preselectedProductId) {
-                    prodSelect.value = preselectedProductId;
-                    window.onRowProductChange(rowId, false);
-                }
-            }
-        } catch (err) {
-            console.error('Category products fetch error:', err);
-
-            // Resilient fallback to pre-cached data if network fails
-            if (window.categoryProductsCache[categoryId] && window.categoryProductsCache[categoryId].length > 0) {
-                const cachedProducts = window.categoryProductsCache[categoryId];
-                let optionsHtml = '<option value="">-- Choose Catalog Product --</option>';
-                cachedProducts.forEach(p => {
-                    const isSelected = preselectedProductId && parseInt(preselectedProductId) === p.id;
-                    optionsHtml += `<option value="${p.id}" data-price="${p.price}" data-hsn="${p.hsn_sac || p.hsn}" data-tax="${p.tax_rate || p.tax}" data-unit="${p.unit || 'Pcs'}" ${isSelected ? 'selected' : ''}>${escapeHtml(p.name)} (₹${parseFloat(p.price).toFixed(2)})</option>`;
-                });
-                prodSelect.innerHTML = optionsHtml;
-                prodSelect.disabled = false;
-                if (preselectedProductId) {
-                    prodSelect.value = preselectedProductId;
-                }
-            } else {
-                prodSelect.innerHTML = '<option value="">Failed to load products</option>';
-                prodSelect.disabled = false;
-                if (window.WTSBill && window.WTSBill.Toast) {
-                    window.WTSBill.Toast.show('Failed to fetch products for selected category.', 'danger');
-                }
-            }
-        }
-
-        window.recalculateTotals();
-    };
-
-    window.onRowProductChange = function(rowId, overwriteRate = true) {
-        const row = document.getElementById('item-row-' + rowId);
-        if (!row) return;
-
-        const sel = row.querySelector('.item-product');
-        const opt = sel.options[sel.selectedIndex];
-        if (opt && opt.dataset.price) {
-            if (overwriteRate) {
-                row.querySelector('.item-rate').value = parseFloat(opt.dataset.price).toFixed(2);
-            }
-            row.querySelector('.item-hsn').value = opt.dataset.hsn || '7318';
-            row.querySelector('.item-gst').value = opt.dataset.tax || '18';
-        }
-        window.recalculateTotals();
     };
 
     window.onCustomerChange = function() {
@@ -540,12 +412,14 @@ $errorMsg = \WTSBill\Core\Session::getFlash('error');
         if (firstRow) {
             const catId = firstRow.querySelector('.item-category').value;
             const pId = firstRow.querySelector('.item-product').value;
+            const itemName = firstRow.querySelector('.item-name')?.value || '';
             const hsn = firstRow.querySelector('.item-hsn').value;
             const qty = firstRow.querySelector('.item-qty').value;
             const rate = firstRow.querySelector('.item-rate').value;
             const gst = firstRow.querySelector('.item-gst').value;
             formData.set('category_id', catId);
             formData.set('product_id', pId);
+            formData.set('item_name', itemName);
             formData.set('hsn_sac', hsn);
             formData.set('quantity', qty);
             formData.set('rate', rate);
@@ -570,7 +444,7 @@ $errorMsg = \WTSBill\Core\Session::getFlash('error');
                 if (window.WTSBill && window.WTSBill.Toast) {
                     window.WTSBill.Toast.show(result.message || 'Invoice generated successfully!', 'success');
                 }
-                setTimeout(() => window.location.href = '/sales/invoices', 400);
+                setTimeout(() => window.location.href = (window.WTS_BASE_URL || '') + '/sales/invoices', 400);
             } else {
                 if (window.WTSBill && window.WTSBill.Toast) {
                     window.WTSBill.Toast.show(result.message || 'Failed to generate invoice. Please check the form.', 'danger');

@@ -37,13 +37,19 @@ $caGeneratedAt = date('d-m-Y H:i:s');
     </div>
 
     <div class="ca-actions-bar">
+        <?php if (!empty($caSupportsHsnOption)): ?>
+            <label for="ca-include-hsn-checkbox" style="display: inline-flex; align-items: center; gap: 0.4rem; padding: 0.38rem 0.7rem; border: 1px solid #cbd5e1; border-radius: 6px; background: #fff; font-size: 0.82rem; font-weight: 600; color: #0B2A3D; cursor: pointer; user-select: none;">
+                <input type="checkbox" id="ca-include-hsn-checkbox" <?= !empty($caIncludeHsn) ? 'checked' : '' ?> onchange="window.toggleCaIncludeHsn && window.toggleCaIncludeHsn(this.checked)" style="width: 15px; height: 15px; accent-color: #104E6F; cursor: pointer;">
+                <span>Include HSN/SAC Number</span>
+            </label>
+        <?php endif; ?>
         <?php if (!empty($caExportBaseUrl)): ?>
             <?php $sep = str_contains($caExportBaseUrl, '?') ? '&' : '?'; ?>
-            <a href="<?= e($caExportBaseUrl . $sep . 'format=pdf') ?>" class="ca-btn ca-btn-primary" title="Download A4 PDF">
+            <a id="ca-export-pdf-link" href="<?= e($caExportBaseUrl . $sep . 'format=pdf') ?>" class="ca-btn ca-btn-primary" title="Download A4 PDF">
                 <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
                 <span>Export PDF</span>
             </a>
-            <a href="<?= e($caExportBaseUrl . $sep . 'format=excel') ?>" class="ca-btn ca-btn-secondary" title="Download Excel">
+            <a id="ca-export-excel-link" href="<?= e($caExportBaseUrl . $sep . 'format=excel') ?>" class="ca-btn ca-btn-secondary" title="Download Excel">
                 <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
                 <span>Export Excel</span>
             </a>
@@ -54,6 +60,29 @@ $caGeneratedAt = date('d-m-Y H:i:s');
         </button>
     </div>
 </div>
+<?php if (!empty($caSupportsHsnOption)): ?>
+<script>
+window.toggleCaIncludeHsn = function(checked) {
+    var val = checked ? '1' : '0';
+    var hidden = document.getElementById('hub-include-hsn');
+    if (hidden) hidden.value = val;
+
+    ['ca-export-pdf-link', 'ca-export-excel-link'].forEach(function(id) {
+        var el = document.getElementById(id);
+        if (!el) return;
+        try {
+            var u = new URL(el.href, window.location.origin);
+            u.searchParams.set('include_hsn', val);
+            el.href = u.pathname + u.search;
+        } catch (e) {}
+    });
+
+    var current = new URL(window.location.href);
+    current.searchParams.set('include_hsn', val);
+    window.location.href = current.pathname + current.search;
+};
+</script>
+<?php endif; ?>
 
 <!-- Company & Report Metadata Strip (Visible on Screen & Print) -->
 <div class="ca-doc-header-card">

@@ -54,6 +54,9 @@ class CaBusinessReportsService
         $to = trim((string)($filters['to'] ?? date('Y-m-d')));
         $branchId = (int)($filters['branch_id'] ?? 0);
         $search = trim((string)($filters['search'] ?? ''));
+        $rawIncludeHsn = $filters['include_hsn'] ?? '1';
+        $includeHsn = !in_array(strtolower(trim((string)$rawIncludeHsn)), ['0', 'false', 'no', 'off'], true);
+        $supportsHsnOption = in_array($type, ['sales_register', 'purchase_register', 'stock_summary', 'low_stock', 'stock_movement', 'item_sales', 'item_purchase'], true);
 
         $company = CaReportExportService::getCompanyContext($companyId, $branchId);
         $periodLabel = CaReportExportService::formatDate($from) . ' to ' . CaReportExportService::formatDate($to);
@@ -65,6 +68,8 @@ class CaBusinessReportsService
             'to' => $to,
             'branch_id' => $branchId,
             'search' => $search,
+            'include_hsn' => $includeHsn,
+            'supports_hsn_option' => $supportsHsnOption,
             'company' => $company,
             'period' => $periodLabel,
             'financial_year' => $fy,
@@ -80,23 +85,23 @@ class CaBusinessReportsService
             'customer_sales' => self::customerSales($base, $companyId, $branchId, $from, $to, $search),
             'credit_notes' => self::creditNotes($base, $companyId, $branchId, $from, $to, $search),
             'challans' => self::challans($base, $companyId, $branchId, $from, $to, $search),
-            'purchase_register' => self::purchaseRegister($base, $companyId, $branchId, $from, $to, $search),
+            'purchase_register' => self::purchaseRegister($base, $companyId, $branchId, $from, $to, $search, $includeHsn),
             'supplier_purchases' => self::supplierPurchases($base, $companyId, $branchId, $from, $to, $search),
             'debit_notes' => self::debitNotes($base, $companyId, $branchId, $from, $to, $search),
             'outstanding_payables' => self::outstandingPayables($base, $companyId, $branchId, $search),
             'journal_register' => self::journalRegister($base, $companyId, $branchId, $from, $to, $search),
             'expense_summary' => self::expenseSummary($base, $companyId, $branchId, $from, $to, $search),
             'day_book' => self::dayBook($base, $companyId, $branchId, $from, $to),
-            'stock_summary' => self::stockSummary($base, $companyId, $search, false),
-            'low_stock' => self::stockSummary($base, $companyId, $search, true),
-            'stock_movement' => self::stockMovement($base, $companyId, $branchId, $from, $to, $search),
-            'item_sales' => self::itemSales($base, $companyId, $branchId, $from, $to, $search),
-            'item_purchase' => self::itemPurchase($base, $companyId, $branchId, $from, $to, $search),
-            default => self::salesRegister($base, $companyId, $branchId, $from, $to, $search),
+            'stock_summary' => self::stockSummary($base, $companyId, $search, false, $includeHsn),
+            'low_stock' => self::stockSummary($base, $companyId, $search, true, $includeHsn),
+            'stock_movement' => self::stockMovement($base, $companyId, $branchId, $from, $to, $search, $includeHsn),
+            'item_sales' => self::itemSales($base, $companyId, $branchId, $from, $to, $search, $includeHsn),
+            'item_purchase' => self::itemPurchase($base, $companyId, $branchId, $from, $to, $search, $includeHsn),
+            default => self::salesRegister($base, $companyId, $branchId, $from, $to, $search, $includeHsn),
         };
     }
 
-    private static function salesRegister(array $base, int $cid, int $bid, string $from, string $to, string $q): array
+    private static function salesRegister(array $base, int $cid, int $bid, string $from, string $to, string $q, bool $includeHsn = true): array
     {
         $w = "i.company_id = ? AND i.deleted_at IS NULL AND i.status != 'CANCELLED' AND i.invoice_date BETWEEN ? AND ?";
         $p = [$cid, $from, $to];
@@ -106,6 +111,7 @@ class CaBusinessReportsService
         $list = Database::select(
             "SELECT i.invoice_number, i.invoice_date, COALESCE(c.name, i.customer_name, 'Direct Client') AS customer_name,
                     COALESCE(NULLIF(c.gstin, ''), NULLIF(i.customer_gstin, ''), 'URP') AS gstin,
+                    COALESCE((SELECT GROUP_CONCAT(DISTINCT NULLIF(TRIM(ii.hsn_sac), '') ORDER BY ii.id SEPARATOR ', ') FROM invoice_items ii WHERE ii.invoice_id = i.id), '-') AS hsn_codes,
                     i.sub_total, i.cgst_amount, i.sgst_amount, i.igst_amount, i.grand_total,
                     COALESCE(i.amount_paid, 0) AS paid_amount, COALESCE(i.amount_due, i.grand_total - COALESCE(i.amount_paid, 0)) AS balance_due,
                     COALESCE(i.payment_status, 'UNPAID') AS payment_status
@@ -122,7 +128,12 @@ class CaBusinessReportsService
             $pd = (float)$r['paid_amount'];
             $due = max(0.0, (float)$r['balance_due']);
             $sTx += $tx; $sTax += $tax; $sGt += $gt; $sPd += $pd; $sDue += $due;
-            $rows[] = [$idx + 1, $r['invoice_number'], CaReportExportService::formatDate($r['invoice_date']), $r['customer_name'], $r['gstin'], self::n($tx), self::n($tax), self::n($gt), self::n($pd), self::n($due), strtoupper((string)$r['payment_status'])];
+            $row = [$idx + 1, $r['invoice_number'], CaReportExportService::formatDate($r['invoice_date']), $r['customer_name'], $r['gstin']];
+            if ($includeHsn) {
+                $row[] = $r['hsn_codes'] !== '' ? $r['hsn_codes'] : '-';
+            }
+            array_push($row, self::n($tx), self::n($tax), self::n($gt), self::n($pd), self::n($due), strtoupper((string)$r['payment_status']));
+            $rows[] = $row;
         }
 
         $base['title'] = 'Sales & Tax Invoice Register';
@@ -135,21 +146,33 @@ class CaBusinessReportsService
             ['label' => 'Grand Total', 'value' => '₹ ' . self::n($sGt), 'raw' => $sGt],
             ['label' => 'Outstanding', 'value' => '₹ ' . self::n($sDue), 'raw' => $sDue],
         ];
-        $base['columns'] = [
+        $columns = [
             ['label' => 'Sr.', 'align' => 'center', 'width' => 40],
             ['label' => 'Invoice No', 'align' => 'left', 'width' => 110],
             ['label' => 'Date', 'align' => 'left', 'width' => 80],
-            ['label' => 'Customer Name', 'align' => 'left', 'width' => 160],
+            ['label' => 'Customer Name', 'align' => 'left', 'width' => $includeHsn ? 140 : 160],
             ['label' => 'GSTIN', 'align' => 'left', 'width' => 115],
+        ];
+        if ($includeHsn) {
+            $columns[] = ['label' => 'HSN / SAC', 'align' => 'left', 'width' => 95];
+        }
+        array_push(
+            $columns,
             ['label' => 'Taxable', 'align' => 'right', 'type' => 'number', 'width' => 95],
             ['label' => 'Total Tax', 'align' => 'right', 'type' => 'number', 'width' => 85],
             ['label' => 'Grand Total', 'align' => 'right', 'type' => 'number', 'width' => 95],
             ['label' => 'Paid', 'align' => 'right', 'type' => 'number', 'width' => 85],
             ['label' => 'Balance Due', 'align' => 'right', 'type' => 'number', 'width' => 95],
-            ['label' => 'Status', 'align' => 'center', 'width' => 80],
-        ];
+            ['label' => 'Status', 'align' => 'center', 'width' => 80]
+        );
+        $base['columns'] = $columns;
         $base['rows'] = $rows;
-        $base['totals'] = ['', 'TOTAL', '', count($rows) . ' Invoices', '', self::n($sTx), self::n($sTax), self::n($sGt), self::n($sPd), self::n($sDue), ''];
+        $totals = ['', 'TOTAL', '', count($rows) . ' Invoices', ''];
+        if ($includeHsn) {
+            $totals[] = '';
+        }
+        array_push($totals, self::n($sTx), self::n($sTax), self::n($sGt), self::n($sPd), self::n($sDue), '');
+        $base['totals'] = $totals;
         return $base;
     }
 
@@ -288,7 +311,7 @@ class CaBusinessReportsService
         return $base;
     }
 
-    private static function purchaseRegister(array $base, int $cid, int $bid, string $from, string $to, string $q): array
+    private static function purchaseRegister(array $base, int $cid, int $bid, string $from, string $to, string $q, bool $includeHsn = true): array
     {
         $w = "p.company_id = ? AND p.deleted_at IS NULL AND p.purchase_date BETWEEN ? AND ?";
         $params = [$cid, $from, $to];
@@ -299,6 +322,7 @@ class CaBusinessReportsService
             "SELECT p.purchase_number, COALESCE(p.vendor_invoice_number, '-') AS vendor_inv, p.purchase_date,
                     COALESCE(s.name, p.supplier_name, 'Supplier') AS supplier_name,
                     COALESCE(NULLIF(s.gstin, ''), NULLIF(p.supplier_gstin, ''), 'URP') AS gstin,
+                    COALESCE((SELECT GROUP_CONCAT(DISTINCT NULLIF(TRIM(pi.hsn_sac), '') ORDER BY pi.id SEPARATOR ', ') FROM purchase_items pi WHERE pi.purchase_id = p.id), '-') AS hsn_codes,
                     p.sub_total, p.cgst_amount, p.sgst_amount, p.igst_amount, p.grand_total,
                     p.amount_paid, p.amount_due, p.payment_status
              FROM purchases p LEFT JOIN suppliers s ON p.supplier_id = s.id
@@ -309,7 +333,12 @@ class CaBusinessReportsService
         foreach ($list as $idx => $r) {
             $tax = (float)$r['cgst_amount'] + (float)$r['sgst_amount'] + (float)$r['igst_amount'];
             $sTx += (float)$r['sub_total']; $sTax += $tax; $sGt += (float)$r['grand_total']; $sDue += (float)$r['amount_due'];
-            $rows[] = [$idx + 1, $r['purchase_number'], $r['vendor_inv'], CaReportExportService::formatDate($r['purchase_date']), $r['supplier_name'], $r['gstin'], self::n((float)$r['sub_total']), self::n($tax), self::n((float)$r['grand_total']), self::n((float)$r['amount_due']), strtoupper((string)$r['payment_status'])];
+            $row = [$idx + 1, $r['purchase_number'], $r['vendor_inv'], CaReportExportService::formatDate($r['purchase_date']), $r['supplier_name'], $r['gstin']];
+            if ($includeHsn) {
+                $row[] = $r['hsn_codes'] !== '' ? $r['hsn_codes'] : '-';
+            }
+            array_push($row, self::n((float)$r['sub_total']), self::n($tax), self::n((float)$r['grand_total']), self::n((float)$r['amount_due']), strtoupper((string)$r['payment_status']));
+            $rows[] = $row;
         }
         $base['title'] = 'Purchase Bill & Tax Register';
         $base['subtitle'] = 'Vendor purchase bills, input GST credit & payable balances';
@@ -321,21 +350,33 @@ class CaBusinessReportsService
             ['label' => 'Grand Total', 'value' => '₹ ' . self::n($sGt), 'raw' => $sGt],
             ['label' => 'Payable Due', 'value' => '₹ ' . self::n($sDue), 'raw' => $sDue],
         ];
-        $base['columns'] = [
+        $columns = [
             ['label' => 'Sr.', 'align' => 'center', 'width' => 38],
             ['label' => 'Bill No', 'align' => 'left', 'width' => 100],
             ['label' => 'Vendor Inv', 'align' => 'left', 'width' => 95],
             ['label' => 'Date', 'align' => 'left', 'width' => 80],
-            ['label' => 'Supplier Name', 'align' => 'left', 'width' => 150],
+            ['label' => 'Supplier Name', 'align' => 'left', 'width' => $includeHsn ? 130 : 150],
             ['label' => 'GSTIN', 'align' => 'left', 'width' => 110],
+        ];
+        if ($includeHsn) {
+            $columns[] = ['label' => 'HSN / SAC', 'align' => 'left', 'width' => 90];
+        }
+        array_push(
+            $columns,
             ['label' => 'Taxable', 'align' => 'right', 'type' => 'number', 'width' => 90],
             ['label' => 'Input Tax', 'align' => 'right', 'type' => 'number', 'width' => 85],
             ['label' => 'Grand Total', 'align' => 'right', 'type' => 'number', 'width' => 95],
             ['label' => 'Amount Due', 'align' => 'right', 'type' => 'number', 'width' => 90],
-            ['label' => 'Status', 'align' => 'center', 'width' => 80],
-        ];
+            ['label' => 'Status', 'align' => 'center', 'width' => 80]
+        );
+        $base['columns'] = $columns;
         $base['rows'] = $rows;
-        $base['totals'] = ['', 'TOTAL', '', '', count($rows) . ' Bills', '', self::n($sTx), self::n($sTax), self::n($sGt), self::n($sDue), ''];
+        $totals = ['', 'TOTAL', '', '', count($rows) . ' Bills', ''];
+        if ($includeHsn) {
+            $totals[] = '';
+        }
+        array_push($totals, self::n($sTx), self::n($sTax), self::n($sGt), self::n($sDue), '');
+        $base['totals'] = $totals;
         return $base;
     }
 
@@ -601,7 +642,7 @@ class CaBusinessReportsService
         return $base;
     }
 
-    private static function stockSummary(array $base, int $cid, string $q, bool $lowOnly): array
+    private static function stockSummary(array $base, int $cid, string $q, bool $lowOnly, bool $includeHsn = true): array
     {
         $w = "p.company_id = ? AND p.deleted_at IS NULL";
         $p = [$cid];
@@ -609,7 +650,7 @@ class CaBusinessReportsService
         if ($q !== '') { $w .= " AND (p.name LIKE ? OR p.sku LIKE ? OR COALESCE(c.name, '') LIKE ?)"; $p[] = "%{$q}%"; $p[] = "%{$q}%"; $p[] = "%{$q}%"; }
 
         $list = Database::select(
-            "SELECT p.sku, p.name, COALESCE(c.name, 'General') AS category_name, COALESCE(p.hsn_sac, '-') AS hsn,
+            "SELECT p.sku, p.name, COALESCE(c.name, 'General') AS category_name, COALESCE(NULLIF(TRIM(p.hsn_sac), ''), '-') AS hsn,
                     p.unit, p.current_stock, p.min_stock_alert, p.purchase_price, p.sales_price
              FROM products p LEFT JOIN categories c ON p.category_id = c.id
              WHERE {$w} ORDER BY p.name ASC",
@@ -621,7 +662,17 @@ class CaBusinessReportsService
             $cost = (float)$r['purchase_price'];
             $val = $qty * $cost;
             $sQty += $qty; $sVal += $val;
-            $rows[] = [$idx + 1, $r['sku'], $r['name'], $r['category_name'], $r['hsn'], $r['unit'], number_format($qty, 2, '.', ''), number_format((float)$r['min_stock_alert'], 2, '.', ''), self::n($cost), self::n((float)$r['sales_price']), self::n($val)];
+            $row = [$idx + 1, $r['sku'], $r['name'], $r['category_name']];
+            if ($includeHsn) {
+                $row[] = $r['hsn'];
+            }
+            $row[] = $r['unit'];
+            $row[] = number_format($qty, 2, '.', '');
+            $row[] = number_format((float)$r['min_stock_alert'], 2, '.', '');
+            $row[] = self::n($cost);
+            $row[] = self::n((float)$r['sales_price']);
+            $row[] = self::n($val);
+            $rows[] = $row;
         }
         $base['title'] = $lowOnly ? 'Low Stock & Reorder Alert Report' : 'Stock Summary & Closing Stock Valuation';
         $base['subtitle'] = $lowOnly ? 'Items at or below minimum stock alert threshold' : 'Item-wise closing quantity and inventory valuation at purchase cost';
@@ -632,25 +683,33 @@ class CaBusinessReportsService
             ['label' => 'Total Units', 'value' => number_format($sQty, 2), 'raw' => $sQty],
             ['label' => 'Closing Stock Value', 'value' => '₹ ' . self::n($sVal), 'raw' => $sVal],
         ];
-        $base['columns'] = [
+        $columns = [
             ['label' => 'Sr.', 'align' => 'center', 'width' => 38],
             ['label' => 'SKU', 'align' => 'left', 'width' => 85],
-            ['label' => 'Item Name', 'align' => 'left', 'width' => 170],
+            ['label' => 'Item Name', 'align' => 'left', 'width' => $includeHsn ? 170 : 240],
             ['label' => 'Category', 'align' => 'left', 'width' => 100],
-            ['label' => 'HSN', 'align' => 'left', 'width' => 70],
-            ['label' => 'Unit', 'align' => 'center', 'width' => 55],
-            ['label' => 'Stock Qty', 'align' => 'right', 'type' => 'number', 'width' => 80],
-            ['label' => 'Min Alert', 'align' => 'right', 'type' => 'number', 'width' => 75],
-            ['label' => 'Cost Rate', 'align' => 'right', 'type' => 'number', 'width' => 85],
-            ['label' => 'Sale Rate', 'align' => 'right', 'type' => 'number', 'width' => 85],
-            ['label' => 'Stock Value', 'align' => 'right', 'type' => 'number', 'width' => 105],
         ];
+        if ($includeHsn) {
+            $columns[] = ['label' => 'HSN / SAC', 'align' => 'left', 'width' => 70];
+        }
+        $columns[] = ['label' => 'Unit', 'align' => 'center', 'width' => 55];
+        $columns[] = ['label' => 'Stock Qty', 'align' => 'right', 'type' => 'number', 'width' => 80];
+        $columns[] = ['label' => 'Min Alert', 'align' => 'right', 'type' => 'number', 'width' => 75];
+        $columns[] = ['label' => 'Cost Rate', 'align' => 'right', 'type' => 'number', 'width' => 85];
+        $columns[] = ['label' => 'Sale Rate', 'align' => 'right', 'type' => 'number', 'width' => 85];
+        $columns[] = ['label' => 'Stock Value', 'align' => 'right', 'type' => 'number', 'width' => 105];
+        $base['columns'] = $columns;
         $base['rows'] = $rows;
-        $base['totals'] = ['', 'TOTAL', count($rows) . ' Items', '', '', '', number_format($sQty, 2, '.', ''), '', '', '', self::n($sVal)];
+        $totals = ['', 'TOTAL', count($rows) . ' Items', ''];
+        if ($includeHsn) {
+            $totals[] = '';
+        }
+        array_push($totals, '', number_format($sQty, 2, '.', ''), '', '', '', self::n($sVal));
+        $base['totals'] = $totals;
         return $base;
     }
 
-    private static function stockMovement(array $base, int $cid, int $bid, string $from, string $to, string $q): array
+    private static function stockMovement(array $base, int $cid, int $bid, string $from, string $to, string $q, bool $includeHsn = true): array
     {
         $w = "sm.company_id = ? AND sm.movement_date BETWEEN ? AND ?";
         $p = [$cid, $from, $to];
@@ -658,7 +717,8 @@ class CaBusinessReportsService
         if ($q !== '') { $w .= " AND (p.name LIKE ? OR COALESCE(sm.reference_number, '') LIKE ?)"; $p[] = "%{$q}%"; $p[] = "%{$q}%"; }
 
         $list = Database::select(
-            "SELECT sm.movement_date, p.name AS product_name, sm.movement_type, sm.direction, sm.quantity, sm.balance_after, COALESCE(sm.reference_number, '-') AS ref_no, sm.total_cost
+            "SELECT sm.movement_date, p.name AS product_name, COALESCE(NULLIF(TRIM(p.hsn_sac), ''), '-') AS hsn,
+                    sm.movement_type, sm.direction, sm.quantity, sm.balance_after, COALESCE(sm.reference_number, '-') AS ref_no, sm.total_cost
              FROM stock_movements sm LEFT JOIN products p ON sm.product_id = p.id
              WHERE {$w} ORDER BY sm.movement_date DESC, sm.id DESC",
             $p
@@ -666,7 +726,12 @@ class CaBusinessReportsService
         $rows = []; $sCost = 0.0;
         foreach ($list as $idx => $r) {
             $sCost += (float)$r['total_cost'];
-            $rows[] = [$idx + 1, CaReportExportService::formatDate($r['movement_date']), (string)$r['product_name'], $r['movement_type'], $r['direction'], number_format((float)$r['quantity'], 2, '.', ''), number_format((float)$r['balance_after'], 2, '.', ''), $r['ref_no'], self::n((float)$r['total_cost'])];
+            $row = [$idx + 1, CaReportExportService::formatDate($r['movement_date']), (string)$r['product_name']];
+            if ($includeHsn) {
+                $row[] = $r['hsn'];
+            }
+            array_push($row, $r['movement_type'], $r['direction'], number_format((float)$r['quantity'], 2, '.', ''), number_format((float)$r['balance_after'], 2, '.', ''), $r['ref_no'], self::n((float)$r['total_cost']));
+            $rows[] = $row;
         }
         $base['title'] = 'Stock Movement Register';
         $base['subtitle'] = 'Inward, outward, adjustment & transfer inventory ledger';
@@ -675,23 +740,35 @@ class CaBusinessReportsService
             ['label' => 'Movements', 'value' => (string)count($rows)],
             ['label' => 'Total Cost Value', 'value' => '₹ ' . self::n($sCost), 'raw' => $sCost],
         ];
-        $base['columns'] = [
+        $columns = [
             ['label' => 'Sr.', 'align' => 'center', 'width' => 40],
             ['label' => 'Date', 'align' => 'left', 'width' => 85],
-            ['label' => 'Item Name', 'align' => 'left', 'width' => 185],
+            ['label' => 'Item Name', 'align' => 'left', 'width' => $includeHsn ? 160 : 245],
+        ];
+        if ($includeHsn) {
+            $columns[] = ['label' => 'HSN / SAC', 'align' => 'left', 'width' => 85];
+        }
+        array_push(
+            $columns,
             ['label' => 'Movement Type', 'align' => 'left', 'width' => 120],
             ['label' => 'Dir', 'align' => 'center', 'width' => 55],
             ['label' => 'Qty', 'align' => 'right', 'type' => 'number', 'width' => 80],
             ['label' => 'Balance After', 'align' => 'right', 'type' => 'number', 'width' => 90],
             ['label' => 'Reference', 'align' => 'left', 'width' => 110],
-            ['label' => 'Cost Value', 'align' => 'right', 'type' => 'number', 'width' => 95],
-        ];
+            ['label' => 'Cost Value', 'align' => 'right', 'type' => 'number', 'width' => 95]
+        );
+        $base['columns'] = $columns;
         $base['rows'] = $rows;
-        $base['totals'] = ['', 'TOTAL', count($rows) . ' Movements', '', '', '', '', '', self::n($sCost)];
+        $totals = ['', 'TOTAL', count($rows) . ' Movements'];
+        if ($includeHsn) {
+            $totals[] = '';
+        }
+        array_push($totals, '', '', '', '', '', self::n($sCost));
+        $base['totals'] = $totals;
         return $base;
     }
 
-    private static function itemSales(array $base, int $cid, int $bid, string $from, string $to, string $q): array
+    private static function itemSales(array $base, int $cid, int $bid, string $from, string $to, string $q, bool $includeHsn = true): array
     {
         $w = "i.company_id = ? AND i.deleted_at IS NULL AND i.status != 'CANCELLED' AND i.invoice_date BETWEEN ? AND ?";
         $p = [$cid, $from, $to];
@@ -699,7 +776,7 @@ class CaBusinessReportsService
         if ($q !== '') { $w .= " AND ii.item_name LIKE ?"; $p[] = "%{$q}%"; }
 
         $list = Database::select(
-            "SELECT ii.item_name, COALESCE(NULLIF(ii.hsn_sac, ''), '-') AS hsn,
+            "SELECT ii.item_name, COALESCE(NULLIF(TRIM(ii.hsn_sac), ''), '-') AS hsn,
                     COALESCE(SUM(ii.quantity), 0) AS qty,
                     COALESCE(SUM(ii.taxable_value), 0) AS taxable,
                     COALESCE(SUM(ii.cgst_amount + ii.sgst_amount + ii.igst_amount), 0) AS tax,
@@ -711,7 +788,12 @@ class CaBusinessReportsService
         $rows = []; $sQty = 0.0; $sTx = 0.0; $sTax = 0.0; $sTot = 0.0;
         foreach ($list as $idx => $r) {
             $sQty += (float)$r['qty']; $sTx += (float)$r['taxable']; $sTax += (float)$r['tax']; $sTot += (float)$r['total'];
-            $rows[] = [$idx + 1, $r['item_name'], $r['hsn'], number_format((float)$r['qty'], 2, '.', ''), self::n((float)$r['taxable']), self::n((float)$r['tax']), self::n((float)$r['total'])];
+            $row = [$idx + 1, $r['item_name']];
+            if ($includeHsn) {
+                $row[] = $r['hsn'];
+            }
+            array_push($row, number_format((float)$r['qty'], 2, '.', ''), self::n((float)$r['taxable']), self::n((float)$r['tax']), self::n((float)$r['total']));
+            $rows[] = $row;
         }
         $base['title'] = 'Item-wise Sales Report';
         $base['subtitle'] = 'Product-level outward sales quantities, taxable value & GST';
@@ -722,21 +804,32 @@ class CaBusinessReportsService
             ['label' => 'Taxable Sales', 'value' => '₹ ' . self::n($sTx), 'raw' => $sTx],
             ['label' => 'Total Sales', 'value' => '₹ ' . self::n($sTot), 'raw' => $sTot],
         ];
-        $base['columns'] = [
+        $columns = [
             ['label' => 'Sr.', 'align' => 'center', 'width' => 40],
-            ['label' => 'Item Name', 'align' => 'left', 'width' => 230],
-            ['label' => 'HSN / SAC', 'align' => 'left', 'width' => 95],
+            ['label' => 'Item Name', 'align' => 'left', 'width' => $includeHsn ? 230 : 325],
+        ];
+        if ($includeHsn) {
+            $columns[] = ['label' => 'HSN / SAC', 'align' => 'left', 'width' => 95];
+        }
+        array_push(
+            $columns,
             ['label' => 'Sold Qty', 'align' => 'right', 'type' => 'number', 'width' => 90],
             ['label' => 'Taxable Value', 'align' => 'right', 'type' => 'number', 'width' => 115],
             ['label' => 'GST', 'align' => 'right', 'type' => 'number', 'width' => 100],
-            ['label' => 'Total Value', 'align' => 'right', 'type' => 'number', 'width' => 115],
-        ];
+            ['label' => 'Total Value', 'align' => 'right', 'type' => 'number', 'width' => 115]
+        );
+        $base['columns'] = $columns;
         $base['rows'] = $rows;
-        $base['totals'] = ['', 'TOTAL', '', number_format($sQty, 2, '.', ''), self::n($sTx), self::n($sTax), self::n($sTot)];
+        $totals = ['', 'TOTAL'];
+        if ($includeHsn) {
+            $totals[] = '';
+        }
+        array_push($totals, number_format($sQty, 2, '.', ''), self::n($sTx), self::n($sTax), self::n($sTot));
+        $base['totals'] = $totals;
         return $base;
     }
 
-    private static function itemPurchase(array $base, int $cid, int $bid, string $from, string $to, string $q): array
+    private static function itemPurchase(array $base, int $cid, int $bid, string $from, string $to, string $q, bool $includeHsn = true): array
     {
         $w = "p.company_id = ? AND p.deleted_at IS NULL AND p.purchase_date BETWEEN ? AND ?";
         $params = [$cid, $from, $to];
@@ -744,7 +837,7 @@ class CaBusinessReportsService
         if ($q !== '') { $w .= " AND pi.item_name LIKE ?"; $params[] = "%{$q}%"; }
 
         $list = Database::select(
-            "SELECT pi.item_name, COALESCE(NULLIF(pi.hsn_sac, ''), '-') AS hsn,
+            "SELECT pi.item_name, COALESCE(NULLIF(TRIM(pi.hsn_sac), ''), '-') AS hsn,
                     COALESCE(SUM(pi.quantity), 0) AS qty,
                     COALESCE(SUM(pi.taxable_value), 0) AS taxable,
                     COALESCE(SUM(pi.tax_amount), 0) AS tax,
@@ -756,7 +849,12 @@ class CaBusinessReportsService
         $rows = []; $sQty = 0.0; $sTx = 0.0; $sTax = 0.0; $sTot = 0.0;
         foreach ($list as $idx => $r) {
             $sQty += (float)$r['qty']; $sTx += (float)$r['taxable']; $sTax += (float)$r['tax']; $sTot += (float)$r['total'];
-            $rows[] = [$idx + 1, $r['item_name'], $r['hsn'], number_format((float)$r['qty'], 2, '.', ''), self::n((float)$r['taxable']), self::n((float)$r['tax']), self::n((float)$r['total'])];
+            $row = [$idx + 1, $r['item_name']];
+            if ($includeHsn) {
+                $row[] = $r['hsn'];
+            }
+            array_push($row, number_format((float)$r['qty'], 2, '.', ''), self::n((float)$r['taxable']), self::n((float)$r['tax']), self::n((float)$r['total']));
+            $rows[] = $row;
         }
         $base['title'] = 'Item-wise Purchase Report';
         $base['subtitle'] = 'Product-level inward procurement quantities, taxable value & ITC';
@@ -767,17 +865,28 @@ class CaBusinessReportsService
             ['label' => 'Taxable Cost', 'value' => '₹ ' . self::n($sTx), 'raw' => $sTx],
             ['label' => 'Total Purchase', 'value' => '₹ ' . self::n($sTot), 'raw' => $sTot],
         ];
-        $base['columns'] = [
+        $columns = [
             ['label' => 'Sr.', 'align' => 'center', 'width' => 40],
-            ['label' => 'Item Name', 'align' => 'left', 'width' => 230],
-            ['label' => 'HSN / SAC', 'align' => 'left', 'width' => 95],
+            ['label' => 'Item Name', 'align' => 'left', 'width' => $includeHsn ? 230 : 325],
+        ];
+        if ($includeHsn) {
+            $columns[] = ['label' => 'HSN / SAC', 'align' => 'left', 'width' => 95];
+        }
+        array_push(
+            $columns,
             ['label' => 'Purchased Qty', 'align' => 'right', 'type' => 'number', 'width' => 95],
             ['label' => 'Taxable Value', 'align' => 'right', 'type' => 'number', 'width' => 115],
             ['label' => 'Input Tax', 'align' => 'right', 'type' => 'number', 'width' => 100],
-            ['label' => 'Total Value', 'align' => 'right', 'type' => 'number', 'width' => 115],
-        ];
+            ['label' => 'Total Value', 'align' => 'right', 'type' => 'number', 'width' => 115]
+        );
+        $base['columns'] = $columns;
         $base['rows'] = $rows;
-        $base['totals'] = ['', 'TOTAL', '', number_format($sQty, 2, '.', ''), self::n($sTx), self::n($sTax), self::n($sTot)];
+        $totals = ['', 'TOTAL'];
+        if ($includeHsn) {
+            $totals[] = '';
+        }
+        array_push($totals, number_format($sQty, 2, '.', ''), self::n($sTx), self::n($sTax), self::n($sTot));
+        $base['totals'] = $totals;
         return $base;
     }
 
