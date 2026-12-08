@@ -1111,7 +1111,7 @@ class QuotationController
                     Database::insert('invoice_items', [
                         'company_id' => $companyId,
                         'invoice_id' => $invoiceId,
-                        'product_id' => $qi['product_id'] ?: null,
+                        'product_id' => !empty($qi['product_id']) ? (int)$qi['product_id'] : 0,
                         'category_id' => $qi['category_id'] ?: null,
                         'item_name' => $qi['item_name'],
                         'hsn_sac' => $qi['hsn_sac'] ?: '7318',
