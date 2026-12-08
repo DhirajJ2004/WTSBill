@@ -39,6 +39,7 @@ $userTheme = \WTSBill\Core\Session::get('theme') ?? 'dark';
                 }
             } catch(e) {}
         })();
+        window.WTS_BASE_URL = <?= json_encode(app_base_path()) ?>;
     </script>
 </head>
 <body>
