@@ -395,11 +395,12 @@ class QuotationController
 
                 $items[] = [
                     'category_id' => $catId > 0 ? $catId : null,
-                    'product_id' => $pId > 0 ? $pId : null,
+                    'product_id' => $pId > 0 ? $pId : 0,
                     'item_name' => $itemName,
                     'quantity' => $q,
                     'rate' => $r,
                     'gst_rate' => $g,
+                    'tax_type' => strtolower(trim((string)($it['tax_type'] ?? ''))),
                     'hsn_sac' => $h,
                     'discount_rate' => $d,
                 ];
@@ -453,7 +454,7 @@ class QuotationController
             $dAmt = round(($q * $r) * ($dRate / 100), 2);
             $lineTaxable = round(($q * $r) - $dAmt, 2);
 
-            if ($isIntraState) {
+            if ($isIntraState && ($item['tax_type'] ?? '') !== 'igst') {
                 $cRate = $g / 2;
                 $sRate = $g / 2;
                 $iRate = 0.0;
@@ -814,11 +815,12 @@ class QuotationController
 
                 $items[] = [
                     'category_id' => $catId > 0 ? $catId : null,
-                    'product_id' => $pId > 0 ? $pId : null,
+                    'product_id' => $pId > 0 ? $pId : 0,
                     'item_name' => $name,
                     'quantity' => $q,
                     'rate' => $r,
                     'gst_rate' => $g,
+                    'tax_type' => strtolower(trim((string)($it['tax_type'] ?? ''))),
                     'hsn_sac' => $h,
                     'discount_rate' => $d,
                 ];
@@ -830,7 +832,7 @@ class QuotationController
             foreach ($existingDbItems as $ei) {
                 $items[] = [
                     'category_id' => $ei['category_id'] ?? null,
-                    'product_id' => $ei['product_id'] ?? null,
+                    'product_id' => $ei['product_id'] ?? 0,
                     'item_name' => $ei['item_name'],
                     'quantity' => (float)$ei['quantity'],
                     'rate' => (float)$ei['unit_price'],
@@ -856,7 +858,7 @@ class QuotationController
             $dAmt = round(($q * $r) * ($dRate / 100), 2);
             $lineTaxable = round(($q * $r) - $dAmt, 2);
 
-            if ($isIntraState) {
+            if ($isIntraState && ($item['tax_type'] ?? '') !== 'igst') {
                 $cRate = $g / 2;
                 $sRate = $g / 2;
                 $iRate = 0.0;

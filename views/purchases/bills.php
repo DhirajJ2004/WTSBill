@@ -1096,17 +1096,44 @@
         window.open('/purchases/bills/export?' + params.toString(), '_blank');
     };
 
-    // Row Actions Dropdown Toggle
+    // Row Actions Dropdown Toggle (fixed viewport positioning to avoid table-container clipping/overlap)
     window.toggleRowMenu = function(e, id) {
         e.stopPropagation();
+        const btn = e.currentTarget;
         document.querySelectorAll('.row-menu-dropdown').forEach(m => {
             if (m.id !== 'row-menu-' + id) m.style.display = 'none';
         });
         const menu = document.getElementById('row-menu-' + id);
-        if (menu) {
-            menu.style.display = (menu.style.display === 'block') ? 'none' : 'block';
+        if (!menu) return;
+
+        if (menu.style.display === 'block') {
+            menu.style.display = 'none';
+            return;
         }
+
+        menu.style.position = 'fixed';
+        menu.style.zIndex = '9999';
+        menu.style.visibility = 'hidden';
+        menu.style.display = 'block';
+
+        const rect = btn.getBoundingClientRect();
+        const menuW = menu.offsetWidth || 180;
+        const menuH = menu.offsetHeight || 200;
+        const spaceBelow = window.innerHeight - rect.bottom;
+        const top = (spaceBelow < menuH + 12 && rect.top > menuH + 12)
+            ? (rect.top - menuH - 4)
+            : (rect.bottom + 4);
+        const left = Math.max(8, Math.min(rect.right - menuW, window.innerWidth - menuW - 8));
+
+        menu.style.top = top + 'px';
+        menu.style.left = left + 'px';
+        menu.style.right = 'auto';
+        menu.style.visibility = 'visible';
     };
+
+    window.addEventListener('scroll', function() {
+        document.querySelectorAll('.row-menu-dropdown').forEach(m => m.style.display = 'none');
+    }, true);
 
     // Close open dropdowns when clicking outside
     document.addEventListener('click', function() {
@@ -1322,9 +1349,9 @@
         window.openPaymentModal(activeDrawerBillId, billNum, bal);
     };
 
-    // Print Single Bill
+    // Download Single Bill PDF (matches Invoice PDF style)
     window.printSingleBill = function(billId) {
-        window.open('/purchases/bills/export?format=html&search=' + encodeURIComponent(billId), '_blank');
+        window.open((window.WTS_BASE_URL || '') + '/purchases/bills/' + encodeURIComponent(billId) + '/pdf?download=1', '_blank');
     };
 
     // Duplicate Bill

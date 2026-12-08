@@ -14,7 +14,7 @@ $errorMsg = \WTSBill\Core\Session::getFlash('error');
         <p class="page-subtitle">Create GST-compliant sales invoice, automatic CGST/SGST/IGST tax calculation, and ledger posting</p>
     </div>
     <div>
-        <a href="/sales/invoices" class="btn btn-secondary">&larr; Back to Invoices</a>
+        <a href="<?= app_url('/sales/invoices') ?>" class="btn btn-secondary">&larr; Back to Invoices</a>
     </div>
 </div>
 
@@ -29,7 +29,7 @@ $errorMsg = \WTSBill\Core\Session::getFlash('error');
             </div>
         <?php endif; ?>
 
-        <form method="POST" action="/sales/invoices/create" id="invoice-create-form" onsubmit="window.submitInvoiceForm(event)">
+        <form method="POST" action="<?= app_url('/sales/invoices/create') ?>" id="invoice-create-form" onsubmit="window.submitInvoiceForm(event)">
             <input type="hidden" name="_token" value="<?= e(\WTSBill\Core\Session::getCsrfToken()) ?>">
 
             <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 1rem; margin-bottom: 1.5rem;">
@@ -177,9 +177,17 @@ $errorMsg = \WTSBill\Core\Session::getFlash('error');
                         <span style="color: var(--text-muted);">Taxable Subtotal:</span>
                         <strong id="summary-subtotal">₹0.00</strong>
                     </div>
-                    <div style="display: flex; justify-content: space-between;" id="summary-tax-row">
-                        <span style="color: var(--text-muted);" id="summary-tax-label">CGST + SGST:</span>
-                        <strong id="summary-tax-val">₹0.00</strong>
+                    <div style="display: flex; justify-content: space-between;" id="summary-cgst-row">
+                        <span style="color: var(--text-muted);">CGST:</span>
+                        <strong id="summary-cgst-val">₹0.00</strong>
+                    </div>
+                    <div style="display: flex; justify-content: space-between;" id="summary-sgst-row">
+                        <span style="color: var(--text-muted);">SGST:</span>
+                        <strong id="summary-sgst-val">₹0.00</strong>
+                    </div>
+                    <div style="display: none; justify-content: space-between;" id="summary-igst-row">
+                        <span style="color: var(--text-muted);">IGST:</span>
+                        <strong id="summary-igst-val">₹0.00</strong>
                     </div>
                     <div style="display: flex; justify-content: space-between; border-top: 1px solid var(--border-color); padding-top: 0.5rem; font-size: 1.15rem; color: var(--color-primary);">
                         <strong>Grand Total:</strong>
@@ -188,13 +196,19 @@ $errorMsg = \WTSBill\Core\Session::getFlash('error');
                 </div>
             </div>
 
-            <div class="form-group" style="margin-bottom: 1.5rem;">
-                <label for="inv-notes">Terms & Notes</label>
-                <textarea id="inv-notes" name="notes" class="form-control" rows="2" placeholder="Payment terms, bank details, or delivery instructions">Payment due within 30 days of invoice date.</textarea>
+            <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 1rem; margin-bottom: 1.5rem;">
+                <div class="form-group">
+                    <label for="inv-terms">Terms & Conditions</label>
+                    <textarea id="inv-terms" name="terms_and_conditions" class="form-control" rows="3" placeholder="Enter invoice terms and conditions"><?= e($defaultTerms ?? "1. Payment : against order confirmation.\n2. Delivery : immediate after PO.\n3. Validity : 30 days from date of quotation.") ?></textarea>
+                </div>
+                <div class="form-group">
+                    <label for="inv-notes">Notes</label>
+                    <textarea id="inv-notes" name="notes" class="form-control" rows="3" placeholder="Payment terms, bank details, or delivery instructions">Payment due within 30 days of invoice date.</textarea>
+                </div>
             </div>
 
             <div style="display: flex; justify-content: flex-end; gap: 0.75rem;">
-                <a href="/sales/invoices" class="btn btn-secondary">Cancel</a>
+                <a href="<?= app_url('/sales/invoices') ?>" class="btn btn-secondary">Cancel</a>
                 <button type="submit" id="inv-submit-btn" class="btn btn-primary" style="padding: 0.65rem 1.5rem; font-size: 0.95rem;">Save & Generate Invoice &rarr;</button>
             </div>
         </form>
@@ -293,11 +307,16 @@ $errorMsg = \WTSBill\Core\Session::getFlash('error');
                 <input type="number" name="items[${rowCounter}][rate]" class="form-control item-rate" value="${parseFloat(defaultRate).toFixed(2)}" min="0" step="0.01" style="text-align: right; font-size: 0.85rem;" oninput="window.recalculateTotals()">
             </td>
             <td>
-                <select name="items[${rowCounter}][gst_rate]" class="form-control item-gst" style="font-size: 0.85rem;" onchange="window.recalculateTotals()">
-                    <option value="18" ${defaultGst == 18 ? 'selected' : ''}>18% (Standard)</option>
-                    <option value="12" ${defaultGst == 12 ? 'selected' : ''}>12%</option>
-                    <option value="5" ${defaultGst == 5 ? 'selected' : ''}>5%</option>
-                    <option value="0" ${defaultGst == 0 ? 'selected' : ''}>0% (Exempt)</option>
+                <input type="hidden" name="items[${rowCounter}][tax_type]" class="item-tax-type" value="${initialData && initialData.is_igst ? 'igst' : 'cgst_sgst'}">
+                <select name="items[${rowCounter}][gst_rate]" class="form-control item-gst" style="font-size: 0.85rem;" onchange="window.onRowGstChange(this)">
+                    <option value="18" data-tax-type="cgst_sgst" ${!(initialData && initialData.is_igst) && defaultGst == 18 ? 'selected' : ''}>18% (Standard)</option>
+                    <option value="12" data-tax-type="cgst_sgst" ${!(initialData && initialData.is_igst) && defaultGst == 12 ? 'selected' : ''}>12%</option>
+                    <option value="5" data-tax-type="cgst_sgst" ${!(initialData && initialData.is_igst) && defaultGst == 5 ? 'selected' : ''}>5%</option>
+                    <option value="0" data-tax-type="cgst_sgst" ${defaultGst == 0 ? 'selected' : ''}>0% (Exempt)</option>
+                    <option value="18" data-tax-type="igst" ${(initialData && initialData.is_igst) && defaultGst == 18 ? 'selected' : ''}>18% (IGST)</option>
+                    <option value="12" data-tax-type="igst" ${(initialData && initialData.is_igst) && defaultGst == 12 ? 'selected' : ''}>12% (IGST)</option>
+                    <option value="5" data-tax-type="igst" ${(initialData && initialData.is_igst) && defaultGst == 5 ? 'selected' : ''}>5% (IGST)</option>
+                    <option value="28" data-tax-type="igst" ${(initialData && initialData.is_igst) && defaultGst == 28 ? 'selected' : ''}>28% (IGST)</option>
                 </select>
             </td>
             <td style="text-align: right; vertical-align: middle;">
@@ -358,6 +377,17 @@ $errorMsg = \WTSBill\Core\Session::getFlash('error');
         window.recalculateTotals();
     };
 
+    window.onRowGstChange = function(selectEl) {
+        if (!selectEl) return;
+        const row = selectEl.closest('tr');
+        const taxTypeInput = row ? row.querySelector('.item-tax-type') : null;
+        const opt = selectEl.options[selectEl.selectedIndex];
+        if (taxTypeInput) {
+            taxTypeInput.value = (opt && opt.dataset && opt.dataset.taxType) ? opt.dataset.taxType : 'cgst_sgst';
+        }
+        window.recalculateTotals();
+    };
+
     window.recalculateTotals = function() {
         const rows = document.querySelectorAll('.invoice-item-row');
         const pos = document.getElementById('inv-pos').value;
@@ -365,20 +395,37 @@ $errorMsg = \WTSBill\Core\Session::getFlash('error');
 
         let totalTaxable = 0.0;
         let totalTax = 0.0;
+        let totalCgst = 0.0;
+        let totalSgst = 0.0;
+        let totalIgst = 0.0;
         let itemCount = 0;
 
         rows.forEach(row => {
             const qty = parseFloat(row.querySelector('.item-qty').value) || 0;
             const rate = parseFloat(row.querySelector('.item-rate').value) || 0;
-            const gst = parseFloat(row.querySelector('.item-gst').value) || 0;
+            const gstSelect = row.querySelector('.item-gst');
+            const gst = parseFloat(gstSelect.value) || 0;
+            const selectedOpt = gstSelect.options[gstSelect.selectedIndex];
+            const rowTaxType = (selectedOpt && selectedOpt.dataset && selectedOpt.dataset.taxType) ? selectedOpt.dataset.taxType : 'cgst_sgst';
+            const useIgst = (!isIntraState) || (rowTaxType === 'igst');
 
             const lineTaxable = Math.round(qty * rate * 100) / 100;
-            const lineTax = Math.round(lineTaxable * (gst / 100) * 100) / 100;
+            let lineCgst = 0, lineSgst = 0, lineIgst = 0;
+            if (!useIgst) {
+                lineCgst = Math.round(lineTaxable * ((gst / 2) / 100) * 100) / 100;
+                lineSgst = Math.round(lineTaxable * ((gst / 2) / 100) * 100) / 100;
+            } else {
+                lineIgst = Math.round(lineTaxable * (gst / 100) * 100) / 100;
+            }
+            const lineTax = lineCgst + lineSgst + lineIgst;
             const lineTotal = lineTaxable + lineTax;
 
             row.querySelector('.item-line-total').textContent = '₹' + lineTotal.toFixed(2);
 
             totalTaxable += lineTaxable;
+            totalCgst += lineCgst;
+            totalSgst += lineSgst;
+            totalIgst += lineIgst;
             totalTax += lineTax;
             itemCount++;
         });
@@ -388,12 +435,18 @@ $errorMsg = \WTSBill\Core\Session::getFlash('error');
         document.getElementById('summary-items-count').textContent = itemCount + ' Item(s)';
         document.getElementById('summary-subtotal').textContent = '₹' + totalTaxable.toFixed(2);
 
-        if (isIntraState) {
-            document.getElementById('summary-tax-label').textContent = 'CGST + SGST:';
-        } else {
-            document.getElementById('summary-tax-label').textContent = 'IGST:';
-        }
-        document.getElementById('summary-tax-val').textContent = '₹' + totalTax.toFixed(2);
+        const cgstRow = document.getElementById('summary-cgst-row');
+        const sgstRow = document.getElementById('summary-sgst-row');
+        const igstRow = document.getElementById('summary-igst-row');
+        const showCgstSgst = (totalCgst > 0 || totalSgst > 0) || (isIntraState && totalIgst === 0);
+        const showIgst = (totalIgst > 0) || (!isIntraState && totalCgst === 0 && totalSgst === 0);
+
+        if (cgstRow) cgstRow.style.display = showCgstSgst ? 'flex' : 'none';
+        if (sgstRow) sgstRow.style.display = showCgstSgst ? 'flex' : 'none';
+        if (igstRow) igstRow.style.display = showIgst ? 'flex' : 'none';
+        document.getElementById('summary-cgst-val').textContent = '₹' + totalCgst.toFixed(2);
+        document.getElementById('summary-sgst-val').textContent = '₹' + totalSgst.toFixed(2);
+        document.getElementById('summary-igst-val').textContent = '₹' + totalIgst.toFixed(2);
         document.getElementById('summary-grand').textContent = '₹' + grand.toFixed(2);
     };
 

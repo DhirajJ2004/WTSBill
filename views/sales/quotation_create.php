@@ -14,7 +14,7 @@ $errorMsg = \WTSBill\Core\Session::getFlash('error');
         <p class="page-subtitle" style="margin: 0.25rem 0 0 0; color: var(--text-muted); font-size: 0.875rem;">Create formal commercial quotation, estimate bid, multi-line pricing, and automated GST tax calculations</p>
     </div>
     <div>
-        <a href="/sales/quotations" class="btn btn-secondary" style="font-size: 0.85rem;">&larr; Back to Quotations</a>
+        <a href="<?= app_url('/sales/quotations') ?>" class="btn btn-secondary" style="font-size: 0.85rem;">&larr; Back to Quotations</a>
     </div>
 </div>
 
@@ -30,7 +30,7 @@ $errorMsg = \WTSBill\Core\Session::getFlash('error');
             </div>
         <?php endif; ?>
 
-        <form method="POST" action="/sales/quotations/create" id="quotation-create-form" onsubmit="window.submitQuotationForm(event)">
+        <form method="POST" action="<?= app_url('/sales/quotations/create') ?>" id="quotation-create-form" onsubmit="window.submitQuotationForm(event)">
             <input type="hidden" name="_csrf_token" value="<?= e(\WTSBill\Core\Session::getCsrfToken()) ?>">
             <input type="hidden" id="quote-status" name="status" value="SENT">
 
@@ -174,9 +174,17 @@ $errorMsg = \WTSBill\Core\Session::getFlash('error');
                         <span style="color: var(--text-muted);">Taxable Subtotal:</span>
                         <strong id="summary-subtotal">₹0.00</strong>
                     </div>
-                    <div style="display: flex; justify-content: space-between;" id="summary-tax-row">
-                        <span style="color: var(--text-muted);" id="summary-tax-label">CGST + SGST:</span>
-                        <strong id="summary-tax-val">₹0.00</strong>
+                    <div style="display: flex; justify-content: space-between;" id="summary-cgst-row">
+                        <span style="color: var(--text-muted);">CGST:</span>
+                        <strong id="summary-cgst-val">₹0.00</strong>
+                    </div>
+                    <div style="display: flex; justify-content: space-between;" id="summary-sgst-row">
+                        <span style="color: var(--text-muted);">SGST:</span>
+                        <strong id="summary-sgst-val">₹0.00</strong>
+                    </div>
+                    <div style="display: none; justify-content: space-between;" id="summary-igst-row">
+                        <span style="color: var(--text-muted);">IGST:</span>
+                        <strong id="summary-igst-val">₹0.00</strong>
                     </div>
                     <div style="display: flex; justify-content: space-between;">
                         <span style="color: var(--text-muted);">Round Off:</span>
@@ -197,7 +205,7 @@ $errorMsg = \WTSBill\Core\Session::getFlash('error');
             </div>
 
             <div style="display: flex; justify-content: flex-end; gap: 0.75rem; align-items: center;">
-                <a href="/sales/quotations" class="btn btn-secondary">Cancel</a>
+                <a href="<?= app_url('/sales/quotations') ?>" class="btn btn-secondary">Cancel</a>
                 <button type="button" class="btn btn-secondary" onclick="window.saveQuoteAsDraft()" style="padding: 0.65rem 1.25rem; font-size: 0.9rem;">Save as Draft</button>
                 <button type="submit" id="quote-submit-btn" class="btn btn-primary" style="padding: 0.65rem 1.5rem; font-size: 0.95rem;">Save & Generate Quotation &rarr;</button>
             </div>
@@ -369,25 +377,29 @@ $errorMsg = \WTSBill\Core\Session::getFlash('error');
                 </select>
             </td>
             <td>
-                <select name="items[${rowCounter}][product_id]" class="form-control item-product" style="font-size: 0.85rem;" onchange="window.onRowProductChange(${rowCounter})">
-                    <option value="">-- Select Category First --</option>
-                </select>
+                <input type="hidden" name="items[${rowCounter}][product_id]" class="item-product" value="0">
+                <input type="text" name="items[${rowCounter}][item_name]" class="form-control item-name" value="${escapeHtml(initialData && initialData.item_name ? initialData.item_name : '')}" placeholder="Enter product / item name..." style="font-size: 0.85rem;" required>
             </td>
             <td>
                 <input type="text" name="items[${rowCounter}][hsn_sac]" class="form-control item-hsn" value="${escapeHtml(defaultHsn)}" placeholder="HSN/SAC" style="font-size: 0.85rem;">
             </td>
             <td>
-                <input type="number" name="items[${rowCounter}][quantity]" class="form-control item-qty" value="${defaultQty}" min="0.01" step="0.01" style="text-align: right; font-size: 0.85rem;" oninput="window.recalculateTotals()">
+                <input type="number" name="items[${rowCounter}][quantity]" class="form-control item-qty" value="${parseInt(defaultQty, 10) || 1}" min="1" step="1" inputmode="numeric" style="text-align: right; font-size: 0.85rem;" onkeydown="if (event.key === '.' || event.key === ',' || event.key === 'e' || event.key === 'E' || event.key === '-') event.preventDefault();" oninput="this.value = this.value.replace(/[^0-9]/g, ''); window.recalculateTotals();" onblur="if (!this.value || parseInt(this.value, 10) < 1) { this.value = '1'; window.recalculateTotals(); }">
             </td>
             <td>
                 <input type="number" name="items[${rowCounter}][rate]" class="form-control item-rate" value="${parseFloat(defaultRate).toFixed(2)}" min="0" step="0.01" style="text-align: right; font-size: 0.85rem;" oninput="window.recalculateTotals()">
             </td>
             <td>
-                <select name="items[${rowCounter}][gst_rate]" class="form-control item-gst" style="font-size: 0.85rem;" onchange="window.recalculateTotals()">
-                    <option value="18" ${defaultGst == 18 ? 'selected' : ''}>18% (Standard)</option>
-                    <option value="12" ${defaultGst == 12 ? 'selected' : ''}>12%</option>
-                    <option value="5" ${defaultGst == 5 ? 'selected' : ''}>5%</option>
-                    <option value="0" ${defaultGst == 0 ? 'selected' : ''}>0% (Exempt)</option>
+                <input type="hidden" name="items[${rowCounter}][tax_type]" class="item-tax-type" value="${initialData && initialData.is_igst ? 'igst' : 'cgst_sgst'}">
+                <select name="items[${rowCounter}][gst_rate]" class="form-control item-gst" style="font-size: 0.85rem;" onchange="window.onRowGstChange(this)">
+                    <option value="18" data-tax-type="cgst_sgst" ${!(initialData && initialData.is_igst) && defaultGst == 18 ? 'selected' : ''}>18% (Standard)</option>
+                    <option value="12" data-tax-type="cgst_sgst" ${!(initialData && initialData.is_igst) && defaultGst == 12 ? 'selected' : ''}>12%</option>
+                    <option value="5" data-tax-type="cgst_sgst" ${!(initialData && initialData.is_igst) && defaultGst == 5 ? 'selected' : ''}>5%</option>
+                    <option value="0" data-tax-type="cgst_sgst" ${defaultGst == 0 ? 'selected' : ''}>0% (Exempt)</option>
+                    <option value="18" data-tax-type="igst" ${(initialData && initialData.is_igst) && defaultGst == 18 ? 'selected' : ''}>18% (IGST)</option>
+                    <option value="12" data-tax-type="igst" ${(initialData && initialData.is_igst) && defaultGst == 12 ? 'selected' : ''}>12% (IGST)</option>
+                    <option value="5" data-tax-type="igst" ${(initialData && initialData.is_igst) && defaultGst == 5 ? 'selected' : ''}>5% (IGST)</option>
+                    <option value="28" data-tax-type="igst" ${(initialData && initialData.is_igst) && defaultGst == 28 ? 'selected' : ''}>28% (IGST)</option>
                 </select>
             </td>
             <td style="text-align: right; vertical-align: middle;">
@@ -404,17 +416,6 @@ $errorMsg = \WTSBill\Core\Session::getFlash('error');
         `;
 
         tbody.appendChild(tr);
-
-        if (initialData && initialData.category_id) {
-            window.loadCategoryProducts(rowCounter, parseInt(initialData.category_id), initialData.product_id || null, false);
-        } else if (initialData && initialData.product_id) {
-            const prod = catalogProducts.find(p => p.id === parseInt(initialData.product_id));
-            if (prod && prod.category_id) {
-                tr.querySelector('.item-category').value = prod.category_id;
-                window.loadCategoryProducts(rowCounter, prod.category_id, initialData.product_id, false);
-            }
-        }
-
         window.recalculateTotals();
     };
 
@@ -564,6 +565,27 @@ $errorMsg = \WTSBill\Core\Session::getFlash('error');
         window.recalculateTotals();
     };
 
+    window.onRowGstChange = function(selectEl) {
+        if (!selectEl) return;
+        const row = selectEl.closest('tr');
+        const taxTypeInput = row ? row.querySelector('.item-tax-type') : null;
+        const opt = selectEl.options[selectEl.selectedIndex];
+        if (taxTypeInput) {
+            taxTypeInput.value = (opt && opt.dataset && opt.dataset.taxType) ? opt.dataset.taxType : 'cgst_sgst';
+        }
+        window.recalculateTotals();
+    };
+
+    window.onRowCategoryChange = function(rowId) {
+        const row = document.getElementById('item-row-' + rowId);
+        if (!row) return;
+        const catSelect = row.querySelector('.item-category');
+        if (catSelect && catSelect.value) {
+            const nameInput = row.querySelector('.item-name');
+            if (nameInput) nameInput.focus();
+        }
+    };
+
     window.recalculateTotals = function() {
         const rows = document.querySelectorAll('.quote-item-row');
         let totalItems = 0;
@@ -579,7 +601,11 @@ $errorMsg = \WTSBill\Core\Session::getFlash('error');
         rows.forEach(row => {
             const qty = parseFloat(row.querySelector('.item-qty').value || 0);
             const rate = parseFloat(row.querySelector('.item-rate').value || 0);
-            const gstRate = parseFloat(row.querySelector('.item-gst').value || 0);
+            const gstSelect = row.querySelector('.item-gst');
+            const gstRate = parseFloat(gstSelect.value || 0);
+            const selectedOpt = gstSelect.options[gstSelect.selectedIndex];
+            const rowTaxType = (selectedOpt && selectedOpt.dataset && selectedOpt.dataset.taxType) ? selectedOpt.dataset.taxType : 'cgst_sgst';
+            const useIgst = (!isIntraState) || (rowTaxType === 'igst');
 
             if (qty > 0 && rate >= 0) {
                 totalItems++;
@@ -587,7 +613,7 @@ $errorMsg = \WTSBill\Core\Session::getFlash('error');
                 taxableSubtotal += lineTaxable;
 
                 let lineTax = 0.0;
-                if (isIntraState) {
+                if (!useIgst) {
                     const halfRate = gstRate / 2;
                     const cgst = Math.round((lineTaxable * (halfRate / 100)) * 100) / 100;
                     const sgst = Math.round((lineTaxable * (halfRate / 100)) * 100) / 100;
@@ -607,7 +633,7 @@ $errorMsg = \WTSBill\Core\Session::getFlash('error');
             }
         });
 
-        const totalTax = isIntraState ? (totalCgst + totalSgst) : totalIgst;
+        const totalTax = totalCgst + totalSgst + totalIgst;
         const rawGrandTotal = taxableSubtotal + totalTax;
         const roundedGrand = Math.round(rawGrandTotal);
         const roundOff = Math.round((roundedGrand - rawGrandTotal) * 100) / 100;
@@ -615,15 +641,18 @@ $errorMsg = \WTSBill\Core\Session::getFlash('error');
         document.getElementById('summary-items-count').textContent = totalItems + ' Item(s)';
         document.getElementById('summary-subtotal').textContent = '₹' + taxableSubtotal.toFixed(2);
 
-        const taxLabel = document.getElementById('summary-tax-label');
-        const taxVal = document.getElementById('summary-tax-val');
-        if (isIntraState) {
-            taxLabel.textContent = 'CGST + SGST:';
-            taxVal.textContent = '₹' + (totalCgst + totalSgst).toFixed(2);
-        } else {
-            taxLabel.textContent = 'IGST (Inter-state):';
-            taxVal.textContent = '₹' + totalIgst.toFixed(2);
-        }
+        const cgstRow = document.getElementById('summary-cgst-row');
+        const sgstRow = document.getElementById('summary-sgst-row');
+        const igstRow = document.getElementById('summary-igst-row');
+        const showCgstSgst = (totalCgst > 0 || totalSgst > 0) || (isIntraState && totalIgst === 0);
+        const showIgst = (totalIgst > 0) || (!isIntraState && totalCgst === 0 && totalSgst === 0);
+
+        if (cgstRow) cgstRow.style.display = showCgstSgst ? 'flex' : 'none';
+        if (sgstRow) sgstRow.style.display = showCgstSgst ? 'flex' : 'none';
+        if (igstRow) igstRow.style.display = showIgst ? 'flex' : 'none';
+        document.getElementById('summary-cgst-val').textContent = '₹' + totalCgst.toFixed(2);
+        document.getElementById('summary-sgst-val').textContent = '₹' + totalSgst.toFixed(2);
+        document.getElementById('summary-igst-val').textContent = '₹' + totalIgst.toFixed(2);
 
         document.getElementById('summary-round-off').textContent = (roundOff >= 0 ? '+' : '') + '₹' + roundOff.toFixed(2);
         document.getElementById('summary-grand').textContent = '₹' + roundedGrand.toFixed(2);

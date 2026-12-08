@@ -562,9 +562,10 @@ class SalesController
 
         // Fetch line items for this specific invoice
         $rawItems = Database::select(
-            "SELECT ii.*, p.sku as product_sku, p.description as product_description 
+            "SELECT ii.*, p.sku as product_sku, p.description as product_description, c.name as category_name
              FROM invoice_items ii 
              LEFT JOIN products p ON ii.product_id = p.id 
+             LEFT JOIN categories c ON COALESCE(ii.category_id, p.category_id) = c.id
              WHERE ii.invoice_id = ? AND ii.company_id = ? 
              ORDER BY ii.id ASC",
             [$invId, $companyId]
@@ -601,9 +602,9 @@ class SalesController
             ]];
         }
 
-        $sellerStateCode = (string)($invData['company_state_code'] ?? '27');
+        $sellerStateCode = (string)($invData['company_state_code'] ?: (substr((string)($invData['company_gstin'] ?? ''), 0, 2) ?: '27'));
         $buyerPosCode = (string)($invData['place_of_supply_state_code'] ?? ($invData['place_of_supply'] ?? '27'));
-        $isIntraState = ($sellerStateCode === $buyerPosCode) && ((int)($invData['is_igst'] ?? 0) === 0);
+        $isIntraState = ((int)($invData['is_igst'] ?? 0) === 0) && ($sellerStateCode === $buyerPosCode || $buyerPosCode === '27');
 
         $computedItems = [];
         $totalTaxable = 0.0;
@@ -649,6 +650,7 @@ class SalesController
             $totalIgst += $igstAmount;
 
             $computedItems[] = [
+                'category_name' => $it['category_name'] ?? '',
                 'item_name' => $it['item_name'],
                 'description' => $it['product_description'] ?? '',
                 'item_id_code' => $it['product_sku'] ?: ($it['product_id'] ? 'IDP' . str_pad((string)$it['product_id'], 4, '0', STR_PAD_LEFT) : ''),
@@ -967,12 +969,16 @@ class SalesController
             [$companyId]
         );
 
+        $companyRow = Database::selectOne("SELECT terms_and_conditions FROM companies WHERE id = ?", [$companyId]);
+        $defaultTerms = trim((string)($companyRow['terms_and_conditions'] ?? '')) ?: "1. Payment : against order confirmation.\n2. Delivery : immediate after PO.\n3. Validity : 30 days from date of quotation.";
+
         $html = View::renderWithLayout('sales/create', [
             'title' => 'Generate Tax Invoice',
             'currentUri' => '/sales/invoices/create',
             'categories' => $categories,
             'customers' => $customers,
             'products' => $products,
+            'defaultTerms' => $defaultTerms,
         ], 'layouts/app');
 
         return Response::html($html);
@@ -991,6 +997,7 @@ class SalesController
         $dueDate = trim((string)($payload['due_date'] ?? date('Y-m-d', strtotime('+30 days'))));
         $placeOfSupply = trim((string)($payload['place_of_supply'] ?? '27'));
         $notes = trim((string)($payload['notes'] ?? ''));
+        $termsAndConditions = trim((string)($payload['terms_and_conditions'] ?? ''));
 
         // Extended GST Invoice Metadata Fields
         $poNo = trim((string)($payload['po_no'] ?? ($payload['reference_po_number'] ?? '')));
@@ -1084,6 +1091,7 @@ class SalesController
                     'quantity' => $q,
                     'rate' => $r,
                     'gst_rate' => $g,
+                    'tax_type' => strtolower(trim((string)($it['tax_type'] ?? ''))),
                     'hsn_sac' => $h,
                     'discount_rate' => $d,
                 ];
@@ -1162,7 +1170,7 @@ class SalesController
             $dAmt = round(($q * $r) * ($dRate / 100), 2);
             $lineTaxable = round(($q * $r) - $dAmt, 2);
 
-            if ($isIntraState) {
+            if ($isIntraState && ($item['tax_type'] ?? '') !== 'igst') {
                 $cRate = $g / 2;
                 $sRate = $g / 2;
                 $iRate = 0.0;
@@ -1202,6 +1210,9 @@ class SalesController
         $cgstAmount = round($cgstAmount, 2);
         $sgstAmount = round($sgstAmount, 2);
         $igstAmount = round($igstAmount, 2);
+        if ($igstAmount > 0 && $cgstAmount == 0.0 && $sgstAmount == 0.0) {
+            $isIntraState = false;
+        }
         $totalTax = round($cgstAmount + $sgstAmount + $igstAmount, 2);
         $rawTotal = $taxableValue + $totalTax;
         $grandTotal = round($rawTotal);
@@ -1272,6 +1283,7 @@ class SalesController
                     'amount_paid' => 0.0,
                     'amount_due' => $grandTotal,
                     'status' => 'UNPAID',
+                    'terms_and_conditions' => $termsAndConditions ?: null,
                     'notes' => $notes ?: 'Thank you for your business.',
                     'created_at' => date('Y-m-d H:i:s'),
                     'updated_at' => date('Y-m-d H:i:s'),
@@ -1411,6 +1423,9 @@ class SalesController
             [$companyId]
         );
 
+        $companyRow = Database::selectOne("SELECT terms_and_conditions FROM companies WHERE id = ?", [$companyId]);
+        $defaultTerms = trim((string)($companyRow['terms_and_conditions'] ?? '')) ?: "1. Payment : against order confirmation.\n2. Delivery : immediate after PO.\n3. Validity : 30 days from date of quotation.";
+
         $html = View::renderWithLayout('sales/edit', [
             'title' => "Edit Invoice #{$invoice['invoice_number']}",
             'currentUri' => '/sales/invoices',
@@ -1419,6 +1434,7 @@ class SalesController
             'items' => $items,
             'customers' => $customers,
             'products' => $products,
+            'defaultTerms' => $defaultTerms,
         ], 'layouts/app');
 
         return Response::html($html);
@@ -1460,6 +1476,9 @@ class SalesController
         $lrNo = trim((string)($payload['lr_no'] ?? ''));
         $posStateCode = trim((string)($payload['place_of_supply_state_code'] ?? $placeOfSupply));
         $notes = trim((string)($payload['notes'] ?? $existing['notes']));
+        $termsAndConditions = array_key_exists('terms_and_conditions', $payload)
+            ? trim((string)$payload['terms_and_conditions'])
+            : trim((string)($existing['terms_and_conditions'] ?? ''));
 
         $rawItems = $payload['items'] ?? null;
         $items = [];
@@ -1534,6 +1553,7 @@ class SalesController
                     'quantity' => $q,
                     'rate' => $r,
                     'gst_rate' => $g,
+                    'tax_type' => strtolower(trim((string)($it['tax_type'] ?? ''))),
                     'hsn_sac' => $h,
                     'discount_rate' => $d,
                 ];
@@ -1609,7 +1629,7 @@ class SalesController
             $dAmt = round(($q * $r) * ($dRate / 100), 2);
             $lineTaxable = round(($q * $r) - $dAmt, 2);
 
-            if ($isIntraState) {
+            if ($isIntraState && ($item['tax_type'] ?? '') !== 'igst') {
                 $cRate = $g / 2;
                 $sRate = $g / 2;
                 $iRate = 0.0;
@@ -1649,6 +1669,9 @@ class SalesController
         $cgstAmount = round($cgstAmount, 2);
         $sgstAmount = round($sgstAmount, 2);
         $igstAmount = round($igstAmount, 2);
+        if ($igstAmount > 0 && $cgstAmount == 0.0 && $sgstAmount == 0.0) {
+            $isIntraState = false;
+        }
         $totalTax = round($cgstAmount + $sgstAmount + $igstAmount, 2);
         $rawTotal = $taxableValue + $totalTax;
         $grandTotal = round($rawTotal);
@@ -1660,7 +1683,7 @@ class SalesController
             Database::transaction(function() use (
                 $companyId, $invId, $existing, $customerId, $customer, $invoiceDate, $dueDate,
                 $placeOfSupply, $isIntraState, $taxableValue, $cgstAmount, $sgstAmount, $igstAmount,
-                $totalTax, $roundOff, $grandTotal, $notes, $processedItems, $poNo, $poDate,
+                $totalTax, $roundOff, $grandTotal, $notes, $termsAndConditions, $processedItems, $poNo, $poDate,
                 $challanNo, $billCreditDays, $deliveryBy, $receiptMode, $lrNo, $posStateCode
             ) {
                 $oldGrandTotal = (float)$existing['grand_total'];
@@ -1698,6 +1721,7 @@ class SalesController
                         grand_total = :grand_total,
                         amount_due = :amount_due,
                         status = :status,
+                        terms_and_conditions = :terms_and_conditions,
                         notes = :notes,
                         updated_at = NOW()
                      WHERE id = :id AND company_id = :company_id",
@@ -1728,6 +1752,7 @@ class SalesController
                         'grand_total' => $grandTotal,
                         'amount_due' => $newDue,
                         'status' => $newStatus,
+                        'terms_and_conditions' => $termsAndConditions ?: null,
                         'notes' => $notes ?: 'Thank you for your business.',
                         'id' => $invId,
                         'company_id' => $companyId,
@@ -1739,16 +1764,19 @@ class SalesController
 
                 foreach ($processedItems as $item) {
                     $pId = $item['product_id'];
-                    $productName = 'Standard Industrial Hardware Item';
-                    if ($pId > 0) {
+                    $productName = trim((string)($item['item_name'] ?? ''));
+                    if ($productName === '' && $pId > 0) {
                         $p = Database::selectOne("SELECT name FROM products WHERE id = ?", [$pId]);
                         if ($p) $productName = $p['name'];
+                    }
+                    if ($productName === '') {
+                        $productName = 'Standard Industrial Hardware Item';
                     }
 
                     Database::insert('invoice_items', [
                         'company_id' => $companyId,
                         'invoice_id' => $invId,
-                        'product_id' => $pId > 0 ? $pId : null,
+                        'product_id' => $pId > 0 ? $pId : 0,
                         'category_id' => !empty($item['category_id']) ? (int)$item['category_id'] : null,
                         'item_name' => $productName,
                         'hsn_sac' => $item['hsn_sac'] ?: '7318',

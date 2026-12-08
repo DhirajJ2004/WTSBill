@@ -252,70 +252,181 @@ class PdfGenerator
      */
     public static function generatePurchaseBillPdf(array $bill, array $company, array $items = []): string
     {
-        $companyId = (int)($bill['company_id'] ?? ($company['id'] ?? 1));
-        $branchId = !empty($bill['branch_id']) ? (int)$bill['branch_id'] : null;
-        $branding = \WTSBill\Services\CompanyBrandingService::getCompanyBranding($companyId, $branchId);
-
         $docNumber = $bill['purchase_number'] ?? ('PB-' . ($bill['id'] ?? '000'));
         $vendorInv = $bill['vendor_invoice_number'] ?? 'N/A';
-        $docDate = $bill['bill_date'] ?? date('Y-m-d');
+        $docDate = $bill['purchase_date'] ?? ($bill['bill_date'] ?? date('Y-m-d'));
         $dueDate = $bill['due_date'] ?? date('Y-m-d');
         $supplierName = $bill['supplier_name'] ?? 'Supplier';
         $supplierGstin = $bill['supplier_gstin'] ?? 'URP';
         $supplierPhone = $bill['supplier_phone'] ?? '';
         $supplierEmail = $bill['supplier_email'] ?? '';
-        $companyName = $company['legal_name'] ?? ($company['name'] ?? 'WIS TECHNOSAVVY PVT LTD');
-        $companyGstin = $company['gstin'] ?? '27AADCW7577N1ZE';
-        $companyPan = $company['pan'] ?? 'AADCW7577N';
-        $companyPhone = $company['phone'] ?? '020 47252364';
-        $companyEmail = $company['email'] ?? 'info@wtsindia.co.in';
-        $grandTotal = number_format((float)($bill['total_amount'] ?? 0), 2);
-        $amountPaid = number_format((float)($bill['paid_amount'] ?? 0), 2);
-        $amountDue = number_format((float)($bill['balance_due'] ?? ($bill['total_amount'] ?? 0)), 2);
+        $companyName = $company['legal_name'] ?? ($company['name'] ?? 'BillPro Enterprise');
+        $companyGstin = $company['gstin'] ?? '';
+        $companyPan = $company['pan'] ?? '';
+        $companyPhone = $company['phone'] ?? '';
+        $companyEmail = $company['email'] ?? '';
+        $companyAddr = trim(implode(', ', array_filter([
+            $company['address_line1'] ?? '',
+            $company['city'] ?? '',
+            $company['state'] ?? '',
+            $company['pincode'] ?? '',
+        ])));
+
+        $grandTotal = (float)($bill['grand_total'] ?? ($bill['total_amount'] ?? 0));
+        $subTotal = (float)($bill['sub_total'] ?? $grandTotal);
+        $cgstAmt = (float)($bill['cgst_amount'] ?? 0);
+        $sgstAmt = (float)($bill['sgst_amount'] ?? 0);
+        $igstAmt = (float)($bill['igst_amount'] ?? 0);
+        $totalTax = (float)($bill['total_tax'] ?? ($cgstAmt + $sgstAmt + $igstAmt));
+        $amountPaid = (float)($bill['amount_paid'] ?? ($bill['paid_amount'] ?? 0));
+        $amountDue = (float)($bill['amount_due'] ?? ($bill['balance_due'] ?? max(0.0, $grandTotal - $amountPaid)));
         $status = strtoupper((string)($bill['payment_status'] ?? ($bill['status'] ?? 'UNPAID')));
 
+        $esc = static fn(string $v): string => htmlspecialchars($v, ENT_QUOTES, 'UTF-8');
+
+        $rowsHtml = '';
+        $idx = 1;
+        foreach ($items as $item) {
+            $name = (string)($item['product_name'] ?? ($item['item_name'] ?? 'Purchased Goods'));
+            $hsn = (string)($item['hsn_sac'] ?? '');
+            $qty = rtrim(rtrim(number_format((float)($item['quantity'] ?? 1), 2, '.', ''), '0'), '.');
+            $unit = (string)($item['unit'] ?? 'Pcs');
+            $rate = number_format((float)($item['unit_price'] ?? 0), 2);
+            $gstRate = rtrim(rtrim(number_format((float)($item['gst_rate'] ?? 0), 2, '.', ''), '0'), '.');
+            $lineTotal = number_format((float)($item['total_amount'] ?? ($item['total'] ?? 0)), 2);
+            $rowsHtml .= "<tr>
+                <td style='text-align:center;'>{$idx}</td>
+                <td><strong>" . $esc($name) . "</strong></td>
+                <td style='text-align:center;'>" . $esc($hsn ?: '—') . "</td>
+                <td style='text-align:right;'>{$qty} " . $esc($unit) . "</td>
+                <td style='text-align:right;'>&#8377;{$rate}</td>
+                <td style='text-align:center;'>{$gstRate}%</td>
+                <td style='text-align:right;'><strong>&#8377;{$lineTotal}</strong></td>
+            </tr>";
+            $idx++;
+        }
+        if ($rowsHtml === '') {
+            $rateFmt = number_format($subTotal > 0 ? $subTotal : $grandTotal, 2);
+            $effGst = ($subTotal > 0 && $totalTax > 0) ? rtrim(rtrim(number_format(($totalTax / $subTotal) * 100, 2, '.', ''), '0'), '.') : '0';
+            $gtFmt = number_format($grandTotal, 2);
+            $rowsHtml = "<tr>
+                <td style='text-align:center;'>1</td>
+                <td><strong>Vendor Inward Materials</strong></td>
+                <td style='text-align:center;'>—</td>
+                <td style='text-align:right;'>1 Pcs</td>
+                <td style='text-align:right;'>&#8377;{$rateFmt}</td>
+                <td style='text-align:center;'>{$effGst}%</td>
+                <td style='text-align:right;'><strong>&#8377;{$gtFmt}</strong></td>
+            </tr>";
+        }
+
+        $html = '<!DOCTYPE html><html><head><meta charset="UTF-8"><style>
+            @page { margin: 14mm; size: A4 portrait; }
+            body { font-family: "DejaVu Sans", Arial, sans-serif; font-size: 9pt; color: #0f172a; margin: 0; }
+            .doc-box { border: 1.5px solid #0B2A3D; }
+            .doc-header { background: #0B2A3D; color: #ffffff; padding: 12px 16px; display: table; width: 100%; box-sizing: border-box; }
+            .doc-header-left { display: table-cell; vertical-align: middle; width: 65%; }
+            .doc-header-right { display: table-cell; vertical-align: middle; text-align: right; width: 35%; }
+            .doc-title { font-size: 14pt; font-weight: bold; letter-spacing: 0.5px; margin: 0; }
+            .meta-grid { display: table; width: 100%; border-bottom: 1px solid #cbd5e1; }
+            .meta-col { display: table-cell; width: 50%; padding: 10px 14px; vertical-align: top; }
+            .meta-col + .meta-col { border-left: 1px solid #cbd5e1; }
+            .lbl { font-size: 7.5pt; text-transform: uppercase; color: #64748b; font-weight: bold; margin-bottom: 3px; }
+            table.items { width: 100%; border-collapse: collapse; }
+            table.items th { background: #E6F8FF; color: #0B2A3D; font-size: 8pt; text-transform: uppercase; padding: 7px 8px; border-bottom: 1.5px solid #0B2A3D; border-right: 1px solid #cbd5e1; }
+            table.items th:last-child, table.items td:last-child { border-right: none; }
+            table.items td { padding: 7px 8px; border-bottom: 1px solid #e2e8f0; border-right: 1px solid #e2e8f0; font-size: 8.5pt; }
+            .totals-wrap { display: table; width: 100%; border-top: 1.5px solid #0B2A3D; }
+            .totals-left { display: table-cell; width: 55%; padding: 10px 14px; vertical-align: top; font-size: 8pt; color: #475569; }
+            .totals-right { display: table-cell; width: 45%; border-left: 1px solid #cbd5e1; vertical-align: top; }
+            .sum-table { width: 100%; border-collapse: collapse; }
+            .sum-table td { padding: 5px 10px; border-bottom: 1px solid #e2e8f0; font-size: 8.5pt; }
+            .sum-table tr.grand td { background: #0B2A3D; color: #ffffff; font-weight: bold; font-size: 9.5pt; border-bottom: none; }
+            .doc-footer { padding: 8px 14px; border-top: 1px solid #cbd5e1; font-size: 7.5pt; color: #64748b; text-align: center; }
+        </style></head><body><div class="doc-box">
+            <div class="doc-header">
+                <div class="doc-header-left">
+                    <div style="font-size:12pt;font-weight:bold;">' . $esc($companyName) . '</div>
+                    ' . ($companyAddr !== '' ? '<div style="font-size:8pt;opacity:0.9;margin-top:2px;">' . $esc($companyAddr) . '</div>' : '') . '
+                    <div style="font-size:8pt;opacity:0.9;margin-top:2px;">'
+                        . ($companyGstin !== '' ? 'GSTIN: ' . $esc($companyGstin) : '')
+                        . ($companyPan !== '' ? ' | PAN: ' . $esc($companyPan) : '')
+                    . '</div>
+                    <div style="font-size:8pt;opacity:0.9;margin-top:2px;">'
+                        . ($companyPhone !== '' ? 'Phone: ' . $esc($companyPhone) : '')
+                        . ($companyEmail !== '' ? ' | Email: ' . $esc($companyEmail) : '')
+                    . '</div>
+                </div>
+                <div class="doc-header-right">
+                    <div class="doc-title">PURCHASE BILL</div>
+                    <div style="font-size:8.5pt;margin-top:4px;">Bill #: <strong>' . $esc($docNumber) . '</strong></div>
+                    <div style="font-size:8pt;margin-top:2px;">Status: <strong>' . $esc($status) . '</strong></div>
+                </div>
+            </div>
+            <div class="meta-grid">
+                <div class="meta-col">
+                    <div class="lbl">Supplier / Vendor</div>
+                    <div style="font-size:9.5pt;font-weight:bold;">' . $esc($supplierName) . '</div>
+                    <div style="margin-top:2px;">GSTIN: ' . $esc($supplierGstin) . '</div>
+                    ' . ($supplierPhone !== '' ? '<div>Phone: ' . $esc($supplierPhone) . '</div>' : '') . '
+                    ' . ($supplierEmail !== '' ? '<div>Email: ' . $esc($supplierEmail) . '</div>' : '') . '
+                </div>
+                <div class="meta-col">
+                    <div class="lbl">Bill Details</div>
+                    <div><strong>Vendor Invoice #:</strong> ' . $esc($vendorInv) . '</div>
+                    <div style="margin-top:2px;"><strong>Bill Date:</strong> ' . $esc($docDate) . '</div>
+                    <div style="margin-top:2px;"><strong>Due Date:</strong> ' . $esc($dueDate) . '</div>
+                </div>
+            </div>
+            <table class="items">
+                <thead>
+                    <tr>
+                        <th style="width:5%;">#</th>
+                        <th style="width:36%;text-align:left;">Item / Description</th>
+                        <th style="width:12%;">HSN/SAC</th>
+                        <th style="width:12%;text-align:right;">Qty</th>
+                        <th style="width:13%;text-align:right;">Rate</th>
+                        <th style="width:8%;">GST</th>
+                        <th style="width:14%;text-align:right;">Amount</th>
+                    </tr>
+                </thead>
+                <tbody>' . $rowsHtml . '</tbody>
+            </table>
+            <div class="totals-wrap">
+                <div class="totals-left">
+                    <strong>ITC Reconciliation Note:</strong><br>
+                    Eligible for GSTR-2B Input Tax Credit subject to supplier filing.<br><br>
+                    <strong>Authorized Signatory</strong><br>
+                    ' . $esc($companyName) . '
+                </div>
+                <div class="totals-right">
+                    <table class="sum-table">
+                        <tr><td>Taxable Subtotal</td><td style="text-align:right;">&#8377;' . number_format($subTotal, 2) . '</td></tr>'
+                        . ($cgstAmt > 0 ? '<tr><td>CGST</td><td style="text-align:right;">&#8377;' . number_format($cgstAmt, 2) . '</td></tr>' : '')
+                        . ($sgstAmt > 0 ? '<tr><td>SGST</td><td style="text-align:right;">&#8377;' . number_format($sgstAmt, 2) . '</td></tr>' : '')
+                        . ($igstAmt > 0 ? '<tr><td>IGST</td><td style="text-align:right;">&#8377;' . number_format($igstAmt, 2) . '</td></tr>' : '')
+                        . ($cgstAmt == 0 && $sgstAmt == 0 && $igstAmt == 0 ? '<tr><td>Total Tax</td><td style="text-align:right;">&#8377;' . number_format($totalTax, 2) . '</td></tr>' : '')
+                        . '<tr class="grand"><td>Grand Total</td><td style="text-align:right;">&#8377;' . number_format($grandTotal, 2) . '</td></tr>
+                        <tr><td>Paid / Disbursed</td><td style="text-align:right;">&#8377;' . number_format($amountPaid, 2) . '</td></tr>
+                        <tr><td><strong>Balance Payable</strong></td><td style="text-align:right;"><strong>&#8377;' . number_format($amountDue, 2) . '</strong></td></tr>
+                    </table>
+                </div>
+            </div>
+            <div class="doc-footer">Computer Generated Purchase Bill &bull; Powered by BillPro</div>
+        </div></body></html>';
+
+        $rendered = self::renderHtmlToPdf($html, "Purchase Bill - " . $docNumber, (string)$docNumber);
+        if (!empty($rendered)) {
+            return $rendered;
+        }
+
+        // Fallback if Dompdf unavailable
         $lines = [];
         $lines[] = "PURCHASE VENDOR BILL";
         $lines[] = "==========================================================";
         $lines[] = "Recipient / Buyer: " . self::sanitize($companyName);
-        $lines[] = "Address:           Bandra Kurla Complex, Mumbai / Pune, Maharashtra";
-        $lines[] = "GSTIN: " . self::sanitize($companyGstin) . "  |  PAN: " . self::sanitize($companyPan);
-        $lines[] = "Phone: " . self::sanitize($companyPhone) . "  |  Email: " . self::sanitize($companyEmail);
-        $lines[] = "----------------------------------------------------------";
-        $lines[] = "Bill No:       " . self::sanitize($docNumber) . "       Bill Date: " . self::sanitize($docDate);
-        $lines[] = "Vendor Inv #:  " . self::sanitize($vendorInv) . "       Due Date:  " . self::sanitize($dueDate);
-        $lines[] = "Pay Status:    " . self::sanitize($status);
-        $lines[] = "----------------------------------------------------------";
-        $lines[] = "Supplier:      " . self::sanitize($supplierName);
-        $lines[] = "Supplier GST:  " . self::sanitize($supplierGstin) . ($supplierPhone ? "  |  Phone: " . self::sanitize($supplierPhone) : "");
-        if ($supplierEmail) {
-            $lines[] = "Email:         " . self::sanitize($supplierEmail);
-        }
-        $lines[] = "----------------------------------------------------------";
-        $lines[] = sprintf("%-4s %-26s %-6s %-10s %-10s", "#", "Item / Description", "Qty", "Rate", "Amount");
-        $lines[] = "----------------------------------------------------------";
-
-        $idx = 1;
-        foreach ($items as $item) {
-            $name = substr((string)($item['product_name'] ?? ($item['item_name'] ?? 'Purchased Goods')), 0, 24);
-            $qty = (string)($item['quantity'] ?? '1');
-            $rate = number_format((float)($item['unit_price'] ?? 0), 2);
-            $total = number_format((float)($item['total_amount'] ?? ($item['total'] ?? 0)), 2);
-            $lines[] = sprintf("%-4d %-26s %-6s %-10s %-10s", $idx++, self::sanitize($name), $qty, $rate, $total);
-        }
-        if (empty($items)) {
-            $lines[] = sprintf("%-4d %-26s %-6s %-10s %-10s", 1, "Vendor Inward Materials", "1", $grandTotal, $grandTotal);
-        }
-
-        $lines[] = "----------------------------------------------------------";
-        $lines[] = sprintf("%40s: INR %s", "Total Bill Amount", $grandTotal);
-        $lines[] = sprintf("%40s: INR %s", "Disbursed / Paid", $amountPaid);
-        $lines[] = sprintf("%40s: INR %s", "Balance Payable", $amountDue);
-        $lines[] = "----------------------------------------------------------";
-        $lines[] = "ITC Reconciliation: Eligible for GSTR-2B Input Tax Credit";
-        $lines[] = "==========================================================";
-        $lines[] = "Official Inward Purchase Record - Powered by BillPro";
-
+        $lines[] = "Bill No: " . self::sanitize($docNumber) . " | Vendor Inv #: " . self::sanitize($vendorInv);
+        $lines[] = "Supplier: " . self::sanitize($supplierName) . " | Total: INR " . number_format($grandTotal, 2);
         return self::buildPdfDocument("Purchase Bill - " . $docNumber, $lines);
     }
 

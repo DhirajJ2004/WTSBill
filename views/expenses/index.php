@@ -32,23 +32,39 @@
                     <th>Date</th>
                     <th>Payment Mode</th>
                     <th style="text-align: right;">Amount</th>
+                    <th style="width: 190px; text-align: center;">Actions</th>
                 </tr>
             </thead>
             <tbody id="expenses-table-body">
                 <?php if (!empty($expenses)): ?>
                     <?php foreach ($expenses as $exp): ?>
-                        <tr>
+                        <?php $expJson = htmlspecialchars(json_encode([
+                            'id' => (int)$exp['id'],
+                            'expense_number' => (string)($exp['expense_number'] ?? ''),
+                            'category' => (string)($exp['category'] ?? ''),
+                            'payee' => (string)($exp['payee'] ?? ''),
+                            'expense_date' => (string)($exp['expense_date'] ?? date('Y-m-d')),
+                            'amount' => (float)($exp['amount'] ?? 0),
+                            'payment_mode' => (string)($exp['payment_mode'] ?? ''),
+                            'description' => (string)($exp['description'] ?? ''),
+                        ]), ENT_QUOTES, 'UTF-8'); ?>
+                        <tr id="expense-row-<?= (int)$exp['id'] ?>">
                             <td><strong><?= e($exp['expense_number'] ?? 'EXP-2026-0001') ?></strong></td>
                             <td><span class="badge badge-info"><?= e($exp['category'] ?? 'Operations') ?></span></td>
                             <td><?= e($exp['payee'] ?? 'Office Supplies') ?></td>
                             <td><?= e(format_date($exp['expense_date'] ?? date('Y-m-d'))) ?></td>
                             <td><?= e($exp['payment_mode'] ?? 'Bank Transfer') ?></td>
                             <td style="text-align: right; font-weight: 700; color: var(--color-danger);"><?= format_currency((float)($exp['amount'] ?? 0)) ?></td>
+                            <td style="text-align: center; white-space: nowrap;">
+                                <a href="<?= app_url('/expenses/' . (int)$exp['id'] . '/print') ?>" target="_blank" class="btn btn-sm btn-secondary" style="padding: 0.25rem 0.55rem; font-size: 0.78rem;">Print</a>
+                                <button type="button" class="btn btn-sm btn-primary" onclick="window.editExpense(<?= $expJson ?>)" style="padding: 0.25rem 0.55rem; font-size: 0.78rem;">Edit</button>
+                                <button type="button" class="btn btn-sm btn-outline-danger" onclick="window.deleteExpense(<?= (int)$exp['id'] ?>, '<?= e(addslashes((string)($exp['expense_number'] ?? ''))) ?>')" style="padding: 0.25rem 0.55rem; font-size: 0.78rem; color: var(--danger); border-color: var(--danger);">Delete</button>
+                            </td>
                         </tr>
                     <?php endforeach; ?>
                 <?php else: ?>
                     <tr id="no-expense-row">
-                        <td colspan="6" style="text-align: center; color: var(--text-muted); padding: 2rem;">No expense vouchers recorded.</td>
+                        <td colspan="7" style="text-align: center; color: var(--text-muted); padding: 2rem;">No expense vouchers recorded.</td>
                     </tr>
                 <?php endif; ?>
             </tbody>
@@ -65,6 +81,7 @@
         </div>
         <form id="expense-form" onsubmit="window.saveExpense(event)">
             <input type="hidden" name="_token" value="<?= e(\WTSBill\Core\Session::getCsrfToken()) ?>">
+            <input type="hidden" id="exp-id" name="id" value="">
 
             <div class="modal-body">
                 <div id="expense-modal-error" class="alert alert-danger" style="display: none; margin-bottom: 1rem; padding: 0.75rem 1rem; border-radius: var(--radius); background: rgba(239, 68, 68, 0.15); border: 1px solid var(--danger); color: #fca5a5;"></div>
@@ -156,6 +173,8 @@
     window.openExpenseModal = function() {
         const form = document.getElementById('expense-form');
         form.reset();
+        document.getElementById('exp-id').value = '';
+        document.getElementById('expense-modal-title').textContent = 'Record Expense Voucher';
         document.getElementById('expense-modal-error').style.display = 'none';
         document.getElementById('expense-modal-error').textContent = '';
         document.getElementById('expense-submit-btn').disabled = false;
@@ -165,6 +184,49 @@
             window.WTSBill.Modal.open('expense-modal');
         } else {
             document.getElementById('expense-modal').classList.add('active');
+        }
+    };
+
+    window.editExpense = function(exp) {
+        if (!exp) return;
+        window.openExpenseModal();
+        document.getElementById('exp-id').value = exp.id || '';
+        document.getElementById('expense-modal-title').textContent = 'Edit Expense Voucher: ' + (exp.expense_number || '');
+        document.getElementById('expense-submit-btn').textContent = 'Update Expense';
+        document.getElementById('exp-category').value = exp.category || '';
+        document.getElementById('exp-payee').value = exp.payee || '';
+        document.getElementById('exp-amount').value = exp.amount || '';
+        document.getElementById('exp-date').value = exp.expense_date || '';
+        document.getElementById('exp-mode').value = exp.payment_mode || '';
+        document.getElementById('exp-desc').value = exp.description || '';
+    };
+
+    window.deleteExpense = async function(id, voucherNo) {
+        if (!confirm('Are you sure you want to delete expense voucher "' + voucherNo + '"?')) return;
+        try {
+            const metaToken = document.querySelector('meta[name="csrf-token"]')?.getAttribute('content') || '';
+            const formData = new FormData();
+            formData.append('_token', metaToken);
+            const resp = await fetch('/expenses/' + id + '/delete', {
+                method: 'POST',
+                headers: {
+                    'Accept': 'application/json',
+                    'X-Requested-With': 'XMLHttpRequest',
+                    'X-CSRF-TOKEN': metaToken
+                },
+                body: formData
+            });
+            const result = await resp.json();
+            if (resp.ok && result.success) {
+                if (window.WTSBill && window.WTSBill.Toast) {
+                    window.WTSBill.Toast.show(result.message || 'Expense deleted successfully!', 'success');
+                }
+                setTimeout(() => window.location.reload(), 250);
+            } else {
+                alert(result.message || 'Failed to delete expense.');
+            }
+        } catch (err) {
+            alert('Network error while deleting expense.');
         }
     };
 
@@ -189,9 +251,12 @@
 
         const formData = new FormData(form);
 
+        const expId = document.getElementById('exp-id')?.value || '';
+        const targetUrl = expId ? ('/expenses/' + expId + '/update') : '/expenses';
+
         try {
             const metaToken = document.querySelector('meta[name="csrf-token"]')?.getAttribute('content') || '';
-            const resp = await fetch('/expenses', {
+            const resp = await fetch(targetUrl, {
                 method: 'POST',
                 headers: {
                     'Accept': 'application/json',

@@ -17,8 +17,8 @@ $csrfToken = \WTSBill\Core\Session::getCsrfToken();
         <p class="page-subtitle" style="margin: 0.25rem 0 0 0; color: var(--text-muted); font-size: 0.875rem;">Modify customer, line items, billing metadata, and recalculate GST tax splits</p>
     </div>
     <div style="display: flex; gap: 0.5rem; align-items: center;">
-        <a href="/sales/invoices/<?= (int)$invoice['id'] ?>/print" target="_blank" class="btn btn-secondary" style="font-size: 0.85rem;">Print Invoice</a>
-        <a href="/sales/invoices" class="btn btn-secondary" style="font-size: 0.85rem;">&larr; Back to Invoices</a>
+        <a href="<?= app_url('/sales/invoices/' . (int)$invoice['id'] . '/print') ?>" target="_blank" class="btn btn-secondary" style="font-size: 0.85rem;">Print Invoice</a>
+        <a href="<?= app_url('/sales/invoices') ?>" class="btn btn-secondary" style="font-size: 0.85rem;">&larr; Back to Invoices</a>
     </div>
 </div>
 
@@ -36,7 +36,7 @@ $csrfToken = \WTSBill\Core\Session::getCsrfToken();
             </div>
         <?php endif; ?>
 
-        <form method="POST" action="/sales/invoices/<?= (int)$invoice['id'] ?>/update" id="invoice-edit-form" onsubmit="window.submitInvoiceEditForm(event)">
+        <form method="POST" action="<?= app_url('/sales/invoices/' . (int)$invoice['id'] . '/update') ?>" id="invoice-edit-form" onsubmit="window.submitInvoiceEditForm(event)">
             <input type="hidden" name="_csrf_token" value="<?= e($csrfToken) ?>">
 
             <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 1rem; margin-bottom: 1.5rem;">
@@ -181,9 +181,17 @@ $csrfToken = \WTSBill\Core\Session::getCsrfToken();
                         <span style="color: var(--text-muted);">Taxable Subtotal:</span>
                         <strong id="summary-subtotal">₹<?= number_format((float)$invoice['sub_total'], 2) ?></strong>
                     </div>
-                    <div style="display: flex; justify-content: space-between;" id="summary-tax-row">
-                        <span style="color: var(--text-muted);" id="summary-tax-label">CGST + SGST:</span>
-                        <strong id="summary-tax-val">₹<?= number_format((float)$invoice['total_tax'], 2) ?></strong>
+                    <div style="display: <?= ($pos === '27') ? 'flex' : 'none' ?>; justify-content: space-between;" id="summary-cgst-row">
+                        <span style="color: var(--text-muted);">CGST:</span>
+                        <strong id="summary-cgst-val">₹<?= number_format((float)($invoice['cgst_amount'] ?? 0), 2) ?></strong>
+                    </div>
+                    <div style="display: <?= ($pos === '27') ? 'flex' : 'none' ?>; justify-content: space-between;" id="summary-sgst-row">
+                        <span style="color: var(--text-muted);">SGST:</span>
+                        <strong id="summary-sgst-val">₹<?= number_format((float)($invoice['sgst_amount'] ?? 0), 2) ?></strong>
+                    </div>
+                    <div style="display: <?= ($pos !== '27') ? 'flex' : 'none' ?>; justify-content: space-between;" id="summary-igst-row">
+                        <span style="color: var(--text-muted);">IGST:</span>
+                        <strong id="summary-igst-val">₹<?= number_format((float)($invoice['igst_amount'] ?? 0), 2) ?></strong>
                     </div>
                     <div style="display: flex; justify-content: space-between; border-top: 1px solid var(--border-color); padding-top: 0.5rem; font-size: 1.15rem; color: var(--color-primary);">
                         <strong>Grand Total:</strong>
@@ -192,9 +200,15 @@ $csrfToken = \WTSBill\Core\Session::getCsrfToken();
                 </div>
             </div>
 
-            <div class="form-group" style="margin-bottom: 1.5rem;">
-                <label for="inv-notes">Terms & Notes</label>
-                <textarea id="inv-notes" name="notes" class="form-control" rows="2" placeholder="Payment terms, bank details, or delivery instructions"><?= e($invoice['notes'] ?? 'Payment due within 30 days of invoice date.') ?></textarea>
+            <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 1rem; margin-bottom: 1.5rem;">
+                <div class="form-group">
+                    <label for="inv-terms">Terms & Conditions</label>
+                    <textarea id="inv-terms" name="terms_and_conditions" class="form-control" rows="3" placeholder="Enter invoice terms and conditions"><?= e(!empty(trim((string)($invoice['terms_and_conditions'] ?? ''))) ? $invoice['terms_and_conditions'] : ($defaultTerms ?? "1. Payment : against order confirmation.\n2. Delivery : immediate after PO.\n3. Validity : 30 days from date of quotation.")) ?></textarea>
+                </div>
+                <div class="form-group">
+                    <label for="inv-notes">Notes</label>
+                    <textarea id="inv-notes" name="notes" class="form-control" rows="3" placeholder="Payment terms, bank details, or delivery instructions"><?= e($invoice['notes'] ?? 'Payment due within 30 days of invoice date.') ?></textarea>
+                </div>
             </div>
 
             <div style="display: flex; justify-content: space-between; align-items: center; border-top: 1px solid var(--border-color); padding-top: 1rem;">
@@ -206,7 +220,7 @@ $csrfToken = \WTSBill\Core\Session::getCsrfToken();
                     <div></div>
                 <?php endif; ?>
                 <div style="display: flex; gap: 0.75rem;">
-                    <a href="/sales/invoices" class="btn btn-secondary">Cancel</a>
+                    <a href="<?= app_url('/sales/invoices') ?>" class="btn btn-secondary">Cancel</a>
                     <button type="submit" id="inv-submit-btn" class="btn btn-primary" style="padding: 0.65rem 1.5rem; font-size: 0.95rem;">Save Changes &rarr;</button>
                 </div>
             </div>
@@ -247,10 +261,12 @@ $csrfToken = \WTSBill\Core\Session::getCsrfToken();
     return [
         'category_id' => (int)($it['category_id'] ?? 0),
         'product_id' => (int)($it['product_id'] ?? 0),
+        'item_name' => (string)($it['item_name'] ?: ($it['product_name'] ?? '')),
         'quantity' => (float)($it['quantity'] ?? 1),
         'rate' => (float)($it['unit_price'] ?? 0),
         'hsn_sac' => (string)($it['hsn_sac'] ?? '7318'),
         'gst_rate' => (float)($it['gst_rate'] ?? 18),
+        'is_igst' => ((float)($it['igst_amount'] ?? 0) > 0 || (int)($invoice['is_igst'] ?? 0) === 1),
         'discount_rate' => (float)($it['discount_rate'] ?? 0),
     ];
 }, $items ?? [])) ?>
@@ -309,25 +325,29 @@ $csrfToken = \WTSBill\Core\Session::getCsrfToken();
                 </select>
             </td>
             <td>
-                <select name="items[${rowCounter}][product_id]" class="form-control item-product" style="font-size: 0.85rem;" onchange="window.onRowProductChange(${rowCounter})">
-                    <option value="">-- Select Category First --</option>
-                </select>
+                <input type="hidden" name="items[${rowCounter}][product_id]" class="item-product" value="${parseInt(initialData && initialData.product_id ? initialData.product_id : 0, 10) || 0}">
+                <input type="text" name="items[${rowCounter}][item_name]" class="form-control item-name" value="${escapeHtml(initialData && initialData.item_name ? initialData.item_name : '')}" placeholder="Enter product / item name..." style="font-size: 0.85rem;" oninput="this.closest('tr').querySelector('.item-product').value = '0';" required>
             </td>
             <td>
                 <input type="text" name="items[${rowCounter}][hsn_sac]" class="form-control item-hsn" value="${escapeHtml(defaultHsn)}" placeholder="HSN/SAC" style="font-size: 0.85rem;">
             </td>
             <td>
-                <input type="number" name="items[${rowCounter}][quantity]" class="form-control item-qty" value="${defaultQty}" min="0.01" step="0.01" style="text-align: right; font-size: 0.85rem;" oninput="window.recalculateTotals()">
+                <input type="number" name="items[${rowCounter}][quantity]" class="form-control item-qty" value="${parseInt(defaultQty, 10) || 1}" min="1" step="1" inputmode="numeric" style="text-align: right; font-size: 0.85rem;" onkeydown="if (event.key === '.' || event.key === ',' || event.key === 'e' || event.key === 'E' || event.key === '-') event.preventDefault();" oninput="this.value = this.value.replace(/[^0-9]/g, ''); window.recalculateTotals();" onblur="if (!this.value || parseInt(this.value, 10) < 1) { this.value = '1'; window.recalculateTotals(); }">
             </td>
             <td>
                 <input type="number" name="items[${rowCounter}][rate]" class="form-control item-rate" value="${parseFloat(defaultRate).toFixed(2)}" min="0" step="0.01" style="text-align: right; font-size: 0.85rem;" oninput="window.recalculateTotals()">
             </td>
             <td>
-                <select name="items[${rowCounter}][gst_rate]" class="form-control item-gst" style="font-size: 0.85rem;" onchange="window.recalculateTotals()">
-                    <option value="18" ${defaultGst == 18 ? 'selected' : ''}>18% (Standard)</option>
-                    <option value="12" ${defaultGst == 12 ? 'selected' : ''}>12%</option>
-                    <option value="5" ${defaultGst == 5 ? 'selected' : ''}>5%</option>
-                    <option value="0" ${defaultGst == 0 ? 'selected' : ''}>0% (Exempt)</option>
+                <input type="hidden" name="items[${rowCounter}][tax_type]" class="item-tax-type" value="${initialData && initialData.is_igst ? 'igst' : 'cgst_sgst'}">
+                <select name="items[${rowCounter}][gst_rate]" class="form-control item-gst" style="font-size: 0.85rem;" onchange="window.onRowGstChange(this)">
+                    <option value="18" data-tax-type="cgst_sgst" ${!(initialData && initialData.is_igst) && defaultGst == 18 ? 'selected' : ''}>18% (Standard)</option>
+                    <option value="12" data-tax-type="cgst_sgst" ${!(initialData && initialData.is_igst) && defaultGst == 12 ? 'selected' : ''}>12%</option>
+                    <option value="5" data-tax-type="cgst_sgst" ${!(initialData && initialData.is_igst) && defaultGst == 5 ? 'selected' : ''}>5%</option>
+                    <option value="0" data-tax-type="cgst_sgst" ${defaultGst == 0 ? 'selected' : ''}>0% (Exempt)</option>
+                    <option value="18" data-tax-type="igst" ${(initialData && initialData.is_igst) && defaultGst == 18 ? 'selected' : ''}>18% (IGST)</option>
+                    <option value="12" data-tax-type="igst" ${(initialData && initialData.is_igst) && defaultGst == 12 ? 'selected' : ''}>12% (IGST)</option>
+                    <option value="5" data-tax-type="igst" ${(initialData && initialData.is_igst) && defaultGst == 5 ? 'selected' : ''}>5% (IGST)</option>
+                    <option value="28" data-tax-type="igst" ${(initialData && initialData.is_igst) && defaultGst == 28 ? 'selected' : ''}>28% (IGST)</option>
                 </select>
             </td>
             <td style="text-align: right; vertical-align: middle;">
@@ -344,18 +364,6 @@ $csrfToken = \WTSBill\Core\Session::getCsrfToken();
         `;
 
         tbody.appendChild(tr);
-
-        // Preload or fetch products if category is given
-        if (initialData && initialData.category_id) {
-            window.loadCategoryProducts(rowCounter, parseInt(initialData.category_id), initialData.product_id || null, false);
-        } else if (initialData && initialData.product_id) {
-            const prod = catalogProducts.find(p => p.id === parseInt(initialData.product_id));
-            if (prod && prod.category_id) {
-                tr.querySelector('.item-category').value = prod.category_id;
-                window.loadCategoryProducts(rowCounter, prod.category_id, initialData.product_id, false);
-            }
-        }
-
         window.recalculateTotals();
     };
 
@@ -379,22 +387,10 @@ $csrfToken = \WTSBill\Core\Session::getCsrfToken();
         if (!row) return;
 
         const catSelect = row.querySelector('.item-category');
-        const categoryId = catSelect.value ? parseInt(catSelect.value) : 0;
-        const prodSelect = row.querySelector('.item-product');
-
-        // Clear previous product selection when category changes
-        prodSelect.value = '';
-        row.querySelector('.item-rate').value = '0.00';
-        row.querySelector('.item-hsn').value = '';
-        window.recalculateTotals();
-
-        if (!categoryId) {
-            prodSelect.innerHTML = '<option value="">-- Select Category First --</option>';
-            prodSelect.disabled = false;
-            return;
+        if (catSelect && catSelect.value) {
+            const nameInput = row.querySelector('.item-name');
+            if (nameInput) nameInput.focus();
         }
-
-        window.loadCategoryProducts(rowId, categoryId, null, true);
     };
 
     window.loadCategoryProducts = async function(rowId, categoryId, preselectedProductId = null, isUserChange = false) {
@@ -511,6 +507,17 @@ $csrfToken = \WTSBill\Core\Session::getCsrfToken();
         window.recalculateTotals();
     };
 
+    window.onRowGstChange = function(selectEl) {
+        if (!selectEl) return;
+        const row = selectEl.closest('tr');
+        const taxTypeInput = row ? row.querySelector('.item-tax-type') : null;
+        const opt = selectEl.options[selectEl.selectedIndex];
+        if (taxTypeInput) {
+            taxTypeInput.value = (opt && opt.dataset && opt.dataset.taxType) ? opt.dataset.taxType : 'cgst_sgst';
+        }
+        window.recalculateTotals();
+    };
+
     window.recalculateTotals = function() {
         const rows = document.querySelectorAll('.invoice-item-row');
         const pos = document.getElementById('inv-pos').value;
@@ -518,20 +525,37 @@ $csrfToken = \WTSBill\Core\Session::getCsrfToken();
 
         let totalTaxable = 0.0;
         let totalTax = 0.0;
+        let totalCgst = 0.0;
+        let totalSgst = 0.0;
+        let totalIgst = 0.0;
         let itemCount = 0;
 
         rows.forEach(row => {
             const qty = parseFloat(row.querySelector('.item-qty').value) || 0;
             const rate = parseFloat(row.querySelector('.item-rate').value) || 0;
-            const gst = parseFloat(row.querySelector('.item-gst').value) || 0;
+            const gstSelect = row.querySelector('.item-gst');
+            const gst = parseFloat(gstSelect.value) || 0;
+            const selectedOpt = gstSelect.options[gstSelect.selectedIndex];
+            const rowTaxType = (selectedOpt && selectedOpt.dataset && selectedOpt.dataset.taxType) ? selectedOpt.dataset.taxType : 'cgst_sgst';
+            const useIgst = (!isIntraState) || (rowTaxType === 'igst');
 
             const lineTaxable = Math.round(qty * rate * 100) / 100;
-            const lineTax = Math.round(lineTaxable * (gst / 100) * 100) / 100;
+            let lineCgst = 0, lineSgst = 0, lineIgst = 0;
+            if (!useIgst) {
+                lineCgst = Math.round(lineTaxable * ((gst / 2) / 100) * 100) / 100;
+                lineSgst = Math.round(lineTaxable * ((gst / 2) / 100) * 100) / 100;
+            } else {
+                lineIgst = Math.round(lineTaxable * (gst / 100) * 100) / 100;
+            }
+            const lineTax = lineCgst + lineSgst + lineIgst;
             const lineTotal = lineTaxable + lineTax;
 
             row.querySelector('.item-line-total').textContent = '₹' + lineTotal.toFixed(2);
 
             totalTaxable += lineTaxable;
+            totalCgst += lineCgst;
+            totalSgst += lineSgst;
+            totalIgst += lineIgst;
             totalTax += lineTax;
             itemCount++;
         });
@@ -541,12 +565,18 @@ $csrfToken = \WTSBill\Core\Session::getCsrfToken();
         document.getElementById('summary-items-count').textContent = itemCount + ' Item(s)';
         document.getElementById('summary-subtotal').textContent = '₹' + totalTaxable.toFixed(2);
 
-        if (isIntraState) {
-            document.getElementById('summary-tax-label').textContent = 'CGST + SGST:';
-        } else {
-            document.getElementById('summary-tax-label').textContent = 'IGST:';
-        }
-        document.getElementById('summary-tax-val').textContent = '₹' + totalTax.toFixed(2);
+        const cgstRow = document.getElementById('summary-cgst-row');
+        const sgstRow = document.getElementById('summary-sgst-row');
+        const igstRow = document.getElementById('summary-igst-row');
+        const showCgstSgst = (totalCgst > 0 || totalSgst > 0) || (isIntraState && totalIgst === 0);
+        const showIgst = (totalIgst > 0) || (!isIntraState && totalCgst === 0 && totalSgst === 0);
+
+        if (cgstRow) cgstRow.style.display = showCgstSgst ? 'flex' : 'none';
+        if (sgstRow) sgstRow.style.display = showCgstSgst ? 'flex' : 'none';
+        if (igstRow) igstRow.style.display = showIgst ? 'flex' : 'none';
+        document.getElementById('summary-cgst-val').textContent = '₹' + totalCgst.toFixed(2);
+        document.getElementById('summary-sgst-val').textContent = '₹' + totalSgst.toFixed(2);
+        document.getElementById('summary-igst-val').textContent = '₹' + totalIgst.toFixed(2);
         document.getElementById('summary-grand').textContent = '₹' + grand.toFixed(2);
     };
 
@@ -578,7 +608,7 @@ $csrfToken = \WTSBill\Core\Session::getCsrfToken();
                 if (window.WTSBill && window.WTSBill.Toast) {
                     window.WTSBill.Toast.show(result.message || 'Invoice updated successfully!', 'success');
                 }
-                setTimeout(() => window.location.href = '/sales/invoices', 400);
+                setTimeout(() => window.location.href = (window.WTS_BASE_URL || '') + '/sales/invoices', 400);
             } else {
                 if (window.WTSBill && window.WTSBill.Toast) {
                     window.WTSBill.Toast.show(result.message || 'Failed to update invoice.', 'danger');

@@ -267,6 +267,7 @@ $router->post('/expenses/create', [$expenseController, 'store'], [$auth, $csrf, 
 $router->post('/expenses', [$expenseController, 'store'], [$auth, $csrf, $can('expenses.create')]);
 $router->post('/expenses/{id}/update', [$expenseController, 'update'], [$auth, $csrf, $can('expenses.edit')]);
 $router->post('/expenses/{id}/delete', [$expenseController, 'delete'], [$auth, $csrf, $can('expenses.delete')]);
+$router->get('/expenses/{id}/print', [$expenseController, 'printVoucher'], [$auth, $can('expenses.view')]);
 
 // 12. Payments & Receipts (Accountant / Admin)
 $paymentController = new PaymentController();

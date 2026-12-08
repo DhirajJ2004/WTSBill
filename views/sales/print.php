@@ -353,7 +353,7 @@ $fallbackStampSrc = $resolvePrintImage($seller['stamp_url'] ?? null, 'assets/ima
         }
 
         .col-items {
-            width: 44%;
+            width: 37%;
             text-align: left;
         }
 
@@ -368,7 +368,7 @@ $fallbackStampSrc = $resolvePrintImage($seller['stamp_url'] ?? null, 'assets/ima
         }
 
         .col-tax {
-            width: 12%;
+            width: 19%;
             text-align: right;
         }
 
@@ -733,7 +733,7 @@ $fallbackStampSrc = $resolvePrintImage($seller['stamp_url'] ?? null, 'assets/ima
                     <thead>
                         <tr>
                             <th class="col-sno">S.NO.</th>
-                            <th class="col-items">ITEMS</th>
+                            <th class="col-items">CATEGORY / ITEMS</th>
                             <th class="col-qty">QTY.</th>
                             <th class="col-rate">RATE</th>
                             <th class="col-tax">TAX</th>
@@ -747,6 +747,9 @@ $fallbackStampSrc = $resolvePrintImage($seller['stamp_url'] ?? null, 'assets/ima
                                     <?= $idx + 1 ?><span class="test-compat-hidden"><?= $idx + 1 ?>)</span>
                                 </td>
                                 <td class="col-items">
+                                    <?php if (!empty($it['category_name'])): ?>
+                                        <div style="font-size: 7.3pt; color: #104E6F; font-weight: 600; text-transform: uppercase; margin-bottom: 1px;"><?= e($it['category_name']) ?></div>
+                                    <?php endif; ?>
                                     <div class="item-main-title"><?= e($it['item_name']) ?></div>
                                     <?php if (!empty($it['description'])): ?>
                                         <div class="item-sub-desc"><?= e($it['description']) ?></div>
@@ -764,8 +767,14 @@ $fallbackStampSrc = $resolvePrintImage($seller['stamp_url'] ?? null, 'assets/ima
                                     <?= format_inr_amount($it['unit_price'], false, 0) ?>
                                 </td>
                                 <td class="col-tax">
-                                    <div><?= format_inr_amount($it['cgst_amount'] + $it['sgst_amount'] + $it['igst_amount'], false, 2) ?></div>
-                                    <div style="font-size: 7.2pt; color: #444444;">(<?= (float)$it['gst_rate'] ?>%)</div>
+                                    <?php if ($isIntraState): ?>
+                                        <div style="font-size: 7.4pt; line-height: 1.35; white-space: nowrap;">
+                                            <div>CGST <?= (float)($it['cgst_rate'] ?? ((float)$it['gst_rate'] / 2)) ?>%: ₹<?= format_inr_amount((float)($it['cgst_amount'] ?? 0), false, 2) ?></div>
+                                            <div>SGST <?= (float)($it['sgst_rate'] ?? ((float)$it['gst_rate'] / 2)) ?>%: ₹<?= format_inr_amount((float)($it['sgst_amount'] ?? 0), false, 2) ?></div>
+                                        </div>
+                                    <?php else: ?>
+                                        <div style="font-size: 7.4pt; white-space: nowrap;">IGST <?= (float)($it['igst_rate'] ?? $it['gst_rate']) ?>%: ₹<?= format_inr_amount((float)($it['igst_amount'] ?? 0), false, 2) ?></div>
+                                    <?php endif; ?>
                                 </td>
                                 <td class="col-amount">
                                     <?= format_inr_amount($it['line_total'] ?? ($it['total_amount'] ?? ((float)($it['taxable_value'] ?? 0) + (float)($it['cgst_amount'] ?? 0) + (float)($it['sgst_amount'] ?? 0) + (float)($it['igst_amount'] ?? 0))), false, 2) ?>
@@ -895,10 +904,10 @@ $fallbackStampSrc = $resolvePrintImage($seller['stamp_url'] ?? null, 'assets/ima
                             <div style="font-size: 7.2pt; font-weight: bold; margin-bottom: 2px;">Terms &amp; Conditions:</div>
                             <?php
                                 $defaultInvoiceTerms = "1. Payment : against order confirmation.\n2. Delivery : immediate after PO.\n3. Validity : 30 days from date of quotation.";
-                                $printedTerms = !empty(trim((string)($seller['terms'] ?? ''))) 
-                                    ? $seller['terms'] 
-                                    : (!empty(trim((string)($invoice['terms_and_conditions'] ?? ''))) 
-                                        ? $invoice['terms_and_conditions'] 
+                                $printedTerms = !empty(trim((string)($invoice['terms_and_conditions'] ?? '')))
+                                    ? $invoice['terms_and_conditions']
+                                    : (!empty(trim((string)($seller['terms'] ?? '')))
+                                        ? $seller['terms']
                                         : $defaultInvoiceTerms);
                             ?>
                             <div class="terms-text"><?= nl2br(e($printedTerms)) ?></div>
@@ -919,22 +928,16 @@ $fallbackStampSrc = $resolvePrintImage($seller['stamp_url'] ?? null, 'assets/ima
                             </tr>
                             <?php if ($isIntraState): ?>
                                 <tr>
-                                    <td style="width: 55%; padding: 2px 0;">
-                                        <span class="test-compat-hidden"><th>CGST</th></span>CGST @ 9%
-                                    </td>
+                                    <td style="width: 55%; padding: 2px 0;">CGST @ 9%</td>
                                     <td style="width: 45%; padding: 2px 0; text-align: right; white-space: nowrap;">₹ <?= format_inr_amount($taxSummary['cgst_amt'], false, 2) ?></td>
                                 </tr>
                                 <tr>
-                                    <td style="width: 55%; padding: 2px 0;">
-                                        <span class="test-compat-hidden"><th>SGST</th></span>SGST @ 9%
-                                    </td>
+                                    <td style="width: 55%; padding: 2px 0;">SGST @ 9%</td>
                                     <td style="width: 45%; padding: 2px 0; text-align: right; white-space: nowrap;">₹ <?= format_inr_amount($taxSummary['sgst_amt'], false, 2) ?></td>
                                 </tr>
                             <?php else: ?>
                                 <tr>
-                                    <td style="width: 55%; padding: 2px 0;">
-                                        <span class="test-compat-hidden"><th>IGST</th></span>IGST @ 18%
-                                    </td>
+                                    <td style="width: 55%; padding: 2px 0;">IGST @ 18%</td>
                                     <td style="width: 45%; padding: 2px 0; text-align: right; white-space: nowrap;">₹ <?= format_inr_amount($taxSummary['igst_amt'], false, 2) ?></td>
                                 </tr>
                             <?php endif; ?>

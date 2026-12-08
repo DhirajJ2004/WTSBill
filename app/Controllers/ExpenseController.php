@@ -151,6 +151,123 @@ class ExpenseController
         }
     }
 
+    /**
+     * Update an existing expense voucher.
+     */
+    public function update(Request $req, mixed $id = null): Response
+    {
+        $companyId = (int)(Session::getCompanyId() ?? 1);
+        $expId = (int)(is_array($id) ? ($id['id'] ?? 0) : ($id ?: 0));
+        $payload = !empty($req->json()) ? $req->json() : $req->post();
+
+        $existing = Database::selectOne(
+            "SELECT id, expense_number FROM expenses WHERE id = ? AND company_id = ?",
+            [$expId, $companyId]
+        );
+        if (!$existing) {
+            if ($this->expectsJson($req)) {
+                return Response::json(['success' => false, 'message' => 'Expense voucher not found.'], 404);
+            }
+            Session::flash('error', 'Expense voucher not found.');
+            return Response::redirect('/expenses');
+        }
+
+        $category = trim((string)($payload['category'] ?? ''));
+        $payee = trim((string)($payload['payee'] ?? ''));
+        $amount = (float)($payload['amount'] ?? 0);
+        $date = trim((string)($payload['expense_date'] ?? date('Y-m-d')));
+        $mode = trim((string)($payload['payment_mode'] ?? 'Bank Transfer'));
+        $desc = trim((string)($payload['description'] ?? ''));
+
+        if ($payee === '') {
+            if ($this->expectsJson($req)) {
+                return Response::json(['success' => false, 'message' => 'Payee / Beneficiary name is required.'], 422);
+            }
+            Session::flash('error', 'Payee / Beneficiary name is required.');
+            return Response::redirect('/expenses');
+        }
+        if ($amount <= 0) {
+            if ($this->expectsJson($req)) {
+                return Response::json(['success' => false, 'message' => 'Expense amount must be greater than zero.'], 422);
+            }
+            Session::flash('error', 'Expense amount must be greater than zero.');
+            return Response::redirect('/expenses');
+        }
+
+        Database::execute(
+            "UPDATE expenses
+             SET category = ?, payee = ?, expense_date = ?, amount = ?, payment_mode = ?, description = ?, updated_at = ?
+             WHERE id = ? AND company_id = ?",
+            [$category, $payee, $date, $amount, $mode, $desc ?: 'Operational expenditure voucher', date('Y-m-d H:i:s'), $expId, $companyId]
+        );
+
+        if ($this->expectsJson($req)) {
+            return Response::json([
+                'success' => true,
+                'message' => "Expense voucher '{$existing['expense_number']}' updated successfully.",
+            ]);
+        }
+        Session::flash('success', "Expense voucher '{$existing['expense_number']}' updated successfully.");
+        return Response::redirect('/expenses');
+    }
+
+    /**
+     * Delete an expense voucher.
+     */
+    public function delete(Request $req, mixed $id = null): Response
+    {
+        $companyId = (int)(Session::getCompanyId() ?? 1);
+        $expId = (int)(is_array($id) ? ($id['id'] ?? 0) : ($id ?: 0));
+
+        $existing = Database::selectOne(
+            "SELECT id, expense_number FROM expenses WHERE id = ? AND company_id = ?",
+            [$expId, $companyId]
+        );
+        if (!$existing) {
+            if ($this->expectsJson($req)) {
+                return Response::json(['success' => false, 'message' => 'Expense voucher not found.'], 404);
+            }
+            Session::flash('error', 'Expense voucher not found.');
+            return Response::redirect('/expenses');
+        }
+
+        Database::execute("DELETE FROM expenses WHERE id = ? AND company_id = ?", [$expId, $companyId]);
+
+        if ($this->expectsJson($req)) {
+            return Response::json([
+                'success' => true,
+                'message' => "Expense voucher '{$existing['expense_number']}' deleted successfully.",
+            ]);
+        }
+        Session::flash('success', "Expense voucher '{$existing['expense_number']}' deleted successfully.");
+        return Response::redirect('/expenses');
+    }
+
+    /**
+     * Printable A4 Expense Voucher view.
+     */
+    public function printVoucher(Request $req, mixed $id = null): Response
+    {
+        $companyId = (int)(Session::getCompanyId() ?? 1);
+        $expId = (int)(is_array($id) ? ($id['id'] ?? 0) : ($id ?: 0));
+
+        $expense = Database::selectOne(
+            "SELECT * FROM expenses WHERE id = ? AND company_id = ?",
+            [$expId, $companyId]
+        );
+        if (!$expense) {
+            return Response::html('<div style="font-family:sans-serif;padding:2rem;text-align:center;"><h2>Expense Voucher Not Found</h2><p><a href="/expenses">&larr; Back to Expenses</a></p></div>', 404);
+        }
+
+        $company = Database::selectOne("SELECT * FROM companies WHERE id = ?", [$companyId]) ?? [];
+        $html = View::render('expenses/print', [
+            'expense' => $expense,
+            'company' => $company,
+        ]);
+
+        return Response::html($html);
+    }
+
     protected function expectsJson(Request $req): bool
     {
         $accept = (string)($req->header('accept') ?? '');

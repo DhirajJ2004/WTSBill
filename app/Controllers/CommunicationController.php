@@ -165,7 +165,7 @@ class CommunicationController
 
         // Fetch printable invoice HTML for pixel-perfect PDF & embedded email view
         $salesController = new SalesController();
-        $printRes = $salesController->invoicePrint(new Request(['id' => $id]), $id);
+        $printRes = $salesController->invoicePrint(new Request(['id' => $id, 'pdf_mode' => '1', 'company_id' => $companyId]), $id);
         $printHtml = ($printRes->getStatusCode() === 200) ? $printRes->getContent() : '';
 
         // Generate pixel-accurate Invoice PDF

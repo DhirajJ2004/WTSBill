@@ -24,7 +24,7 @@ $basePath = function_exists('app_base_path') ? app_base_path() : '';
         </div>
     </div>
 
-    <div class="card" style="background: #FFFFFF; border: 1.5px solid #A9E4F7; border-radius: 12px; padding: 1.5rem; max-width: 1100px;">
+    <div class="card" style="background: #FFFFFF; border: 1.5px solid #A9E4F7; border-radius: 12px; padding: 1.5rem; width: 100%; box-sizing: border-box;">
         <form method="POST" action="<?= app_url('/sales/credit-notes') ?>" id="creditNoteForm">
             <input type="hidden" name="_csrf_token" value="<?= \WTSBill\Core\Session::csrfToken() ?>">
             <input type="hidden" name="status" id="cn_status_input" value="<?= $canApprove ? 'ISSUED' : 'DRAFT' ?>">
@@ -233,7 +233,7 @@ document.getElementById('invoice_id_select').addEventListener('change', function
                     <td style="padding: 0.55rem; text-align: right;">${Number(item.quantity).toFixed(3)}</td>
                     <td style="padding: 0.55rem; text-align: right; font-weight: 600; color: #104E6F;">${Number(item.remaining_qty).toFixed(3)}</td>
                     <td style="padding: 0.55rem; text-align: right;">
-                        <input type="number" step="0.001" min="0" max="${item.remaining_qty}" value="0"
+                        <input type="number" step="0.001" min="0" max="${item.remaining_qty}" value="${item.remaining_qty}"
                                name="items[${idx}][quantity]" class="cn-qty-input"
                                data-idx="${idx}" data-price="${item.unit_price}" data-disc="${item.discount_rate || 0}" data-gst="${item.gst_rate}"
                                style="width: 85px; padding: 0.35rem; border: 1px solid #A9E4F7; border-radius: 4px; text-align: right;">

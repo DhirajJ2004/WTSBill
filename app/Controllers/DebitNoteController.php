@@ -155,10 +155,15 @@ class DebitNoteController
             Session::flash('success', 'Debit Note saved successfully.');
             return Response::redirect('/purchases/debit-notes');
         } catch (ValidationException $ve) {
-            if ($this->expectsJson($req)) {
-                return Response::json(['success' => false, 'message' => $ve->getMessage(), 'errors' => $ve->getErrors()], 422);
+            $errParts = [];
+            foreach ($ve->getErrors() as $errVal) {
+                $errParts[] = is_array($errVal) ? implode(' ', $errVal) : (string)$errVal;
             }
-            Session::flash('error', $ve->getMessage());
+            $errMsg = !empty($errParts) ? implode(' ', $errParts) : $ve->getMessage();
+            if ($this->expectsJson($req)) {
+                return Response::json(['success' => false, 'message' => $errMsg, 'errors' => $ve->getErrors()], 422);
+            }
+            Session::flash('error', $errMsg);
             return Response::redirect('/purchases/debit-notes/create');
         } catch (\Throwable $e) {
             if ($this->expectsJson($req)) {

@@ -119,6 +119,26 @@ class CreditDebitNoteService
             [$purchaseId, $companyId]
         );
 
+        if (empty($items) && (float)($purch['grand_total'] ?? 0) > 0) {
+            $subTot = (float)($purch['sub_total'] ?? 0) > 0 ? (float)$purch['sub_total'] : (float)$purch['grand_total'];
+            $totTax = (float)($purch['total_tax'] ?? ((float)($purch['cgst_amount'] ?? 0) + (float)($purch['sgst_amount'] ?? 0) + (float)($purch['igst_amount'] ?? 0)));
+            $effGst = ($subTot > 0 && $totTax > 0) ? round(($totTax / $subTot) * 100, 2) : 0.0;
+            $items[] = [
+                'id' => 0,
+                'purchase_id' => $purchaseId,
+                'product_id' => 0,
+                'item_name' => 'Vendor Inward Materials (' . ($purch['purchase_number'] ?? ('PB-' . $purchaseId)) . ')',
+                'sku' => '',
+                'hsn_sac' => '',
+                'quantity' => 1.0,
+                'unit' => 'Pcs',
+                'unit_price' => round($subTot, 2),
+                'unit_cost' => round($subTot, 2),
+                'gst_rate' => $effGst,
+                'total_amount' => round((float)$purch['grand_total'], 2),
+            ];
+        }
+
         $excludeSql = $excludeDnId ? " AND dn.id != ?" : "";
         $params = [$purchaseId, $companyId];
         if ($excludeDnId) {

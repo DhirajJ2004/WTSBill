@@ -36,10 +36,11 @@ function render_tabs(array $tabs, ?string $activeTab = null, string $baseUrl = '
 
         // Determine destination URL
         if (!empty($tab['url'])) {
-            $href = htmlspecialchars($tab['url'], ENT_QUOTES, 'UTF-8');
+            $href = htmlspecialchars(function_exists('app_url') ? app_url($tab['url']) : $tab['url'], ENT_QUOTES, 'UTF-8');
         } elseif ($baseUrl !== '') {
-            $separator = (strpos($baseUrl, '?') === false) ? '?' : '&';
-            $href = htmlspecialchars($baseUrl . $separator . 'tab=' . urlencode($tab['id']), ENT_QUOTES, 'UTF-8');
+            $resolvedBase = function_exists('app_url') ? app_url($baseUrl) : $baseUrl;
+            $separator = (strpos($resolvedBase, '?') === false) ? '?' : '&';
+            $href = htmlspecialchars($resolvedBase . $separator . 'tab=' . urlencode($tab['id']), ENT_QUOTES, 'UTF-8');
         } else {
             // Keep any other current query params, only updating 'tab'
             $queryParams = $_GET;
