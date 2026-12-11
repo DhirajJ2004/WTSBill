@@ -52,6 +52,14 @@ return [
                 'permission' => 'quotations.view',
             ],
             [
+                'id' => 'sales_proforma',
+                'label' => 'Proforma Invoice',
+                'url' => '/sales/proforma',
+                'icon' => '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline><line x1="16" y1="13" x2="8" y2="13"></line><line x1="16" y1="17" x2="8" y2="17"></line></svg>',
+                'roles' => ['admin', 'accountant'],
+                'permission' => 'proforma.view',
+            ],
+            [
                 'id' => 'sales_challans',
                 'label' => 'Delivery Challans',
                 'url' => '/sales/challans',
@@ -278,6 +286,22 @@ return [
                 'icon' => '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"></path><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"></path></svg>',
                 'roles' => ['admin', 'accountant'],
                 'permission' => 'accounting.view',
+            ],
+            [
+                'id' => 'debtor_ledger',
+                'label' => 'Debtor Ledger',
+                'url' => '/accounting/debtor-ledger',
+                'icon' => '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path><circle cx="9" cy="7" r="4"></circle><path d="M23 21v-2a4 4 0 0 0-3-3.87"></path><path d="M16 3.13a4 4 0 0 1 0 7.75"></path></svg>',
+                'roles' => ['admin', 'accountant'],
+                'permission' => 'ledger.debtors.view',
+            ],
+            [
+                'id' => 'creditor_ledger',
+                'label' => 'Creditor Ledger',
+                'url' => '/accounting/creditor-ledger',
+                'icon' => '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="7" width="20" height="14" rx="2" ry="2"></rect><path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"></path></svg>',
+                'roles' => ['admin', 'accountant'],
+                'permission' => 'ledger.creditors.view',
             ],
             [
                 'id' => 'report_trial_balance',

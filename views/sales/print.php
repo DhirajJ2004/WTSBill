@@ -21,8 +21,9 @@
 
 $isPdfMode = !empty($isPdfMode);
 $isQuotation = !empty($isQuotation);
-$docTitleLabel = $isQuotation ? 'QUOTATION' : 'TAX INVOICE';
-$docTitleShort = $isQuotation ? 'Quotation' : 'Tax Invoice';
+$isProforma = !empty($isProforma);
+$docTitleLabel = $isProforma ? 'PROFORMA INVOICE' : ($isQuotation ? 'QUOTATION' : 'TAX INVOICE');
+$docTitleShort = $isProforma ? 'Proforma Invoice' : ($isQuotation ? 'Quotation' : 'Tax Invoice');
 
 // Helper closure to output blank (not "0" or "null") for empty optional fields
 $valOrBlank = function (?string $val): string {
@@ -100,7 +101,7 @@ $fallbackStampSrc = $resolvePrintImage($seller['stamp_url'] ?? null, 'assets/ima
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="csrf-token" content="<?= csrf_token() ?>">
-    <title><?= e($docTitleShort) ?> - <?= e($invoice['invoice_number'] ?? ($isQuotation ? 'QTN' : 'INV')) ?></title>
+    <title><?= e($docTitleShort) ?> - <?= e($invoice['invoice_number'] ?? ($isProforma ? 'PI' : ($isQuotation ? 'QTN' : 'INV'))) ?></title>
     <style>
         @page {
             size: A4 portrait;
@@ -588,18 +589,18 @@ $fallbackStampSrc = $resolvePrintImage($seller['stamp_url'] ?? null, 'assets/ima
     <!-- On-screen Floating Control Bar (Hidden when printing or exporting) -->
     <div class="screen-toolbar no-print">
         <div style="display: flex; align-items: center; gap: 12px;">
-            <a href="<?= app_url($isQuotation ? '/sales/quotations' : '/sales/invoices') ?>">&larr; Back to <?= $isQuotation ? 'Quotations' : 'Invoices' ?></a>
+            <a href="<?= app_url($isProforma ? '/sales/proforma' : ($isQuotation ? '/sales/quotations' : '/sales/invoices')) ?>">&larr; Back to <?= $isProforma ? 'Proforma Invoices' : ($isQuotation ? 'Quotations' : 'Invoices') ?></a>
             <span style="font-weight: 600; font-size: 13px;">BillPro — <?= e($docTitleShort) ?> Preview</span>
         </div>
         <div style="display: flex; align-items: center; gap: 12px;">
-            <button type="button" class="btn-share" onclick="window.openShareModal('<?= $isQuotation ? 'QUOTATION' : 'INVOICE' ?>', <?= (int)$invoice['id'] ?>, '<?= e(addslashes($invoice['invoice_number'])) ?>', '<?= e(addslashes($buyer['name'] ?? '')) ?>', '<?= e(addslashes($buyer['phone'] ?? '')) ?>', '<?= e(addslashes($buyer['email'] ?? '')) ?>', <?= (float)$invoice['grand_total'] ?>)" style="background: #104E6F; border: 1px solid #0B2A3D; color: #fff; padding: 6px 14px; border-radius: 6px; font-weight: 600; font-size: 13px; cursor: pointer; display: inline-flex; align-items: center; gap: 6px;">
+            <button type="button" class="btn-share" onclick="window.openShareModal('<?= $isProforma ? 'PROFORMA' : ($isQuotation ? 'QUOTATION' : 'INVOICE') ?>', <?= (int)$invoice['id'] ?>, '<?= e(addslashes($invoice['invoice_number'])) ?>', '<?= e(addslashes($buyer['name'] ?? '')) ?>', '<?= e(addslashes($buyer['phone'] ?? '')) ?>', '<?= e(addslashes($buyer['email'] ?? '')) ?>', <?= (float)$invoice['grand_total'] ?>)" style="background: #104E6F; border: 1px solid #0B2A3D; color: #fff; padding: 6px 14px; border-radius: 6px; font-weight: 600; font-size: 13px; cursor: pointer; display: inline-flex; align-items: center; gap: 6px;">
                 <span>📤</span> Share (WhatsApp / Email)
             </button>
-            <a href="<?= app_url(($isQuotation ? '/sales/quotations/' : '/sales/invoices/') . (int)$invoice['id'] . '/pdf?download=1') ?>" download="<?= $isQuotation ? 'Quotation_' : 'Invoice_' ?><?= e($invoice['invoice_number']) ?>.pdf" style="background: #334155; border: 1px solid #475569; color: #fff; padding: 6px 12px; border-radius: 6px; font-weight: 600; font-size: 13px; text-decoration: none; display: inline-flex; align-items: center; gap: 6px;">
+            <a href="<?= app_url(($isProforma ? '/sales/proforma/' : ($isQuotation ? '/sales/quotations/' : '/sales/invoices/')) . (int)$invoice['id'] . '/pdf?download=1') ?>" download="<?= $isProforma ? 'Proforma_' : ($isQuotation ? 'Quotation_' : 'Invoice_') ?><?= e($invoice['invoice_number']) ?>.pdf" style="background: #334155; border: 1px solid #475569; color: #fff; padding: 6px 12px; border-radius: 6px; font-weight: 600; font-size: 13px; text-decoration: none; display: inline-flex; align-items: center; gap: 6px;">
                 <span>⬇️</span> Download PDF
             </a>
             <button type="button" class="btn-print" onclick="window.print()">
-                <span>🖨️</span> Print <?= $isQuotation ? 'Quotation' : 'Invoice' ?>
+                <span>🖨️</span> Print <?= $isProforma ? 'Proforma Invoice' : ($isQuotation ? 'Quotation' : 'Invoice') ?>
             </button>
         </div>
     </div>
@@ -644,16 +645,16 @@ $fallbackStampSrc = $resolvePrintImage($seller['stamp_url'] ?? null, 'assets/ima
 
                         <table class="meta-kv-table">
                             <tr>
-                                <td class="meta-kv-label"><?= $isQuotation ? 'Quotation No.' : 'Invoice No.' ?></td>
+                                <td class="meta-kv-label"><?= $isProforma ? 'Proforma No.' : ($isQuotation ? 'Quotation No.' : 'Invoice No.') ?></td>
                                 <td class="meta-kv-val"><?= e($invoice['invoice_number'] ?? '') ?></td>
                             </tr>
                             <tr>
-                                <td class="meta-kv-label"><?= $isQuotation ? 'Quotation Date' : 'Invoice Date' ?></td>
+                                <td class="meta-kv-label"><?= $isProforma ? 'Proforma Date' : ($isQuotation ? 'Quotation Date' : 'Invoice Date') ?></td>
                                 <td class="meta-kv-val"><?= e($formatDateOrBlank($invoice['invoice_date'] ?? null)) ?></td>
                             </tr>
                             <?php if (!empty($invoice['po_no'])): ?>
                                 <tr>
-                                    <td class="meta-kv-label"><?= $isQuotation ? 'Reference No.' : 'P.O. No.' ?></td>
+                                    <td class="meta-kv-label"><?= ($isQuotation || $isProforma) ? 'Reference No.' : 'P.O. No.' ?></td>
                                     <td class="meta-kv-val"><?= e($valOrBlank($invoice['po_no'])) ?></td>
                                 </tr>
                             <?php endif; ?>
@@ -665,13 +666,13 @@ $fallbackStampSrc = $resolvePrintImage($seller['stamp_url'] ?? null, 'assets/ima
                             <?php endif; ?>
                             <?php if (!empty($invoice['due_date'])): ?>
                                 <tr>
-                                    <td class="meta-kv-label"><?= $isQuotation ? 'Valid Until' : 'Due Date' ?></td>
+                                    <td class="meta-kv-label"><?= ($isQuotation || $isProforma) ? 'Valid Until' : 'Due Date' ?></td>
                                     <td class="meta-kv-val"><?= e($formatDateOrBlank($invoice['due_date'])) ?></td>
                                 </tr>
                             <?php endif; ?>
                             <tr>
-                                <td class="meta-kv-label"><?= $isQuotation ? 'Quote Status' : 'Bill Pay Status' ?></td>
-                                <td class="meta-kv-val" style="font-weight: 500;"><?= e($invoice['pay_status'] ?? ($isQuotation ? 'Sent' : 'Unpaid')) ?></td>
+                                <td class="meta-kv-label"><?= $isProforma ? 'Proforma Status' : ($isQuotation ? 'Quote Status' : 'Bill Pay Status') ?></td>
+                                <td class="meta-kv-val" style="font-weight: 500;"><?= e($invoice['pay_status'] ?? ($isProforma ? 'Draft' : ($isQuotation ? 'Sent' : 'Unpaid'))) ?></td>
                             </tr>
                         </table>
 
@@ -833,7 +834,7 @@ $fallbackStampSrc = $resolvePrintImage($seller['stamp_url'] ?? null, 'assets/ima
                             </tr>
                         </table>
 
-                        <?php if (!$isQuotation && !empty($ledger)): ?>
+                        <?php if (!$isQuotation && !$isProforma && !empty($ledger)): ?>
                         <!-- Compact Ledger Summary -->
                         <div style="border-top: 1px dashed #cccccc; margin-top: 5px; padding-top: 3px;">
                             <div style="font-weight: bold; font-size: 7.5pt; margin-bottom: 2px;">Ledger Summary:</div>
@@ -951,7 +952,7 @@ $fallbackStampSrc = $resolvePrintImage($seller['stamp_url'] ?? null, 'assets/ima
                                 <td style="width: 55%; padding: 3px 0;">Total Amount</td>
                                 <td style="width: 45%; padding: 3px 0; text-align: right; white-space: nowrap;">₹ <?= format_inr_amount($taxSummary['grand_total'], false, 0) ?></td>
                             </tr>
-                            <?php if (!$isQuotation): ?>
+                            <?php if (!$isQuotation && !$isProforma): ?>
                             <?php 
                             $curPaid = (float)($amountPaid ?? ($invoice['amount_paid'] ?? 0));
                             $curDue = (float)($amountDue ?? ($invoice['amount_due'] ?? ($taxSummary['grand_total'] - $curPaid)));

@@ -11,8 +11,10 @@ use WTSBill\Controllers\DashboardController;
 use WTSBill\Controllers\ExpenseController;
 use WTSBill\Controllers\InventoryController;
 use WTSBill\Controllers\PartyController;
+use WTSBill\Controllers\PartyLedgerController;
 use WTSBill\Controllers\PaymentController;
 use WTSBill\Controllers\ProductController;
+use WTSBill\Controllers\ProformaController;
 use WTSBill\Controllers\PurchaseController;
 use WTSBill\Controllers\QuotationController;
 use WTSBill\Controllers\ReportController;
@@ -146,6 +148,21 @@ $router->post('/sales/quotations/{id}/delete', [$quotationController, 'delete'],
 $router->get('/sales/quotations/{id}/delete', [$quotationController, 'delete'], [$auth, $can('quotations.delete')]);
 $router->delete('/sales/quotations/{id}', [$quotationController, 'delete'], [$auth, $csrf, $can('quotations.delete')]);
 $router->get('/sales/quotations/{id}/print', [$quotationController, 'print'], [$auth, $can('quotations.print')]);
+
+// 8a. Proforma Invoices (Preliminary Non-Posting Documents)
+$proformaController = new ProformaController();
+$router->get('/sales/proforma', [$proformaController, 'index'], [$auth, $can('proforma.view')]);
+$router->get('/sales/proforma/create', [$proformaController, 'createForm'], [$auth, $can('proforma.create')]);
+$router->post('/sales/proforma/create', [$proformaController, 'store'], [$auth, $csrf, $can('proforma.create')]);
+$router->post('/sales/proforma', [$proformaController, 'store'], [$auth, $csrf, $can('proforma.create')]);
+$router->get('/sales/proforma/{id}/edit', [$proformaController, 'editForm'], [$auth, $can('proforma.edit')]);
+$router->post('/sales/proforma/{id}/update', [$proformaController, 'update'], [$auth, $csrf, $can('proforma.edit')]);
+$router->post('/sales/proforma/{id}/duplicate', [$proformaController, 'duplicate'], [$auth, $csrf, $can('proforma.create')]);
+$router->post('/sales/proforma/{id}/status', [$proformaController, 'updateStatus'], [$auth, $csrf, $can('proforma.edit')]);
+$router->post('/sales/proforma/{id}/convert', [$proformaController, 'convertToInvoice'], [$auth, $csrf, $can(['proforma.edit', 'invoices.create'])]);
+$router->get('/sales/proforma/{id}/print', [$proformaController, 'print'], [$auth, $can('proforma.print')]);
+$router->get('/sales/proforma/{id}/pdf', [$proformaController, 'pdf'], [$auth, $can('proforma.export')]);
+$router->post('/sales/proforma/{id}/share', [$proformaController, 'share'], [$auth, $csrf, $can('proforma.view')]);
 
 // 8b. Document Sharing & Multi-Channel Communication
 $commController = new \WTSBill\Controllers\CommunicationController();
@@ -447,6 +464,13 @@ $router->get('/reports/trial-balance/export', [$extendedAccountingController, 't
 $router->get('/accounting/cash-book', [$extendedAccountingController, 'cashBook'], [$auth, $can('reports.view')]);
 $router->get('/accounting/bank-book', [$extendedAccountingController, 'bankBook'], [$auth, $can('reports.view')]);
 $router->get('/reports/cash-flow', [$extendedAccountingController, 'cashFlow'], [$auth, $can('reports.view')]);
+
+// Party Sub-Ledgers (Debtor & Creditor Ledgers)
+$partyLedgerController = new PartyLedgerController();
+$router->get('/accounting/debtor-ledger', [$partyLedgerController, 'debtorLedger'], [$auth, $can('ledger.debtors.view')]);
+$router->get('/accounting/debtor-ledger/export', [$partyLedgerController, 'debtorExport'], [$auth, $can('ledger.debtors.view')]);
+$router->get('/accounting/creditor-ledger', [$partyLedgerController, 'creditorLedger'], [$auth, $can('ledger.creditors.view')]);
+$router->get('/accounting/creditor-ledger/export', [$partyLedgerController, 'creditorExport'], [$auth, $can('ledger.creditors.view')]);
 
 // Unified Cash & Bank Hub (Merged Page with tabs: cash, bank)
 $router->get('/accounting/cash-bank', function(Request $req) use ($auth, $extendedAccountingController) {
