@@ -81,45 +81,21 @@ class PurchaseController
     public function billCreate(Request $req): Response
     {
         $companyId = Session::getCompanyId() ?? 1;
-        $branchId = Session::getBranchId() ?? 1;
 
-        // Fetch suppliers for the dropdown
         $suppliers = Database::select(
-            "SELECT id, name, company_name, gstin FROM suppliers WHERE company_id = ? AND is_active = 1 ORDER BY name ASC",
+            "SELECT id, name, company_name, gstin, state_code, address_line1 FROM suppliers WHERE company_id = ? AND is_active = 1 AND deleted_at IS NULL ORDER BY name ASC",
+            [$companyId]
+        );
+        $categories = Database::select(
+            "SELECT id, name, code FROM categories WHERE company_id = ? AND status = 'ACTIVE' ORDER BY name ASC",
             [$companyId]
         );
 
-        // Fetch active bank accounts for the payment modal
-        $bankAccounts = Database::select(
-            "SELECT id, bank_name, account_name, account_number, current_balance 
-             FROM bank_accounts 
-             WHERE company_id = ? AND is_active = 1 
-             ORDER BY bank_name ASC",
-            [$companyId]
-        );
-
-        $initialData = $this->purchaseService->getBills($companyId, $branchId, [
-            'page' => 1,
-            'per_page' => 25,
-            'search' => '',
-            'supplier_id' => 0,
-            'status' => 'ALL',
-            'from' => '',
-            'to' => '',
-            'sort' => 'id',
-            'dir' => 'desc'
-        ]);
-
-        $html = View::renderWithLayout('purchases/bills', [
+        $html = View::renderWithLayout('purchases/bill_create', [
             'title' => 'Record Purchase Bill',
             'currentUri' => '/purchases/bills/create',
-            'purchases' => $initialData['rows'],
-            'kpis' => $initialData['kpis'],
-            'totals' => $initialData['totals'],
-            'meta' => $initialData['meta'],
             'suppliers' => $suppliers,
-            'bankAccounts' => $bankAccounts,
-            'autoOpenCreateModal' => true,
+            'categories' => $categories,
         ], 'layouts/app');
 
         return Response::html($html);
@@ -283,9 +259,10 @@ class PurchaseController
 
         $supplierId = (int)($payload['supplier_id'] ?? 0);
         $vendorInvoiceNo = trim((string)($payload['vendor_invoice_number'] ?? ''));
-        $amount = (float)($payload['grand_total'] ?? ($payload['amount'] ?? 0));
         $billDate = trim((string)($payload['purchase_date'] ?? date('Y-m-d')));
         $dueDate = trim((string)($payload['due_date'] ?? date('Y-m-d', strtotime('+30 days'))));
+        $placeOfSupply = trim((string)($payload['place_of_supply'] ?? '27')) ?: '27';
+        $referenceNo = trim((string)($payload['reference_no'] ?? ''));
         $notes = trim((string)($payload['notes'] ?? ''));
 
         if ($supplierId <= 0) {
@@ -293,7 +270,78 @@ class PurchaseController
                 return Response::json(['success' => false, 'message' => 'Please select a vendor/supplier.'], 422);
             }
             Session::flash('error', 'Please select a vendor/supplier.');
-            return Response::redirect('/purchases/bills');
+            return Response::redirect('/purchases/bills/create');
+        }
+
+        $rawItems = $payload['items'] ?? null;
+        $processedItems = [];
+        $subTotal = 0.0;
+        $cgst = 0.0;
+        $sgst = 0.0;
+        $igst = 0.0;
+
+        if (is_array($rawItems) && !empty($rawItems)) {
+            $isIntraDefault = ($placeOfSupply === '27');
+            foreach ($rawItems as $it) {
+                if (!is_array($it)) continue;
+                $itemName = trim((string)($it['item_name'] ?? ''));
+                if ($itemName === '') continue;
+                $pId = (int)($it['product_id'] ?? 0);
+                $hsn = trim((string)($it['hsn_sac'] ?? ''));
+                $qty = max(1.0, (float)($it['quantity'] ?? 1));
+                $rate = max(0.0, (float)($it['rate'] ?? 0));
+                $gstRate = max(0.0, (float)($it['gst_rate'] ?? 18));
+                $taxType = strtolower(trim((string)($it['tax_type'] ?? ($isIntraDefault ? 'cgst_sgst' : 'igst'))));
+                $isIgstLine = ($taxType === 'igst' || !$isIntraDefault);
+
+                $taxable = round($qty * $rate, 2);
+                $lineTax = round($taxable * ($gstRate / 100), 2);
+                $cRate = $isIgstLine ? 0.0 : round($gstRate / 2, 2);
+                $sRate = $isIgstLine ? 0.0 : round($gstRate / 2, 2);
+                $iRate = $isIgstLine ? $gstRate : 0.0;
+                $cAmt = $isIgstLine ? 0.0 : round($lineTax / 2, 2);
+                $sAmt = $isIgstLine ? 0.0 : round($lineTax - $cAmt, 2);
+                $iAmt = $isIgstLine ? $lineTax : 0.0;
+
+                $subTotal += $taxable;
+                $cgst += $cAmt;
+                $sgst += $sAmt;
+                $igst += $iAmt;
+
+                $processedItems[] = [
+                    'product_id' => $pId > 0 ? $pId : 0,
+                    'item_name' => $itemName,
+                    'hsn_sac' => $hsn ?: null,
+                    'quantity' => $qty,
+                    'unit_price' => $rate,
+                    'taxable_value' => $taxable,
+                    'gst_rate' => $gstRate,
+                    'tax_amount' => $lineTax,
+                    'cgst_rate' => $cRate,
+                    'cgst_amount' => $cAmt,
+                    'sgst_rate' => $sRate,
+                    'sgst_amount' => $sAmt,
+                    'igst_rate' => $iRate,
+                    'igst_amount' => $iAmt,
+                    'total_amount' => round($taxable + $lineTax, 2),
+                ];
+            }
+            $subTotal = round($subTotal, 2);
+            $cgst = round($cgst, 2);
+            $sgst = round($sgst, 2);
+            $igst = round($igst, 2);
+            $totalTax = round($cgst + $sgst + $igst, 2);
+            $rawTotal = $subTotal + $totalTax;
+            $amount = round($rawTotal);
+            $roundOff = round($amount - $rawTotal, 2);
+        } else {
+            $amount = (float)($payload['grand_total'] ?? ($payload['amount'] ?? 0));
+            $subTotal = round($amount / 1.18, 2);
+            $totalTax = round($amount - $subTotal, 2);
+            $cgst = round($totalTax / 2, 2);
+            $sgst = round($totalTax / 2, 2);
+            $igst = 0.0;
+            $roundOff = 0.0;
         }
 
         if ($amount <= 0) {
@@ -301,13 +349,8 @@ class PurchaseController
                 return Response::json(['success' => false, 'message' => 'Bill amount must be greater than zero.'], 422);
             }
             Session::flash('error', 'Bill amount must be greater than zero.');
-            return Response::redirect('/purchases/bills');
+            return Response::redirect('/purchases/bills/create');
         }
-
-        $subTotal = round($amount / 1.18, 2);
-        $totalTax = round($amount - $subTotal, 2);
-        $cgst = round($totalTax / 2, 2);
-        $sgst = round($totalTax / 2, 2);
 
         $purchaseNumber = 'PB-' . date('Y') . '-' . rand(1000, 9999);
         if (empty($vendorInvoiceNo)) {
@@ -319,9 +362,10 @@ class PurchaseController
         try {
             Database::transaction(function() use (
                 $companyId, $branchId, $supplierId, $supplier, $purchaseNumber, $vendorInvoiceNo,
-                $billDate, $dueDate, $subTotal, $cgst, $sgst, $totalTax, $amount, $notes
+                $billDate, $dueDate, $placeOfSupply, $referenceNo, $subTotal, $cgst, $sgst, $igst,
+                $totalTax, $roundOff, $amount, $notes, $processedItems
             ) {
-                Database::insert('purchases', [
+                $purchaseId = (int)Database::insert('purchases', [
                     'company_id' => $companyId,
                     'branch_id' => $branchId,
                     'supplier_id' => $supplierId,
@@ -329,14 +373,16 @@ class PurchaseController
                     'supplier_gstin' => $supplier['gstin'] ?? null,
                     'purchase_number' => $purchaseNumber,
                     'vendor_invoice_number' => $vendorInvoiceNo,
+                    'reference_no' => $referenceNo ?: null,
+                    'place_of_supply' => $placeOfSupply,
                     'purchase_date' => $billDate,
                     'due_date' => $dueDate,
                     'sub_total' => $subTotal,
                     'cgst_amount' => $cgst,
                     'sgst_amount' => $sgst,
-                    'igst_amount' => 0.0,
+                    'igst_amount' => $igst,
                     'total_tax' => $totalTax,
-                    'round_off' => 0.0,
+                    'round_off' => $roundOff,
                     'grand_total' => $amount,
                     'amount_paid' => 0.0,
                     'amount_due' => $amount,
@@ -345,6 +391,32 @@ class PurchaseController
                     'created_at' => date('Y-m-d H:i:s'),
                     'updated_at' => date('Y-m-d H:i:s'),
                 ]);
+
+                $now = date('Y-m-d H:i:s');
+                foreach ($processedItems as $it) {
+                    Database::insert('purchase_items', [
+                        'company_id' => $companyId,
+                        'purchase_id' => $purchaseId,
+                        'product_id' => $it['product_id'],
+                        'item_name' => $it['item_name'],
+                        'hsn_sac' => $it['hsn_sac'],
+                        'quantity' => $it['quantity'],
+                        'unit' => 'Pcs',
+                        'unit_price' => $it['unit_price'],
+                        'taxable_value' => $it['taxable_value'],
+                        'gst_rate' => $it['gst_rate'],
+                        'tax_amount' => $it['tax_amount'],
+                        'cgst_rate' => $it['cgst_rate'],
+                        'cgst_amount' => $it['cgst_amount'],
+                        'sgst_rate' => $it['sgst_rate'],
+                        'sgst_amount' => $it['sgst_amount'],
+                        'igst_rate' => $it['igst_rate'],
+                        'igst_amount' => $it['igst_amount'],
+                        'total_amount' => $it['total_amount'],
+                        'created_at' => $now,
+                        'updated_at' => $now,
+                    ]);
+                }
 
                 // Update supplier payable balance
                 $supRow = Database::selectOne("SELECT current_balance FROM suppliers WHERE id = ?", [$supplierId]);

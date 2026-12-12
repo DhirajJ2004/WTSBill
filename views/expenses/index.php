@@ -4,23 +4,134 @@
  *
  * @var array $expenses
  */
+$currentMode = $activeMode ?? 'ALL';
+$searchVal = $search ?? '';
+$catVal = $selectedCategory ?? '';
+$branchVal = $selectedBranch ?? 'ALL';
+$fromVal = $fromDate ?? '';
+$toVal = $toDate ?? '';
+$minVal = $minAmount ?? '';
+$maxVal = $maxAmount ?? '';
+$counts = $modeCounts ?? ['total' => count($expenses ?? []), 'cash' => 0, 'bank_transfer' => 0, 'upi' => 0, 'cheque' => 0, 'card' => 0];
+
+$buildExpQuery = function(array $overrides = []) use ($currentMode, $searchVal, $catVal, $branchVal, $fromVal, $toVal, $minVal, $maxVal) {
+    $params = [
+        'payment_mode' => $overrides['payment_mode'] ?? $currentMode,
+        'search'       => $overrides['search'] ?? $searchVal,
+        'category'     => $overrides['category'] ?? $catVal,
+        'branch_id'    => $overrides['branch_id'] ?? $branchVal,
+        'from_date'    => $overrides['from_date'] ?? $fromVal,
+        'to_date'      => $overrides['to_date'] ?? $toVal,
+        'min_amount'   => $overrides['min_amount'] ?? $minVal,
+        'max_amount'   => $overrides['max_amount'] ?? $maxVal,
+    ];
+    $clean = [];
+    foreach ($params as $k => $v) {
+        if ($v !== null && $v !== '' && !($k === 'payment_mode' && $v === 'ALL')) {
+            $clean[$k] = $v;
+        }
+    }
+    return app_url('/expenses') . (!empty($clean) ? '?' . http_build_query($clean) : '');
+};
 ?>
-<div class="page-header">
+<div class="page-header" style="display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 1.25rem; flex-wrap: wrap; gap: 1rem;">
     <div>
-        <h1 class="page-title">Direct & Indirect Expenses</h1>
-        <p class="page-subtitle">Operational expenditures, rent, utilities, office supplies, travel vouchers, and petty cash disbursements</p>
+        <h1 class="page-title" style="margin: 0; font-size: 1.5rem; font-weight: 700;">Direct &amp; Indirect Expenses</h1>
+        <p class="page-subtitle" style="margin: 0.25rem 0 0 0; color: var(--text-muted); font-size: 0.875rem;">Operational expenditures, rent, utilities, office supplies, travel vouchers, and petty cash disbursements</p>
     </div>
     <div style="display: flex; gap: 0.5rem; align-items: center;">
-        <input type="text" id="expense-search" class="form-control" placeholder="Search expense voucher..." style="width: 240px; padding: 0.4rem 0.75rem; font-size: 0.85rem;">
         <?php if (\WTSBill\Auth\Gate::can('expenses.create')): ?>
-            <button type="button" class="btn btn-primary" onclick="window.openExpenseModal()">+ Record Expense</button>
+            <a href="<?= app_url('/expenses/create') ?>" class="btn btn-primary" style="display: inline-flex; align-items: center; gap: 0.35rem; font-weight: 600;">+ Record Expense</a>
         <?php endif; ?>
     </div>
 </div>
 
+<!-- Payment Mode Pill Tabs (Tax Invoice Style) -->
+<div class="status-pills-bar" style="display: flex; gap: 0.5rem; margin-bottom: 1.25rem; flex-wrap: wrap; align-items: center;">
+    <?php
+    $expTabs = [
+        'ALL'           => ['label' => 'All Expenses',   'cnt' => (int)($counts['total'] ?? 0)],
+        'CASH'          => ['label' => 'Cash',           'cnt' => (int)($counts['cash'] ?? 0)],
+        'BANK TRANSFER' => ['label' => 'Bank Transfer',  'cnt' => (int)($counts['bank_transfer'] ?? 0)],
+        'UPI'           => ['label' => 'UPI',            'cnt' => (int)($counts['upi'] ?? 0)],
+        'CHEQUE'        => ['label' => 'Cheque',         'cnt' => (int)($counts['cheque'] ?? 0)],
+        'CARD'          => ['label' => 'Card',           'cnt' => (int)($counts['card'] ?? 0)],
+    ];
+    foreach ($expTabs as $mKey => $mInfo):
+        $isAct = ($currentMode === $mKey);
+    ?>
+        <a href="<?= e($buildExpQuery(['payment_mode' => $mKey])) ?>" class="btn <?= $isAct ? 'btn-primary' : 'btn-secondary' ?>" style="padding: 0.35rem 0.85rem; font-size: 0.82rem; border-radius: 9999px; text-decoration: none; display: inline-flex; align-items: center; gap: 0.4rem;">
+            <span><?= e($mInfo['label']) ?></span>
+            <span class="badge" style="background: rgba(255,255,255,0.25); font-size: 0.75rem; padding: 0.1rem 0.45rem; border-radius: 9999px;"><?= $mInfo['cnt'] ?></span>
+        </a>
+    <?php endforeach; ?>
+</div>
+
+<!-- Multi-Field Filter Bar (Tax Invoice Style) -->
+<div class="card" style="margin-bottom: 1.25rem;">
+    <div class="card-body" style="padding: 1rem 1.25rem;">
+        <form method="GET" action="<?= app_url('/expenses') ?>" id="expenseFilterForm" style="display: flex; flex-wrap: wrap; gap: 0.75rem; align-items: flex-end;">
+            <input type="hidden" name="payment_mode" value="<?= e($currentMode) ?>">
+
+            <div style="flex: 2; min-width: 190px;">
+                <label style="font-size: 0.75rem; color: var(--text-muted); font-weight: 600; margin-bottom: 0.25rem; display: block;">Search Expenses</label>
+                <input type="text" id="expense-search" name="search" class="form-control" placeholder="Search voucher #, payee, category..." value="<?= e($searchVal) ?>" style="font-size: 0.85rem; padding: 0.4rem 0.65rem;">
+            </div>
+
+            <div style="flex: 1; min-width: 150px;">
+                <label style="font-size: 0.75rem; color: var(--text-muted); font-weight: 600; margin-bottom: 0.25rem; display: block;">Category</label>
+                <select name="category" class="form-control" style="font-size: 0.85rem; padding: 0.4rem 0.65rem;">
+                    <option value="">All Categories</option>
+                    <?php foreach ($categories ?? [] as $cat):
+                        $catName = trim((string)($cat['name'] ?? ''));
+                        if ($catName === '') continue;
+                    ?>
+                        <option value="<?= e($catName) ?>" <?= $catVal === $catName ? 'selected' : '' ?>><?= e($catName) ?></option>
+                    <?php endforeach; ?>
+                </select>
+            </div>
+
+            <div style="flex: 1; min-width: 135px;">
+                <label style="font-size: 0.75rem; color: var(--text-muted); font-weight: 600; margin-bottom: 0.25rem; display: block;">Branch</label>
+                <select name="branch_id" class="form-control" style="font-size: 0.85rem; padding: 0.4rem 0.65rem;">
+                    <option value="ALL" <?= $branchVal === 'ALL' ? 'selected' : '' ?>>All Branches</option>
+                    <?php foreach ($branches ?? [] as $b): ?>
+                        <option value="<?= (int)$b['id'] ?>" <?= ((string)$branchVal === (string)$b['id']) ? 'selected' : '' ?>><?= e($b['name']) ?></option>
+                    <?php endforeach; ?>
+                </select>
+            </div>
+
+            <div style="width: 135px;">
+                <label style="font-size: 0.75rem; color: var(--text-muted); font-weight: 600; margin-bottom: 0.25rem; display: block;">From Date</label>
+                <input type="date" name="from_date" class="form-control" value="<?= e($fromVal) ?>" style="font-size: 0.85rem; padding: 0.4rem 0.5rem;">
+            </div>
+
+            <div style="width: 135px;">
+                <label style="font-size: 0.75rem; color: var(--text-muted); font-weight: 600; margin-bottom: 0.25rem; display: block;">To Date</label>
+                <input type="date" name="to_date" class="form-control" value="<?= e($toVal) ?>" style="font-size: 0.85rem; padding: 0.4rem 0.5rem;">
+            </div>
+
+            <div style="width: 100px;">
+                <label style="font-size: 0.75rem; color: var(--text-muted); font-weight: 600; margin-bottom: 0.25rem; display: block;">Min Amount</label>
+                <input type="number" step="0.01" name="min_amount" class="form-control" placeholder="₹ Min" value="<?= e((string)$minVal) ?>" style="font-size: 0.85rem; padding: 0.4rem 0.5rem;">
+            </div>
+
+            <div style="width: 100px;">
+                <label style="font-size: 0.75rem; color: var(--text-muted); font-weight: 600; margin-bottom: 0.25rem; display: block;">Max Amount</label>
+                <input type="number" step="0.01" name="max_amount" class="form-control" placeholder="₹ Max" value="<?= e((string)$maxVal) ?>" style="font-size: 0.85rem; padding: 0.4rem 0.5rem;">
+            </div>
+
+            <div style="display: flex; gap: 0.4rem;">
+                <button type="submit" class="btn btn-primary" style="padding: 0.42rem 1rem; font-size: 0.85rem; font-weight: 600;">Filter</button>
+                <a href="<?= app_url('/expenses') ?>" class="btn btn-secondary" style="padding: 0.42rem 0.8rem; font-size: 0.85rem; text-decoration: none;">Reset</a>
+            </div>
+        </form>
+    </div>
+</div>
+
 <div class="card">
-    <div class="card-header">
-        <h3 class="card-title">Expense Vouchers Log (<span id="expenses-count"><?= count($expenses ?? []) ?></span> Vouchers)</h3>
+    <div class="card-header" style="display: flex; justify-content: space-between; align-items: center;">
+        <h3 class="card-title" style="margin: 0;">Expense Vouchers List (<span id="expenses-count"><?= count($expenses ?? []) ?></span> Vouchers Found)</h3>
     </div>
     <div class="table-container">
         <table class="table" id="expenses-table">

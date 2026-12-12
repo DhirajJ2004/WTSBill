@@ -719,10 +719,14 @@ $fallbackStampSrc = $resolvePrintImage($seller['stamp_url'] ?? null, 'assets/ima
                         <div class="party-title-bar">SHIP TO</div>
                         <div class="party-content">
                             <div class="party-name"><?= e($buyer['name']) ?></div>
-                            <?php if (!empty($buyer['address'])): ?>
-                                <div><?= e($buyer['address']) ?></div>
+                            <?php if (!empty(trim((string)($invoice['shipping_address'] ?? '')))): ?>
+                                <div><?= nl2br(e(trim((string)$invoice['shipping_address']))) ?></div>
+                            <?php else: ?>
+                                <?php if (!empty($buyer['address'])): ?>
+                                    <div><?= e($buyer['address']) ?></div>
+                                <?php endif; ?>
+                                <div><?= e($buyer['city']) ?><?= (!empty($buyer['city']) && !empty($buyer['state'])) ? ', ' : '' ?><?= e($buyer['state']) ?><?= !empty($buyer['pincode']) ? ' - ' . e($buyer['pincode']) : '' ?></div>
                             <?php endif; ?>
-                            <div><?= e($buyer['city']) ?><?= (!empty($buyer['city']) && !empty($buyer['state'])) ? ', ' : '' ?><?= e($buyer['state']) ?><?= !empty($buyer['pincode']) ? ' - ' . e($buyer['pincode']) : '' ?></div>
                         </div>
                     </td>
                 </tr>

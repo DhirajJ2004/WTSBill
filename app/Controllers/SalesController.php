@@ -458,6 +458,7 @@ class SalesController
             COALESCE(i.delivery_by, '') AS delivery_by,
             COALESCE(i.receipt_mode, i.payment_mode, 'Credit') AS receipt_mode,
             COALESCE(i.lr_no, '') AS lr_no,
+            COALESCE(i.shipping_address, '') AS shipping_address,
             COALESCE(i.place_of_supply, i.place_of_supply_state_code, '27') AS place_of_supply,
             COALESCE(i.place_of_supply_state_code, i.place_of_supply, '27') AS place_of_supply_state_code,
             i.is_igst,
@@ -1007,6 +1008,7 @@ class SalesController
         $deliveryBy = trim((string)($payload['delivery_by'] ?? ''));
         $receiptMode = trim((string)($payload['receipt_mode'] ?? 'Credit'));
         $lrNo = trim((string)($payload['lr_no'] ?? ''));
+        $shippingAddress = trim((string)($payload['shipping_address'] ?? ''));
         $posStateCode = trim((string)($payload['place_of_supply_state_code'] ?? $placeOfSupply));
 
         if ($customerId <= 0) {
@@ -1232,7 +1234,7 @@ class SalesController
                 $companyId, $customerId, $customer, $invoiceDate, $dueDate, $placeOfSupply,
                 $isIntraState, $taxableValue, $cgstAmount, $sgstAmount, $igstAmount, $totalTax,
                 $roundOff, $grandTotal, $notes, $processedItems, $poNo, $poDate, $challanNo, $billCreditDays,
-                $deliveryBy, $receiptMode, $lrNo, $posStateCode, &$invoiceId, &$invoiceNumber
+                $deliveryBy, $receiptMode, $lrNo, $shippingAddress, $posStateCode, &$invoiceId, &$invoiceNumber
             ) {
                 // Acquire sequential or reusable invoice number
                 $branchId = (int)(Session::getBranchId() ?? 1);
@@ -1257,6 +1259,7 @@ class SalesController
                     'customer_name' => $customer['name'] ?? 'Direct Customer',
                     'customer_gstin' => $customer['gstin'] ?? null,
                     'billing_address' => $customer['address_line1'] ?? null,
+                    'shipping_address' => $shippingAddress ?: null,
                     'invoice_number' => $invoiceNumber,
                     'reference_po_number' => $poNo ?: null,
                     'po_no' => $poNo ?: null,
@@ -1474,6 +1477,9 @@ class SalesController
         $deliveryBy = trim((string)($payload['delivery_by'] ?? ''));
         $receiptMode = trim((string)($payload['receipt_mode'] ?? 'Credit'));
         $lrNo = trim((string)($payload['lr_no'] ?? ''));
+        $shippingAddress = array_key_exists('shipping_address', $payload)
+            ? trim((string)$payload['shipping_address'])
+            : trim((string)($existing['shipping_address'] ?? ''));
         $posStateCode = trim((string)($payload['place_of_supply_state_code'] ?? $placeOfSupply));
         $notes = trim((string)($payload['notes'] ?? $existing['notes']));
         $termsAndConditions = array_key_exists('terms_and_conditions', $payload)
@@ -1684,7 +1690,7 @@ class SalesController
                 $companyId, $invId, $existing, $customerId, $customer, $invoiceDate, $dueDate,
                 $placeOfSupply, $isIntraState, $taxableValue, $cgstAmount, $sgstAmount, $igstAmount,
                 $totalTax, $roundOff, $grandTotal, $notes, $termsAndConditions, $processedItems, $poNo, $poDate,
-                $challanNo, $billCreditDays, $deliveryBy, $receiptMode, $lrNo, $posStateCode
+                $challanNo, $billCreditDays, $deliveryBy, $receiptMode, $lrNo, $shippingAddress, $posStateCode
             ) {
                 $oldGrandTotal = (float)$existing['grand_total'];
                 $oldCustomerId = (int)$existing['customer_id'];
@@ -1699,6 +1705,7 @@ class SalesController
                         customer_name = :customer_name,
                         customer_gstin = :customer_gstin,
                         billing_address = :billing_address,
+                        shipping_address = :shipping_address,
                         reference_po_number = :reference_po_number,
                         po_no = :po_no,
                         po_date = :po_date,
@@ -1730,6 +1737,7 @@ class SalesController
                         'customer_name' => $customer['name'] ?? 'Direct Customer',
                         'customer_gstin' => $customer['gstin'] ?? null,
                         'billing_address' => $customer['address_line1'] ?? null,
+                        'shipping_address' => $shippingAddress ?: null,
                         'reference_po_number' => $poNo ?: null,
                         'po_no' => $poNo ?: null,
                         'po_date' => $poDate ?: null,
@@ -2456,6 +2464,7 @@ class SalesController
             'terms_and_conditions' => $quote['terms_and_conditions'] ?? '',
             'notes' => $quote['quote_notes'] ?? '',
             'kind_attn' => $quote['kind_attn'] ?? '',
+            'shipping_address' => $quote['quote_shipping_address'] ?? ($quote['shipping_address'] ?? ''),
         ];
         $sellerForPrint = [
             'company_name' => $seller['company_name'],

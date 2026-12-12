@@ -12,69 +12,45 @@
  */
 ?>
 
-<!-- 1. Breadcrumb -->
-<div class="breadcrumb-wrap">
-    <a href="/dashboard">Home</a>
-    <span class="breadcrumb-separator">/</span>
-    <a href="/purchases/bills">Purchases</a>
-    <span class="breadcrumb-separator">/</span>
-    <span style="color: var(--text-main); font-weight: 500;">Bills</span>
-</div>
-
-<!-- 2. Page Header -->
-<div class="page-header" style="display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 1.5rem; flex-wrap: wrap; gap: 1rem;">
+<!-- Page Header (Tax Invoice Style) -->
+<div class="page-header" style="display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 1.25rem; flex-wrap: wrap; gap: 1rem;">
     <div>
-        <h1 class="page-title" style="margin: 0; font-size: 1.5rem; font-weight: 700; color: var(--text-main); letter-spacing: -0.02em;">Purchase Bills</h1>
-        <p class="page-subtitle" style="margin: 0.25rem 0 0; font-size: 0.875rem; color: var(--text-muted);">
-            Vendor invoices, ITC reconciliation, due dates and supplier payments
+        <h1 class="page-title" style="margin: 0; font-size: 1.5rem; font-weight: 700;">Purchase Bills</h1>
+        <p class="page-subtitle" style="margin: 0.25rem 0 0 0; color: var(--text-muted); font-size: 0.875rem;">
+            Vendor invoices, ITC reconciliation, due dates, and supplier payment settlement tracking
         </p>
     </div>
-    <div class="page-actions" style="display: flex; gap: 0.75rem; align-items: center;">
-        <!-- Export Dropdown -->
+    <div class="page-actions" style="display: flex; gap: 0.5rem; align-items: center;">
         <div style="position: relative; display: inline-block;">
-            <button type="button" class="btn btn-secondary" onclick="window.toggleExportDropdown(event)" style="border-radius: 8px;">
-                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                    <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
-                    <polyline points="7 10 12 15 17 10"></polyline>
-                    <line x1="12" y1="15" x2="12" y2="3"></line>
-                </svg>
-                Export ▾
-            </button>
+            <button type="button" class="btn btn-secondary" onclick="window.toggleExportDropdown(event)">Export ▾</button>
             <div id="export-dropdown-menu" style="display: none; position: absolute; right: 0; top: 105%; background: var(--bg-card); border: 1px solid var(--border); border-radius: 8px; box-shadow: 0 4px 12px rgba(15,23,42,0.08); z-index: 100; min-width: 150px; padding: 0.35rem 0;">
                 <a href="#" onclick="window.triggerExport('csv'); return false;" style="display: block; padding: 0.5rem 1rem; color: var(--text-main); text-decoration: none; font-size: 0.8125rem;">Export as CSV</a>
                 <a href="#" onclick="window.triggerExport('excel'); return false;" style="display: block; padding: 0.5rem 1rem; color: var(--text-main); text-decoration: none; font-size: 0.8125rem;">Export as Excel</a>
                 <a href="#" onclick="window.printBills(); return false;" style="display: block; padding: 0.5rem 1rem; color: var(--text-main); text-decoration: none; font-size: 0.8125rem;">Print / Save PDF</a>
             </div>
         </div>
-
-        <!-- Primary Action -->
-        <button type="button" class="btn btn-primary" onclick="window.openPurchaseModal()" style="border-radius: 8px;">
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                <line x1="12" y1="5" x2="12" y2="19"></line>
-                <line x1="5" y1="12" x2="19" y2="12"></line>
-            </svg>
-            + Record Purchase Bill
-        </button>
+        <a href="<?= app_url('/purchases/bills/create') ?>" class="btn btn-primary" style="display: inline-flex; align-items: center; gap: 0.35rem; font-weight: 600;">+ Record Purchase Bill</a>
     </div>
 </div>
 
-<!-- 3. KPI Cards (4 White Cards with Blue Accent Icon) -->
-<!-- Status Pill Tabs -->
+<!-- Status Pill Tabs (Tax Invoice Style) -->
 <div class="status-pills-bar" style="display: flex; gap: 0.5rem; margin-bottom: 1.25rem; flex-wrap: wrap; align-items: center;">
     <?php
-    $statusParam = $_GET['status'] ?? '';
+    $statusParam = strtoupper((string)($_GET['status'] ?? ''));
     $tabs = [
-        '' => 'All Bills',
-        'UNPAID' => 'Unpaid',
+        ''               => 'All Bills',
+        'UNPAID'         => 'Pending / Unpaid',
         'PARTIALLY PAID' => 'Partially Paid',
-        'OVERDUE' => 'Overdue',
-        'PAID' => 'Paid',
+        'PAID'           => 'Paid',
+        'OVERDUE'        => 'Overdue',
     ];
     foreach ($tabs as $value => $label):
         $active = ($statusParam === $value || ($value === '' && empty($statusParam)));
+        $isOverdueTab = ($value === 'OVERDUE');
+        $btnCls = $isOverdueTab ? ($active ? 'btn-danger' : 'btn-outline-danger') : ($active ? 'btn-primary' : 'btn-secondary');
     ?>
-    <button type="button" onclick="window.applyKpiFilter('<?= $value ?: 'ALL' ?>')" class="btn <?= $active ? 'btn-primary' : 'btn-light' ?>" style="padding: 0.4rem 1rem; border-radius: 9999px; font-size: 0.825rem; font-weight: 600; cursor: pointer; border: 1px solid <?= $active ? 'var(--primary)' : 'var(--border)' ?>; transition: all 0.2s;">
-        <?= $label ?>
+    <button type="button" onclick="window.applyKpiFilter('<?= $value ?: 'ALL' ?>')" class="btn <?= $btnCls ?>" style="padding: 0.35rem 0.85rem; font-size: 0.82rem; border-radius: 9999px; display: inline-flex; align-items: center; gap: 0.4rem; cursor: pointer; <?= ($isOverdueTab && !$active) ? 'border: 1px solid var(--danger, #ef4444); color: var(--danger, #ef4444);' : '' ?>">
+        <span><?= $label ?></span>
     </button>
     <?php endforeach; ?>
 </div>
@@ -162,56 +138,50 @@
     </div>
 </div>
 
-<!-- 4. Filter Bar (Clean 2-Row Design) -->
-<div class="card filter-bar" style="padding: 1.25rem; margin-bottom: 1.25rem; background: var(--bg-card); border: 1px solid var(--border); border-radius: 12px; box-shadow: 0 1px 3px rgba(0,0,0,0.02);">
-    <!-- Row 1: Search & Clear Filters -->
-    <div style="display: flex; gap: 0.75rem; align-items: center; margin-bottom: 0.85rem;">
-        <div style="position: relative; flex: 1;">
-            <span style="position: absolute; left: 0.85rem; top: 50%; transform: translateY(-50%); color: var(--text-muted); display: flex; align-items: center;">
-                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                    <circle cx="11" cy="11" r="8"></circle>
-                    <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
-                </svg>
-            </span>
-            <input type="text" id="filter-search" class="form-control" placeholder="Search bill #, vendor invoice, supplier..." style="padding: 0.55rem 0.85rem 0.55rem 2.4rem; width: 100%; border-radius: 8px; border: 1px solid var(--border); font-size: 0.875rem; background: #fff;">
-        </div>
-        <button type="button" class="btn btn-light" onclick="window.clearFilters()" style="border-radius: 8px; padding: 0.55rem 1rem; font-size: 0.8125rem; display: inline-flex; align-items: center; gap: 0.4rem; border: 1px solid var(--border); white-space: nowrap; height: 38px;">
-            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                <line x1="18" y1="6" x2="6" y2="18"></line>
-                <line x1="6" y1="6" x2="18" y2="18"></line>
-            </svg>
-            Clear Filters
-        </button>
-    </div>
+<!-- Multi-Field Filter Bar (Tax Invoice Style) -->
+<div class="card filter-bar" style="margin-bottom: 1.25rem;">
+    <div class="card-body" style="padding: 1rem 1.25rem;">
+        <div style="display: flex; flex-wrap: wrap; gap: 0.75rem; align-items: flex-end;">
+            <div style="flex: 2; min-width: 200px;">
+                <label style="font-size: 0.75rem; color: var(--text-muted); font-weight: 600; margin-bottom: 0.25rem; display: block;">Search Bills</label>
+                <input type="text" id="filter-search" class="form-control" placeholder="Search bill #, vendor invoice, supplier..." style="font-size: 0.85rem; padding: 0.4rem 0.65rem;">
+            </div>
 
-    <!-- Row 2: Dropdowns & Date Filters -->
-    <div style="display: flex; flex-wrap: wrap; gap: 0.75rem; align-items: center;">
-        <!-- Supplier Filter -->
-        <div style="flex: 1.5; min-width: 200px;">
-            <select id="filter-supplier" class="form-select" style="width: 100%; border-radius: 8px; border: 1px solid var(--border); padding: 0.5rem 0.75rem; font-size: 0.875rem; background: #fff;">
-                <option value="">All Suppliers</option>
-                <?php foreach ($suppliers ?? [] as $s): ?>
-                    <option value="<?= e((string)$s['id']) ?>"><?= e($s['name']) ?></option>
-                <?php endforeach; ?>
-            </select>
-        </div>
+            <div style="flex: 1.2; min-width: 170px;">
+                <label style="font-size: 0.75rem; color: var(--text-muted); font-weight: 600; margin-bottom: 0.25rem; display: block;">Supplier</label>
+                <select id="filter-supplier" class="form-control" style="font-size: 0.85rem; padding: 0.4rem 0.65rem;">
+                    <option value="">All Suppliers</option>
+                    <?php foreach ($suppliers ?? [] as $s): ?>
+                        <option value="<?= e((string)$s['id']) ?>"><?= e($s['name']) ?></option>
+                    <?php endforeach; ?>
+                </select>
+            </div>
 
-        <!-- Status Filter -->
-        <div style="flex: 1; min-width: 160px;">
-            <select id="filter-status" class="form-select" style="width: 100%; border-radius: 8px; border: 1px solid var(--border); padding: 0.5rem 0.75rem; font-size: 0.875rem; background: #fff;">
-                <option value="ALL">All Statuses</option>
-                <option value="UNPAID">Unpaid</option>
-                <option value="PARTIALLY PAID">Partially Paid</option>
-                <option value="PAID">Paid</option>
-                <option value="OVERDUE">Overdue</option>
-            </select>
-        </div>
+            <div style="flex: 1; min-width: 140px;">
+                <label style="font-size: 0.75rem; color: var(--text-muted); font-weight: 600; margin-bottom: 0.25rem; display: block;">Status</label>
+                <select id="filter-status" class="form-control" style="font-size: 0.85rem; padding: 0.4rem 0.65rem;">
+                    <option value="ALL">All Statuses</option>
+                    <option value="UNPAID">Unpaid</option>
+                    <option value="PARTIALLY PAID">Partially Paid</option>
+                    <option value="PAID">Paid</option>
+                    <option value="OVERDUE">Overdue</option>
+                </select>
+            </div>
 
-        <!-- Date Range -->
-        <div style="display: flex; align-items: center; gap: 0.5rem; background: #fff; border: 1px solid var(--border); border-radius: 8px; padding: 0.2rem 0.65rem;">
-            <input type="date" id="filter-from" class="form-control" title="From Date" style="border: none; padding: 0.3rem 0.2rem; font-size: 0.8125rem; outline: none; background: transparent;">
-            <span style="color: var(--text-muted); font-size: 0.8125rem; font-weight: 500;">to</span>
-            <input type="date" id="filter-to" class="form-control" title="To Date" style="border: none; padding: 0.3rem 0.2rem; font-size: 0.8125rem; outline: none; background: transparent;">
+            <div style="width: 135px;">
+                <label style="font-size: 0.75rem; color: var(--text-muted); font-weight: 600; margin-bottom: 0.25rem; display: block;">From Date</label>
+                <input type="date" id="filter-from" class="form-control" style="font-size: 0.85rem; padding: 0.4rem 0.5rem;">
+            </div>
+
+            <div style="width: 135px;">
+                <label style="font-size: 0.75rem; color: var(--text-muted); font-weight: 600; margin-bottom: 0.25rem; display: block;">To Date</label>
+                <input type="date" id="filter-to" class="form-control" style="font-size: 0.85rem; padding: 0.4rem 0.5rem;">
+            </div>
+
+            <div style="display: flex; gap: 0.4rem;">
+                <button type="button" class="btn btn-primary" onclick="window.fetchBills()" style="padding: 0.42rem 1rem; font-size: 0.85rem; font-weight: 600;">Filter</button>
+                <button type="button" class="btn btn-secondary" onclick="window.clearFilters()" style="padding: 0.42rem 0.8rem; font-size: 0.85rem;">Reset</button>
+            </div>
         </div>
     </div>
 </div>
@@ -1416,6 +1386,10 @@
 
     // Record Inward Bill Modal
     window.openPurchaseModal = function() {
+        window.location.href = (window.WTS_BASE_URL || '') + '/purchases/bills/create';
+    };
+
+    window.openLegacyPurchaseModal = function() {
         const form = document.getElementById('purchase-form');
         form.reset();
         document.getElementById('purchase-modal-error').style.display = 'none';

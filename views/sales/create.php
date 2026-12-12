@@ -111,6 +111,10 @@ $errorMsg = \WTSBill\Core\Session::getFlash('error');
                         <label for="inv-lr-no" style="font-size: 0.8rem;">LR Number</label>
                         <input type="text" id="inv-lr-no" name="lr_no" class="form-control" placeholder="e.g. LR-4421" style="font-size: 0.85rem;">
                     </div>
+                    <div class="form-group" style="grid-column: 1 / -1;">
+                        <label for="inv-shipping-address" style="font-size: 0.8rem;">Ship To Address (Leave blank to use Bill To address)</label>
+                        <input type="text" id="inv-shipping-address" name="shipping_address" class="form-control" placeholder="Delivery site / alternate shipping address..." style="font-size: 0.85rem;">
+                    </div>
                 </div>
             </div>
 
@@ -481,7 +485,7 @@ $errorMsg = \WTSBill\Core\Session::getFlash('error');
 
         try {
             const metaToken = document.querySelector('meta[name="csrf-token"]')?.getAttribute('content') || '';
-            const resp = await fetch('/sales/invoices/create', {
+            const resp = await fetch(form.action, {
                 method: 'POST',
                 headers: {
                     'Accept': 'application/json',

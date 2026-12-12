@@ -115,6 +115,10 @@ $csrfToken = \WTSBill\Core\Session::getCsrfToken();
                         <label for="inv-lr-no" style="font-size: 0.8rem;">LR Number</label>
                         <input type="text" id="inv-lr-no" name="lr_no" class="form-control" value="<?= e($invoice['lr_no'] ?? '') ?>" placeholder="e.g. LR-4421" style="font-size: 0.85rem;">
                     </div>
+                    <div class="form-group" style="grid-column: 1 / -1;">
+                        <label for="inv-shipping-address" style="font-size: 0.8rem;">Ship To Address (Leave blank to use Bill To address)</label>
+                        <input type="text" id="inv-shipping-address" name="shipping_address" class="form-control" value="<?= e($invoice['shipping_address'] ?? '') ?>" placeholder="Delivery site / alternate shipping address..." style="font-size: 0.85rem;">
+                    </div>
                 </div>
             </div>
 

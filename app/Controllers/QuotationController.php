@@ -779,6 +779,12 @@ class QuotationController
         $refNo = trim((string)($payload['reference_no'] ?? $existing['reference_no']));
         $kindAttn = trim((string)($payload['kind_attn'] ?? $existing['kind_attn']));
         $paymentDays = (int)($payload['payment_days'] ?? $existing['payment_days']);
+        $billingAddress = array_key_exists('billing_address', $payload)
+            ? trim((string)$payload['billing_address'])
+            : trim((string)($existing['billing_address'] ?? ''));
+        $shippingAddress = array_key_exists('shipping_address', $payload)
+            ? trim((string)$payload['shipping_address'])
+            : trim((string)($existing['shipping_address'] ?? ''));
         $notes = trim((string)($payload['notes'] ?? $existing['notes']));
         $terms = trim((string)($payload['terms'] ?? $existing['terms']));
         $status = strtoupper(trim((string)($payload['status'] ?? $existing['status'])));
@@ -906,7 +912,7 @@ class QuotationController
         try {
             Database::transaction(function () use (
                 $companyId, $quoteId, $customerId, $quoteDate, $validUntil, $posCode,
-                $refNo, $kindAttn, $paymentDays, $notes, $terms, $status,
+                $refNo, $kindAttn, $paymentDays, $billingAddress, $shippingAddress, $notes, $terms, $status,
                 $taxableValue, $cgstAmount, $sgstAmount, $igstAmount, $totalTax,
                 $roundOff, $grandTotal, $processedItems
             ) {
@@ -920,6 +926,8 @@ class QuotationController
                         'kind_attn' => $kindAttn ?: null,
                         'payment_days' => $paymentDays,
                         'place_of_supply_state_code' => $posCode,
+                        'billing_address' => $billingAddress ?: null,
+                        'shipping_address' => $shippingAddress ?: null,
                         'sub_total' => $taxableValue,
                         'taxable_value' => $taxableValue,
                         'cgst_amount' => $cgstAmount,

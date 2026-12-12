@@ -244,7 +244,10 @@ class DashboardController
 
         // 2. DONUT CHART 1: Sales Payment Status (Paid, Partial, Pending/Unpaid)
         $salesStatusRows = Database::select(
-            "SELECT status, COUNT(*) AS count, COALESCE(SUM(grand_total), 0) AS amount
+            "SELECT status, COUNT(*) AS count,
+                    COALESCE(SUM(grand_total), 0) AS total_amount,
+                    COALESCE(SUM(amount_paid), 0) AS paid_amount,
+                    COALESCE(SUM(amount_due), 0) AS due_amount
              FROM `invoices`
              WHERE company_id = ?{$bSql} AND deleted_at IS NULL AND status != 'CANCELLED'
              GROUP BY status",
@@ -255,19 +258,23 @@ class DashboardController
             $st = strtoupper((string)$ssr['status']);
             if ($st === 'PAID') {
                 $chartSalesStatus['PAID']['count'] += (int)$ssr['count'];
-                $chartSalesStatus['PAID']['amount'] += (float)$ssr['amount'];
+                $chartSalesStatus['PAID']['amount'] += (float)$ssr['total_amount'];
             } elseif ($st === 'PARTIAL' || $st === 'PARTIALLY_PAID') {
                 $chartSalesStatus['PARTIAL']['count'] += (int)$ssr['count'];
-                $chartSalesStatus['PARTIAL']['amount'] += (float)$ssr['amount'];
+                $chartSalesStatus['PARTIAL']['amount'] += (float)$ssr['paid_amount'];
+                $chartSalesStatus['PENDING']['amount'] += (float)$ssr['due_amount'];
             } else {
                 $chartSalesStatus['PENDING']['count'] += (int)$ssr['count'];
-                $chartSalesStatus['PENDING']['amount'] += (float)$ssr['amount'];
+                $chartSalesStatus['PENDING']['amount'] += (float)$ssr['due_amount'];
             }
         }
 
         // 3. DONUT CHART 2: Purchase Payment Status (Paid, Partial, Pending/Unpaid)
         $purchaseStatusRows = Database::select(
-            "SELECT status, COUNT(*) AS count, COALESCE(SUM(grand_total), 0) AS amount
+            "SELECT status, COUNT(*) AS count,
+                    COALESCE(SUM(grand_total), 0) AS total_amount,
+                    COALESCE(SUM(amount_paid), 0) AS paid_amount,
+                    COALESCE(SUM(amount_due), 0) AS due_amount
              FROM `purchases`
              WHERE company_id = ?{$bSql}
              GROUP BY status",
@@ -278,13 +285,14 @@ class DashboardController
             $st = strtoupper((string)$psr['status']);
             if ($st === 'PAID') {
                 $chartPurchaseStatus['PAID']['count'] += (int)$psr['count'];
-                $chartPurchaseStatus['PAID']['amount'] += (float)$psr['amount'];
+                $chartPurchaseStatus['PAID']['amount'] += (float)$psr['total_amount'];
             } elseif ($st === 'PARTIAL' || $st === 'PARTIALLY_PAID') {
                 $chartPurchaseStatus['PARTIAL']['count'] += (int)$psr['count'];
-                $chartPurchaseStatus['PARTIAL']['amount'] += (float)$psr['amount'];
+                $chartPurchaseStatus['PARTIAL']['amount'] += (float)$psr['paid_amount'];
+                $chartPurchaseStatus['PENDING']['amount'] += (float)$psr['due_amount'];
             } else {
                 $chartPurchaseStatus['PENDING']['count'] += (int)$psr['count'];
-                $chartPurchaseStatus['PENDING']['amount'] += (float)$psr['amount'];
+                $chartPurchaseStatus['PENDING']['amount'] += (float)$psr['due_amount'];
             }
         }
 

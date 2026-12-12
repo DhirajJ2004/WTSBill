@@ -639,8 +639,8 @@ class PartyLedgerService
 
         // Prior supplier payments (< $fromDate)
         $paySql = "SELECT
-                    COALESCE(SUM(CASE WHEN UPPER(payment_type) = 'PAYMENT' THEN amount ELSE 0 END), 0) AS total_paid,
-                    COALESCE(SUM(CASE WHEN UPPER(payment_type) IN ('REFUND','RECEIPT') THEN amount ELSE 0 END), 0) AS total_refunds
+                    COALESCE(SUM(CASE WHEN UPPER(payment_type) IN ('PAYMENT','RECEIPT') THEN amount ELSE 0 END), 0) AS total_paid,
+                    COALESCE(SUM(CASE WHEN UPPER(payment_type) IN ('REFUND','SUPPLIER_REFUND','REVERSAL') THEN amount ELSE 0 END), 0) AS total_refunds
                    FROM payments
                    WHERE company_id = :cid AND deleted_at IS NULL
                    AND UPPER(party_type) = 'SUPPLIER'
@@ -786,7 +786,7 @@ class PartyLedgerService
         $stmt = $this->db->prepare($paySql);
         $stmt->execute($payParams);
         foreach ($stmt->fetchAll(PDO::FETCH_ASSOC) as $r) {
-            $isRefund = in_array(strtoupper((string)$r['payment_type']), ['REFUND', 'RECEIPT'], true);
+            $isRefund = in_array(strtoupper((string)$r['payment_type']), ['REFUND', 'SUPPLIER_REFUND', 'REVERSAL'], true);
             $typeLabel = $isRefund ? 'Supplier Refund / Reversal' : 'Supplier Payment';
             $part = ($isRefund ? 'Supplier Refund via ' : 'Payment via ') . ($r['payment_mode'] ?? 'Bank');
             if (!empty($r['party_name']) && $supplierId === 0) {
